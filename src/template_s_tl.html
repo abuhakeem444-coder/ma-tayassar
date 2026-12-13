@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#183C36">
+<title>ما تيسّر — مقاطع قرآنية مختارة للصلاة</title>
+<meta name="claude:search" content="موقع عربي لأئمة المساجد يقترح مقاطع قرآنية للصلاة الجهرية مقسمة على ركعتين بمقادير قصيرة ومتوسطة وطويلة. يتصفح الإمام تلاوات أئمة الحرمين والمقاطع المقترحة والأجزاء وقراءات السنة، ويحفظ المفضلة. تصميم هادئ بالأخضر الداكن وعناوين بخط الثلث. Quran passages picker for imams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23183C36'/%3E%3Cg transform='translate(6 4) scale(.82)'%3E%3Cpath d='M13 58V30C13 19.5 22 12.5 32 5C42 12.5 51 19.5 51 30V58' stroke='%23F8F6F0' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M18 45.5C23.5 42.5 28 43 32 46C36 43 40.5 42.5 46 45.5V53C40.5 50 36 50.5 32 53.5C28 50.5 23.5 50 18 53Z' stroke='%23F8F6F0' stroke-width='2.6' fill='none'/%3E%3Cg transform='translate(32 30)' fill='%23AD8A52'%3E%3Crect x='-4.5' y='-4.5' width='9' height='9'/%3E%3Crect x='-4.5' y='-4.5' width='9' height='9' transform='rotate(45)'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* ================= الرموز المركزية ================= */
+:root {
+  --green: #183C36; --green-deep: #102923; --ivory: #F8F6F0; --paper: #FFFDF9;
+  --gold: #AD8A52; --stone: #E8E1D4; --sage: #DCE6DD; --ink: #252D29; --olive: #5D665F;
+
+  --bg: var(--ivory); --card: var(--paper); --text: var(--ink); --muted: var(--olive);
+  --line: var(--stone); --soft: var(--sage); --primary: var(--green); --on-primary: var(--ivory);
+  --accent: var(--gold); --heading: var(--green); --quran-bg: var(--paper);
+
+  --f-head: "Noto Naskh Arabic", "Amiri", serif;
+  --f-ui: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --f-quran: "Amiri Quran", "Amiri", "KFGQPC Uthmanic Script HAFS", serif;
+  --qsize: 30px;
+
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px; --s8: 64px; --s12: 96px;
+  --r-card: 16px; --r-btn: 10px; --t: 200ms ease;
+  --maxw: 1200px;
+}
+body.dark {
+  --bg: #101F1B; --card: #192D27; --text: #F1EDE3; --muted: #B7B6A9; --line: #2C443D;
+  --soft: #20382F; --primary: #2C5A4F; --on-primary: #F1EDE3; --heading: #F1EDE3; --quran-bg: #162822;
+}
+
+/* ================= أساسيات ================= */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font-family: var(--f-ui);
+  font-size: 16px; line-height: 1.7; transition: background var(--t), color var(--t);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+body::before { /* ملمس ورقي خفيف */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body.dark::before { opacity: .03; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 var(--s3); }
+h1, h2, h3 { font-family: var(--f-head); color: var(--heading); margin: 0; font-weight: 700; line-height: 1.4; }
+.icon { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ================= الترويسة ================= */
+.site-head { background: var(--bg); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+.site-head .wrap { display: flex; align-items: center; gap: var(--s3); height: 68px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--heading); }
+/*__TL_CSS__*/
+.tl { display: inline-block; height: var(--tlh, 1.6em); aspect-ratio: var(--ar); background-color: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; vertical-align: middle; flex: none; }
+h1 .tl, h2 .tl { display: block; max-width: 100%; }
+.bottom-nav .tl { margin-top: 2px; }
+.pr-btn .tl, .browse .tl { display: block; margin: 0 auto 4px; max-width: 92%; }
+.bottom-nav .tl { max-width: 90%; }
+.bn-txt { font-family: var(--f-head); font-weight: 700; font-size: 15px; line-height: 22px; margin-top: 2px; }
+.brand-word { font-family: var(--f-head); font-weight: 700; font-size: 26px; line-height: 1; }
+.top-nav { display: none; gap: var(--s3); margin-inline-start: var(--s2); }
+.top-nav a { text-decoration: none; color: var(--muted); font-size: 15px; padding: 6px 0; border-bottom: 1.5px solid transparent; transition: color var(--t), border-color var(--t); }
+.top-nav a:hover, .top-nav a.on { color: var(--heading); border-color: var(--accent); }
+.head-tools { margin-inline-start: auto; display: flex; gap: 4px; }
+.icon-btn {
+  width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: transparent; border-radius: var(--r-btn); cursor: pointer; color: var(--heading);
+  transition: background var(--t); text-decoration: none;
+}
+.icon-btn:hover { background: var(--soft); }
+.icon-btn.on { color: var(--accent); }
+@media (min-width: 900px) { .top-nav { display: flex; } }
+
+/* ================= شريط سفلي للجوال ================= */
+.bottom-nav {
+  position: fixed; bottom: 0; inset-inline: 0; z-index: 20; background: var(--card);
+  border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav a {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 10px;
+  text-decoration: none; color: var(--muted); font-size: 12px;
+}
+.bottom-nav a.on { color: var(--heading); }
+.bottom-nav a.on .icon { stroke: var(--accent); }
+main { padding-bottom: 96px; min-height: 70vh; }
+@media (min-width: 900px) { .bottom-nav { display: none; } main { padding-bottom: var(--s8); } }
+
+/* ================= أزرار وعناصر عامة ================= */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px;
+  padding: 0 var(--s3); border-radius: var(--r-btn); font-family: var(--f-ui); font-size: 16px; font-weight: 500;
+  cursor: pointer; text-decoration: none; transition: background var(--t), border-color var(--t), color var(--t);
+}
+.btn-primary { background: var(--primary); color: var(--on-primary); border: 1px solid var(--primary); }
+.btn-primary:hover { background: var(--green-deep); }
+body.dark .btn-primary:hover { background: #366b5e; }
+.btn-secondary { background: transparent; color: var(--heading); border: 1px solid var(--line); }
+.btn-secondary:hover { border-color: var(--heading); }
+.btn-sm { min-height: 38px; padding: 0 var(--s2); font-size: 14px; }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.chip {
+  border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px;
+  padding: 6px 16px; font-size: 14px; cursor: pointer; transition: all var(--t); min-height: 38px;
+}
+.chip:hover { border-color: var(--heading); }
+.chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+.page-head { padding: var(--s6) 0 var(--s3); }
+.page-head h1 { font-size: 30px; }
+.page-head p { color: var(--muted); margin: var(--s1) 0 0; max-width: 640px; }
+.notice {
+  display: flex; gap: 10px; align-items: flex-start; background: var(--soft); border-radius: 12px;
+  padding: 12px var(--s2); font-size: 14px; color: var(--text); margin: 0 0 var(--s3);
+}
+.notice .icon { color: var(--accent); margin-top: 2px; }
+.filters { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
+.filter-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.empty { text-align: center; color: var(--muted); padding: var(--s6) var(--s2); border: 1px dashed var(--line); border-radius: var(--r-card); }
+.more { display: flex; justify-content: center; margin-top: var(--s3); }
+.count { color: var(--muted); font-size: 14px; margin-bottom: var(--s2); }
+
+/* فاصل زخرفي */
+.ornament { display: flex; align-items: center; gap: 12px; color: var(--accent); }
+.ornament::before, .ornament::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.star8 { width: 12px; height: 12px; fill: var(--accent); flex: none; }
+
+/* ================= الواجهة الافتتاحية ================= */
+.hero { position: relative; overflow: hidden; padding: var(--s12) 0 var(--s8); text-align: center; }
+.hero-arch { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); width: min(560px, 120%); height: auto; opacity: .06; color: var(--heading); pointer-events: none; }
+body.dark .hero-arch { opacity: .08; }
+.hero h1 { font-size: clamp(36px, 8vw, 56px); line-height: 1.5; position: relative; }
+.hero p { color: var(--muted); font-size: 17px; max-width: 520px; margin: var(--s3) auto var(--s4); position: relative; }
+.hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+/* ================= الاختيار السريع ================= */
+.section { padding: var(--s8) 0 0; }
+.section-title { font-size: 28px; margin-bottom: var(--s1); }
+.section-sub { color: var(--muted); margin: 0 0 var(--s3); }
+.picker {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
+  padding: var(--s3); display: grid; gap: var(--s3);
+}
+.step-title { font-weight: 600; font-size: 15px; margin-bottom: 12px; display: flex; gap: 8px; align-items: center; }
+.step-num { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+.opts { display: grid; gap: var(--s1); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.opt {
+  text-align: start; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 12px 14px;
+  cursor: pointer; transition: all var(--t); min-height: 64px;
+}
+.opt b { display: block; font-family: var(--f-head); font-size: 18px; color: var(--heading); }
+.opt span { font-size: 13px; color: var(--muted); }
+.opt[aria-pressed="true"] { border-color: var(--primary); background: var(--soft); box-shadow: inset 0 0 0 1px var(--primary); }
+.juz-select { margin-top: 12px; width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--bg); color: var(--text); font: inherit; padding: 0 12px; }
+.picker .btn-primary { width: 100%; min-height: 52px; font-size: 17px; }
+.picker-msg { color: var(--muted); font-size: 14px; text-align: center; margin: -8px 0 0; }
+
+/* ================= بطاقات الأقسام ================= */
+.sections-grid { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.sec-card {
+  display: block; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
+  padding: var(--s3); transition: border-color var(--t), transform var(--t);
+}
+.sec-card:hover { border-color: var(--accent); }
+.sec-card .icon { width: 34px; height: 34px; color: var(--accent); margin-bottom: 12px; stroke-width: 1.3; }
+.sec-card h3 { font-size: 21px; }
+.sec-card p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+
+/* ================= بطاقة المقطع ================= */
+.cards { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.qcard {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s3);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.qcard-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.qcard h3 { font-size: 21px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--soft); color: var(--text); white-space: nowrap; }
+.tag.len { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+.tag.draft { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
+.rk { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: baseline; }
+.rk-label { font-size: 13px; color: var(--muted); }
+.rk-range { font-family: var(--f-head); font-weight: 600; font-size: 17px; color: var(--heading); }
+.rk-amt { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.qcard-foot { display: flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 4px; }
+.qcard-foot .btn { margin-inline-end: auto; }
+.rk-full { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.rk-full .rk-range { font-size: 19px; }
+.split-note { font-size: 12px; color: var(--muted); margin-top: -6px; }
+.tag.har { background: var(--primary); color: var(--on-primary); }
+.tag.g0 { background: var(--primary); color: var(--on-primary); }
+.tag.g1 { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+.tag.g2 { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
+.nb-code { font-family: var(--f-ui); font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; white-space: nowrap; }
+.nb-text { font-family: var(--f-head); font-size: 20px; color: var(--heading); line-height: 1.6; margin: 0; }
+.nb-fields { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; margin: 0; }
+.nb-fields dt { color: var(--muted); }
+.nb-fields dd { margin: 0; }
+.nb-note { font-size: 13px; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 8px 12px; margin: 0; }
+.hadith { margin: 0; background: var(--bg); border-inline-start: 3px solid var(--accent); border-radius: 10px; padding: 12px 14px;
+  font-family: var(--f-head); font-size: 17px; line-height: 1.9; color: var(--text); white-space: pre-line; }
+.hadith.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; padding-block: 0; border-block: 12px solid var(--bg); }
+.hadith-more { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; font-size: 14px; align-self: flex-start; }
+.hadith-src { font-size: 13px; color: var(--muted); }
+.hadith-src a { color: var(--accent); }
+.reader .hadith { font-size: 19px; margin-bottom: var(--s3); }
+.nb-more summary { cursor: pointer; color: var(--accent); font-size: 14px; list-style: none; }
+.nb-more summary::-webkit-details-marker { display: none; }
+.nb-more summary::before { content: "＋ "; }
+.nb-more[open] summary::before { content: "－ "; }
+.nb-more[open] summary { margin-bottom: 10px; }
+.imams small { font-size: 12px; color: var(--accent); }
+.imams { font-size: 13px; color: var(--muted); margin-top: -6px; }
+.quick { padding: var(--s4) 0 0; }
+.quick h1 { font-size: clamp(28px, 7vw, 40px); margin-bottom: 4px; }
+.quick .sub { color: var(--muted); margin: 0 0 var(--s3); }
+.pr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: var(--s2); }
+.pr-btn { border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 14px 4px; cursor: pointer;
+  font-family: var(--f-head); font-size: 19px; font-weight: 700; color: var(--heading); transition: all var(--t); }
+.pr-btn small { display: block; font-family: var(--f-ui); font-size: 12px; font-weight: 400; color: var(--muted); }
+.pr-btn[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.pr-btn[aria-pressed="true"] small { color: var(--on-primary); opacity: .8; }
+.pr-extra { display: block; margin: -6px auto 14px; background: none; border: none; color: var(--accent); font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.pr-extra[aria-pressed="true"] { color: var(--heading); font-weight: 600; text-decoration-thickness: 2px; }
+.opt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: var(--s2); }
+.opt-row .juz-select { margin: 0; width: auto; min-height: 38px; flex: 1; min-width: 140px; }
+.quick .qcard-foot .btn { visibility: hidden; }
+.sugg-actions { display: flex; gap: 8px; margin-top: 12px; }
+.sugg-actions .btn { flex: 1; }
+.cont-bar { display: flex; align-items: center; gap: 10px; background: var(--soft); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: 14px; }
+.cont-bar .icon { color: var(--accent); width: 18px; height: 18px; }
+.cont-bar div { flex: 1; }
+.top-link { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); text-decoration: none; color: var(--text); }
+.top-link .icon { color: var(--accent); }
+.top-link div { flex: 1; display: flex; flex-direction: column; }
+.top-link b { font-family: var(--f-head); color: var(--heading); font-size: 18px; }
+.top-link span { font-size: 13px; color: var(--muted); }
+.rank-no { font-family: var(--f-head); font-weight: 700; color: var(--accent); font-size: 20px; min-width: 30px; }
+.browse { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.browse a { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 6px; text-align: center; text-decoration: none;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; color: var(--heading); font-family: var(--f-head); font-weight: 700; }
+.browse a .icon { color: var(--accent); width: 28px; height: 28px; }
+.tier-tabs { display: flex; gap: var(--s1); flex-wrap: wrap; }
+.sub-title { font-size: 20px; margin: var(--s4) 0 var(--s2); display: flex; align-items: center; gap: 10px; }
+.sub-title small { font-family: var(--f-ui); font-size: 13px; color: var(--muted); font-weight: 400; }
+
+/* ================= الأجزاء ================= */
+.juz-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.juz-tile {
+  border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 14px 8px 12px;
+  text-align: center; cursor: pointer; transition: all var(--t); text-decoration: none; display: block;
+}
+.juz-tile:hover { border-color: var(--accent); }
+.juz-tile[aria-current="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); background: var(--soft); }
+.juz-mark { position: relative; width: 52px; height: 52px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; }
+.juz-mark svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--accent); stroke-width: 1.2; }
+.juz-mark b { font-family: var(--f-head); font-size: 19px; color: var(--heading); position: relative; }
+.juz-tile small { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.juz-list { margin-top: var(--s6); scroll-margin-top: 84px; }
+.juz-list h2 { font-size: 26px; margin-bottom: var(--s2); }
+
+/* ================= صفحة القراءة ================= */
+.reader { max-width: 820px; margin: 0 auto; }
+.reader-head { padding: var(--s4) 0 var(--s2); }
+.back { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-size: 14px; margin-bottom: var(--s2); background: none; border: none; cursor: pointer; padding: 0; }
+.reader-head h1 { font-size: clamp(26px, 6vw, 34px); }
+.reader-meta { color: var(--muted); font-size: 14px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.toolbar {
+  position: sticky; top: 68px; z-index: 5; background: var(--bg); padding: 10px 0; margin-bottom: var(--s2);
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border-bottom: 1px solid var(--line);
+}
+.toolbar .sp { flex: 1; }
+.tool { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); background: var(--card); border-radius: var(--r-btn); cursor: pointer; font-size: 14px; color: var(--text); }
+.tool[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+.tool .icon { width: 18px; height: 18px; }
+.rk-section { margin-bottom: var(--s4); }
+.rk-section-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.rk-section-head h2 { font-size: 22px; }
+.rk-section-head span { color: var(--muted); font-size: 14px; }
+.quran {
+  background: var(--quran-bg); border: 1px solid var(--line); border-radius: var(--r-card);
+  padding: var(--s3); font-family: var(--f-quran); font-size: var(--qsize); line-height: 2.35;
+  text-align: justify; color: var(--text); word-spacing: 2px;
+}
+.sura-banner {
+  display: block; text-align: center; font-family: var(--f-head); font-size: 20px; color: var(--heading);
+  border: 1px solid var(--line); outline: 1px solid var(--line); outline-offset: 3px; border-radius: 6px;
+  padding: 4px 0; margin: 4px 8px 12px; line-height: 1.8;
+}
+.basmala { display: block; text-align: center; margin-bottom: 8px; }
+.aya { transition: color var(--t), text-shadow var(--t); }
+.aya-n { color: var(--accent); font-size: .8em; white-space: nowrap; }
+.veiled .aya { color: transparent; text-shadow: 0 0 14px color-mix(in srgb, var(--text) 55%, transparent); cursor: pointer; }
+.veiled .aya.shown { color: var(--text); text-shadow: none; }
+.veiled .aya-n { color: var(--accent); text-shadow: none; }
+.reader-nav { display: flex; gap: var(--s1); justify-content: space-between; flex-wrap: wrap; padding-top: var(--s2); border-top: 1px solid var(--line); }
+.src-note { color: var(--muted); font-size: 13px; margin-top: var(--s3); }
+
+/* ================= البحث ================= */
+.search-box { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); border-radius: var(--r-btn); padding: 0 12px; }
+.search-box input { flex: 1; border: none; background: transparent; font: inherit; color: var(--text); min-height: 50px; font-size: 17px; outline: none; }
+.sura-list { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-top: var(--s2); }
+.sura-item { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 14px; cursor: pointer; text-align: start; }
+.sura-item b { font-family: var(--f-head); font-size: 18px; color: var(--heading); display: block; }
+.sura-item small { color: var(--muted); }
+
+/* ================= التذييل ================= */
+footer { background: var(--green-deep); color: #E9E4D8; margin-top: var(--s12); padding: var(--s6) 0 calc(var(--s12) + 24px); }
+footer .wrap { display: grid; gap: var(--s2); }
+footer .brand { color: #F8F6F0; }
+footer p { margin: 0; font-size: 14px; color: #C9C5B8; max-width: 640px; }
+footer a { color: #E9D7B6; }
+@media (min-width: 900px) { footer { padding-bottom: var(--s6); } }
+
+/* ================= إشعار ================= */
+.toast {
+  position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%) translateY(20px); opacity: 0;
+  background: var(--ink); color: var(--ivory); padding: 10px 18px; border-radius: 10px; font-size: 14px;
+  transition: all var(--t); pointer-events: none; z-index: 40;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+@media (min-width: 900px) { .toast { bottom: 32px; } }
+@media (max-width: 480px) {
+  .wrap { padding: 0 var(--s2); }
+  .qcard, .picker { padding: 20px; }
+  .quran { padding: var(--s2); }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 20V10.5L12 4l8 6.5V20h-5v-6H9v6z"/></symbol>
+    <symbol id="i-mihrab" viewBox="0 0 24 24"><path d="M5 21V11c0-3.6 3.2-6 7-8.5 3.8 2.5 7 4.9 7 8.5v10"/><path d="M9 21v-6.5c0-1.7 1.3-3 3-4 1.7 1 3 2.3 3 4V21"/></symbol>
+    <symbol id="i-mushaf" viewBox="0 0 24 24"><path d="M3 6.5c3-1.6 6-1.4 9 .8 3-2.2 6-2.4 9-.8V19c-3-1.6-6-1.4-9 .8-3-2.2-6-2.4-9-.8z"/><path d="M12 7.3v12.5"/></symbol>
+    <symbol id="i-pages" viewBox="0 0 24 24"><rect x="4" y="5" width="11" height="15" rx="1.5"/><path d="M8 3h10.5A1.5 1.5 0 0 1 20 4.5V17"/><path d="M7 10h5M7 13.5h5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-kaaba" viewBox="0 0 24 24"><path d="M4 7.5L12 4l8 3.5v10L12 21l-8-3.5z"/><path d="M4 7.5l8 3.5 8-3.5M12 11v10"/><path d="M4 10.5l8 3.5 8-3.5"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 4h11a2 2 0 0 1 2 2v1h-4"/><path d="M16 7v11a2.5 2.5 0 0 1-5 0v-1H4v1a2.5 2.5 0 0 0 2.5 2.5H13.5"/><path d="M7 4a2 2 0 0 0-2 2v11"/><path d="M8.5 9h4.5M8.5 12.5h4.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.6 3.7 4.1-.7-.7 4.1 3.7 2.4-3.7 2.6.7 4.1-4.1-.7L12 21.5l-2.6-3.5-4.1.7.7-4.1L2.3 12l3.7-2.4-.7-4.1 4.1.7z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 18L8.5 6 13 18M5.6 14h5.8"/><path d="M17 9v6M14 12h6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 18L8.5 6 13 18M5.6 14h5.8"/><path d="M14 12h6"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 7h3.5c4 0 5.5 10 9.5 10H21M3 17h3.5c1.6 0 2.7-1.6 3.6-3.6M14.2 10.4C15 8.6 16 7 18 7h3"/><path d="M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+    <symbol id="s8" viewBox="-6 -6 12 12"><rect x="-3.6" y="-3.6" width="7.2" height="7.2"/><rect x="-3.6" y="-3.6" width="7.2" height="7.2" transform="rotate(45)"/></symbol>
+    <symbol id="logo" viewBox="0 0 64 64">
+      <path d="M13 58V30C13 19.5 22 12.5 32 5C42 12.5 51 19.5 51 30V58" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M18 45.5C23.5 42.5 28 43 32 46C36 43 40.5 42.5 46 45.5V53C40.5 50 36 50.5 32 53.5C28 50.5 23.5 50 18 53Z" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linejoin="round"/>
+      <path d="M32 46V53.5" stroke="currentColor" stroke-width="1.9"/>
+      <g transform="translate(32 30)" fill="#AD8A52"><rect x="-4" y="-4" width="8" height="8"/><rect x="-4" y="-4" width="8" height="8" transform="rotate(45)"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#/" aria-label="ما تيسّر — الرئيسية">
+      <svg width="38" height="38"><use href="#logo"/></svg>
+      <span class="tl tl-logo" role="img" aria-label="ما تيسّر" style="--tlh:42px"></span>
+    </a>
+    <nav class="top-nav" aria-label="التنقل الرئيسي">
+      <a href="#/" data-nav="home">اختر قراءتك</a>
+      <a href="#/haramain" data-nav="haramain">الحرمين</a>
+      <a href="#/salah" data-nav="salah">المقاطع</a>
+      <a href="#/juz" data-nav="juz">الأجزاء</a>
+      <a href="#/nabawi" data-nav="nabawi">السنة</a>
+    </nav>
+    <div class="head-tools">
+      <a class="icon-btn" href="#/search" aria-label="البحث"><svg class="icon"><use href="#i-search"/></svg></a>
+      <a class="icon-btn" href="#/favs" aria-label="محفوظاتك"><svg class="icon"><use href="#i-bookmark"/></svg></a>
+      <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الليلي"><svg class="icon"><use href="#i-moon"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#/"><svg width="34" height="34"><use href="#logo"/></svg><span class="tl tl-logo" role="img" aria-label="ما تيسّر" style="--tlh:38px"></span></a>
+    <p>نص القرآن بالرسم العثماني من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a> (CC BY 3.0) دون تعديل. نصوص السنة منقولة من مصادرها مع روابطها.</p>
+    <p>المقادير تقريبية بحسب مصحف المدينة (٦٠٤ صفحات)، وتقسيم الركعتين مقترح، ويحتاج المحتوى المقترح إلى مراجعة مختص.</p>
+  </div>
+</footer>
+
+<nav class="bottom-nav" aria-label="التنقل السفلي">
+  <a href="#/" data-nav="home"><svg class="icon"><use href="#i-home"/></svg><span class="tl tl-home" role="img" aria-label="الرئيسية" style="--tlh:22px"></span></a>
+  <a href="#/haramain" data-nav="haramain"><svg class="icon"><use href="#i-kaaba"/></svg><span class="tl tl-haramain2" role="img" aria-label="الحرمين" style="--tlh:22px"></span></a>
+  <a href="#/salah" data-nav="salah"><svg class="icon"><use href="#i-mihrab"/></svg><span class="tl tl-maqati" role="img" aria-label="المقاطع" style="--tlh:22px"></span></a>
+  <a href="#/juz" data-nav="juz"><svg class="icon"><use href="#i-layers"/></svg><span class="tl tl-ajza" role="img" aria-label="الأجزاء" style="--tlh:22px"></span></a>
+  <a href="#/nabawi" data-nav="nabawi"><svg class="icon"><use href="#i-scroll"/></svg><span class="tl tl-sunnah" role="img" aria-label="السنة" style="--tlh:22px"></span></a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const DATA = __DATA_JSON__;
+const A = DATA.A, S = DATA.S, JZ = DATA.JZ, PG = DATA.PG, CAT = DATA.CAT;
+const PRAYERS = ["الفجر", "المغرب", "العشاء", "الجمعة"];
+const SPLIT_NOTE = ["تُقسم على الركعتين حسب اختيار الإمام.",
+  "قُسّمت عند موضع معنى، والركعة الأولى أطول.",
+  "قُسّمت عند موضع معنى.",
+  "قُسّمت بالمقدار، والركعة الأولى أطول."];
+const BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ";
+
+/* ---------- أدوات ---------- */
+const AR = v => String(v).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const icon = (id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const star = () => `<svg class="star8" aria-hidden="true"><use href="#s8"/></svg>`;
+function upper(arr, x) { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= x) lo = m + 1; else hi = m; } return lo; }
+const SSTART = S.map(s => s[2]);
+const suraNo = i => upper(SSTART, i);              // 1-based
+const ayaNo = i => i - SSTART[suraNo(i) - 1] + 1;
+const suraName = n => S[n - 1][0];
+const juzOf = i => upper(JZ, i);
+const pageOf = i => upper(PG, i);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+function rangeLabel(a, b) {
+  const s1 = suraNo(a), s2 = suraNo(b);
+  if (s1 === s2) {
+    const full = ayaNo(a) === 1 && ayaNo(b) === S[s1 - 1][1];
+    if (full) return `سورة ${suraName(s1)}`;
+    return a === b ? `${suraName(s1)} ${AR(ayaNo(a))}` : `${suraName(s1)} ${AR(ayaNo(a))}–${AR(ayaNo(b))}`;
+  }
+  return `${suraName(s1)} ${AR(ayaNo(a))} – ${suraName(s2)} ${AR(ayaNo(b))}`;
+}
+const AMT = ["أقل من ربع وجه", "ربع وجه", "نصف وجه", "ثلاثة أرباع وجه", "وجه", "وجه وربع", "وجه ونصف",
+  "وجه وثلاثة أرباع", "وجهان", "وجهان وربع", "وجهان ونصف", "وجهان وثلاثة أرباع", "ثلاثة أوجه", "ثلاثة أوجه وربع"];
+function amount(p) {
+  if (p < 0.15) return "أقل من ربع وجه";
+  const q = Math.min(Math.round(p * 4), AMT.length - 1);
+  return "نحو " + AMT[Math.max(q, 1)];
+}
+const pagesLabel = pg => pg[0] === pg[1] ? `ص ${AR(pg[0])}` : `ص ${AR(pg[0])}–${AR(pg[1])}`;
+
+/* ---------- العناصر ---------- */
+const LEN = [
+  { key: "s", name: "قصيرة", desc: "أقل من وجه للصلاة، كقراءة المغرب" },
+  { key: "m", name: "متوسطة", desc: "وجه إلى وجه وثلاثة أرباع، كقراءة العشاء" },
+  { key: "l", name: "طويلة", desc: "وجه وثلاثة أرباع فأكثر، كقراءة الفجر" },
+];
+const clsOf = t => t < 1 ? "s" : t < 1.75 ? "m" : "l";
+const LEN_NAME = { s: "قصيرة", m: "متوسطة", l: "طويلة" };
+const MUF_START = SSTART[50 - 1];
+function mufPart(n) { return n >= 93 ? "قصار" : n >= 78 ? "أوساط" : "طوال"; }
+
+const ITEMS = new Map();
+const CARDS = DATA.C.map(([isSura, cls, a1, b1, a2, b2, p1, p2, sk]) => {
+  const s1 = suraNo(a1), s2 = suraNo(a2);
+  const title = isSura ? `سورتا ${suraName(s1)} و${suraName(s2)}`
+    : s1 === s2 ? `من سورة ${suraName(s1)}` : `من سورتي ${suraName(s1)} و${suraName(s2)}`;
+  const it = { key: `c${a1}.${b1}.${a2}.${b2}`, type: "card", isSura: !!isSura, cls: "sml"[cls], title,
+    r: [[a1, b1], [a2, b2]], p: [p1, p2], total: p1 + p2, sk, juz: juzOf(a1), pg: [pageOf(a1), pageOf(b2)], sura: s1 };
+  ITEMS.set(it.key, it); return it;
+}).sort((x, y) => x.r[0][0] - y.r[0][0] || (x.isSura - y.isSura));
+const IMAMS = DATA.IM;
+function imamSelect(cur, id, pool) {
+  const cnt = {};
+  pool.forEach(c => c.im.forEach(i => cnt[i] = (cnt[i] || 0) + 1));
+  const opts = IMAMS.map((n, i) => [n, i]).filter(([, i]) => cnt[i]).map(([n, i]) => `<option value="${i}" ${cur === i ? "selected" : ""}>${esc(n)} (${AR(cnt[i])})</option>`).join("");
+  return `<select class="juz-select" id="${id}" aria-label="الإمام"><option value="-1">كل الأئمة</option>${opts}</select>`;
+}
+function times(n) { return n === 1 ? "مرة" : n === 2 ? "مرتين" : n <= 10 ? `${AR(n)} مرات` : `${AR(n)} مرة`; }
+function imamLine(it) {
+  if (!it.im.length) return "";
+  const names = it.im.map(i => esc(IMAMS[i]) + (it.imc[i] > 1 ? ` <small>(${times(it.imc[i])})</small>` : ""));
+  if (names.length <= 3) return `<div class="imams">قرأها: ${names.join("، ")}</div>`;
+  return `<div class="imams">قرأها: ${names.slice(0, 2).join("، ")}<span hidden>، ${names.slice(2).join("، ")}</span> <button class="hadith-more" data-imore>${(n => n === 1 ? "وإمام آخر" : n === 2 ? "وإمامان آخران" : n <= 10 ? `و${AR(n)} أئمة آخرون` : `و${AR(n)} إمامًا آخر`)(names.length - 2)}</button></div>`;
+}
+function byTop(items, imIdx) {
+  const w = c => imIdx >= 0 ? (c.imc[imIdx] || 0) : c.reads;
+  return items.slice().sort((x, y) => w(y) - w(x) || x.r[0][0] - y.r[0][0]);
+}
+function weightedPick(pool, exclude) {
+  const xs = pool.filter(c => c.key !== exclude);
+  let tot = 0; xs.forEach(c => tot += Math.sqrt(c.reads || 1));
+  let r = Math.random() * tot;
+  for (const c of xs) { r -= Math.sqrt(c.reads || 1); if (r <= 0) return c; }
+  return xs[xs.length - 1];
+}
+const SORT_CHIPS = [{ v: "top", l: "الأكثر قراءة" }, { v: "mushaf", l: "ترتيب المصحف" }];
+const HAR = DATA.H.map(([a, b, m, mask, t, p1, sk, imr]) => {
+  imr = (imr || []).slice().sort((x, y) => y[1] - x[1]);
+  const im = imr.map(x => x[0]), imc = {}; let reads = 0;
+  imr.forEach(([i, c]) => { imc[i] = c; reads += c; });
+  const n = suraNo(a);
+  const it = { key: `h${a}.${b}`, type: "har", title: rangeLabel(a, b), full: [a, b], total: t,
+    prayers: PRAYERS.map((p, i) => mask >> i & 1 ? i : -1).filter(i => i >= 0),
+    r: m > 0 ? [[a, m - 1], [m, b]] : [[a, b]], p: m > 0 ? [p1, +(t - p1).toFixed(2)] : [t],
+    cls: clsOf(t), sk, im, imc, reads, juz: juzOf(a), pg: [pageOf(a), pageOf(b)], sura: n };
+  ITEMS.set(it.key, it); return it;
+});
+/* ترتيب الدلالة: الأصرح أولًا */
+function dalLevel(d) {
+  d = (d || "").trim();
+  if (d === "صريحة") return 0;
+  if (/^صريحة في الأمر/.test(d)) return 2;
+  if (/^صريحة/.test(d)) return 1;
+  if (/^ظاهرة/.test(d)) return 3;
+  if (/^محتملة/.test(d)) return 4;
+  return 5;
+}
+const DAL_CLS = ["g0", "g0", "g1", "g1", "g2", "g2"];
+const TIER = [{ l: "ثابت", c: "g0" }, { l: "مختلف فيه", c: "g1" }];
+const NB = DATA.NB.map(([code, prayer, text, typ, rak, amt, grade, dal, src, notes, rank, tier, reads, full, fsrc]) => {
+  const perRak = reads.length === 2 && /لكل ركعة/.test(typ);
+  const it = { key: "n" + code, type: "nab", code, prayer, title: text, typ, rak, amt, grade, dal, src, notes, rank, tier, full, fsrc,
+    r: reads.map(([a, b]) => [a, b]), perRak, p: reads.map(x => x[2]),
+    juz: reads.length ? juzOf(reads[0][0]) : 0, pg: reads.length ? [pageOf(reads[0][0]), pageOf(reads[reads.length - 1][1])] : [0, 0],
+    sura: reads.length ? suraNo(reads[0][0]) : 0, suras: reads.map(([a]) => suraNo(a)) };
+  ITEMS.set(it.key, it); return it;
+}).sort((x, y) => x.tier - y.tier || dalLevel(x.dal) - dalLevel(y.dal) || x.rank - y.rank);
+const OCC = [].map(([t, cats, a, b, p]) => {
+  const it = { key: `o${a}.${b}`, type: "occ", title: t, cats, r: [[a, b]], p: [p],
+    juz: juzOf(a), pg: [pageOf(a), pageOf(b)], sura: suraNo(a) };
+  ITEMS.set(it.key, it); return it;
+});
+
+/* ---------- المفضلة ---------- */
+let favs = store.get("maqari_favs", []);
+const isFav = k => favs.includes(k);
+function toggleFav(k) {
+  favs = isFav(k) ? favs.filter(x => x !== k) : [k, ...favs];
+  store.set("maqari_favs", favs);
+  toast(isFav(k) ? "أُضيف إلى محفوظاتك" : "أُزيل من محفوظاتك");
+  document.querySelectorAll(`[data-fav="${k}"]`).forEach(b => setFavBtn(b, k));
+}
+function setFavBtn(b, k) {
+  const on = isFav(k);
+  b.classList.toggle("on", on);
+  b.setAttribute("aria-pressed", on);
+  b.setAttribute("aria-label", on ? "إزالة من المحفوظات" : "حفظ");
+  const svg = b.querySelector("svg"); if (svg) svg.style.fill = on ? "currentColor" : "none";
+}
+
+/* ---------- المشاركة ---------- */
+async function share(k) {
+  const it = ITEMS.get(k); if (!it) return;
+  const url = location.href.split("#")[0] + "#/read/" + k;
+  const text = it.r.map((r, i) => (it.r.length > 1 ? (i ? "الركعة الثانية: " : "الركعة الأولى: ") : "") + rangeLabel(r[0], r[1])).join("\n");
+  try {
+    if (navigator.share) { await navigator.share({ title: `ما تيسّر — ${it.title}`, text, url }); return; }
+    await navigator.clipboard.writeText(`${it.title}\n${text}\n${url}`);
+    toast("نُسخ الرابط");
+  } catch (e) { if (e && e.name !== "AbortError") toast("تعذّرت المشاركة"); }
+}
+let toastT;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+/* ---------- قوالب ---------- */
+function srcLinks(list) {
+  return list.map(([book, page, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(book)} (${esc(page)})</a>`).join("، ");
+}
+function cardHTML(it, ctx) {
+  const favBtn = `<button class="icon-btn" data-fav="${it.key}" aria-pressed="false" aria-label="حفظ">${icon("i-bookmark")}</button>`;
+  const shareBtn = `<button class="icon-btn" data-share="${it.key}" aria-label="مشاركة">${icon("i-share")}</button>`;
+  const open = `<a class="btn btn-secondary btn-sm" href="#/read/${it.key}" data-open="${it.key}" data-ctx="${ctx}">عرض الآيات</a>`;
+  if (it.type === "har") {
+    const prs = it.prayers.map(i => `<span class="tag har">${PRAYERS[i]}</span>`).join("");
+    const split = it.r.length > 1
+      ? `<div class="rk"><span class="rk-label">الركعة الأولى</span><span class="rk-range">${rangeLabel(...it.r[0])}</span><span class="rk-amt">${amount(it.p[0])}</span></div>
+         <div class="ornament">${star()}</div>
+         <div class="rk"><span class="rk-label">الركعة الثانية</span><span class="rk-range">${rangeLabel(...it.r[1])}</span><span class="rk-amt">${amount(it.p[1])}</span></div>
+`
+      : `<div class="split-note">${SPLIT_NOTE[0]}</div>`;
+    return `<article class="qcard">
+      <div class="tags">${prs}<span class="tag len">${LEN_NAME[it.cls]}</span>${it.reads > 1 ? `<span class="tag">قُرئت ${times(it.reads)}</span>` : ""}</div>
+      <div class="rk-full"><h3 class="rk-range">${it.title}</h3><span class="rk-amt">${amount(it.total)}</span></div>
+      ${imamLine(it)}
+      ${split}
+      <div class="qcard-foot">${open}${favBtn}${shareBtn}</div></article>`;
+  }
+  if (it.type === "nab") {
+    const t = TIER[it.tier];
+    const f = [["النوع", it.typ], ["الركعة", it.rak], ["المقدار المنقول", it.amt], ["الدلالة", it.dal], ["المصدر", it.src]]
+      .filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+    const readBtn = it.r.length ? `<a class="btn btn-secondary btn-sm" href="#/read/${it.key}" data-open="${it.key}" data-ctx="${ctx}">عرض ${it.r.length > 1 ? "السور" : "السورة"}</a>` : `<span style="margin-inline-end:auto"></span>`;
+    return `<article class="qcard">
+      <div class="tags"><span class="nb-code">${esc(it.code)}</span><span class="tag har">${esc(it.prayer)}</span><span class="tag ${t.c}">${esc(it.grade)}</span><span class="tag ${DAL_CLS[dalLevel(it.dal)]}">الدلالة: ${esc(it.dal)}</span></div>
+      <p class="nb-text">${esc(it.title)}</p>
+      <blockquote class="hadith clamp" data-hadith>${esc(it.full)}</blockquote>
+      <button class="hadith-more" data-more>عرض النص كاملًا</button>
+      <div class="hadith-src">النص من: ${srcLinks(it.fsrc)}</div>
+      <details class="nb-more"><summary>التفاصيل</summary><dl class="nb-fields">${f}</dl>
+      ${it.notes ? `<p class="nb-note">${esc(it.notes)}</p>` : ""}</details>
+      <div class="qcard-foot">${readBtn}${favBtn}${shareBtn}</div></article>`;
+  }
+  if (it.type === "occ") {
+    return `<article class="qcard">
+      <div class="qcard-head"><h3>${esc(it.title)}</h3></div>
+      <div class="tags">${it.cats.map(c => `<span class="tag">${CAT[c]}</span>`).join("")}<span class="tag draft">غير مراجع</span></div>
+      <div class="rk"><span class="rk-label">الآيات</span><span class="rk-range">${rangeLabel(...it.r[0])}</span><span class="rk-amt">${amount(it.p[0])}</span></div>
+      <div class="qcard-foot">${open}${favBtn}${shareBtn}</div></article>`;
+  }
+  const rk = (lbl, r, p) => `<div class="rk"><span class="rk-label">${lbl}</span><span class="rk-range">${rangeLabel(r[0], r[1])}</span><span class="rk-amt">${amount(p)}</span></div>`;
+  return `<article class="qcard">
+    <div class="qcard-head"><h3>${esc(it.title)}</h3></div>
+    <div class="tags"><span class="tag len">${LEN_NAME[it.cls]}</span><span class="tag draft">مقترح</span></div>
+    ${rk("الركعة الأولى", it.r[0], it.p[0])}
+    <div class="ornament">${star()}</div>
+    ${rk("الركعة الثانية", it.r[1], it.p[1])}
+    <div class="qcard-foot">${open}${favBtn}${shareBtn}</div></article>`;
+}
+
+/* سياق التنقل بين المقاطع داخل القائمة الحالية */
+const CTX = {};
+let ctxSeq = 0;
+function listHTML(items, emptyMsg, limit) {
+  if (!items.length) return `<div class="empty">${emptyMsg}</div>`;
+  const id = "x" + (++ctxSeq);
+  CTX[id] = items.map(i => i.key);
+  const shown = limit ? items.slice(0, limit) : items;
+  return `<div class="cards">${shown.map(i => cardHTML(i, id)).join("")}</div>`;
+}
+function bind(root) {
+  root.querySelectorAll("[data-fav]").forEach(b => { setFavBtn(b, b.dataset.fav); b.onclick = () => toggleFav(b.dataset.fav); });
+  root.querySelectorAll("[data-share]").forEach(b => b.onclick = () => share(b.dataset.share));
+  root.querySelectorAll("[data-imore]").forEach(b => b.onclick = () => { b.previousElementSibling.hidden = false; b.remove(); });
+  root.querySelectorAll("[data-more]").forEach(b => {
+    const q = b.previousElementSibling;
+    if (q.scrollHeight <= q.clientHeight + 2) { b.remove(); q.classList.remove("clamp"); return; }
+    b.onclick = () => { const c = q.classList.toggle("clamp"); b.textContent = c ? "عرض النص كاملًا" : "إخفاء"; };
+  });
+  root.querySelectorAll("[data-open]").forEach(a => a.onclick = () => { nav.list = CTX[a.dataset.ctx] || null; nav.pool = null; });
+}
+function chipsHTML(opts, cur, name) {
+  return `<div class="chips" role="group">${opts.map(o =>
+    `<button class="chip" data-${name}="${o.v}" aria-pressed="${String(o.v) === String(cur)}">${o.l}</button>`).join("")}</div>`;
+}
+
+/* ---------- حالة التنقل ---------- */
+const nav = { list: null, pool: null };
+const ui = {
+  pick: store.get("maqari_pick", { len: "m", scope: "all", juz: 30 }),
+  salahLen: "all", salahLimit: 24, harPr: -1, harLen: "all", harIm: -1, juzIm: -1, harSort: "mushaf", juzSort: "mushaf", harLimit: 24, mufLimit: 24, juzLimit: 12, juzCat: "har", nbPr: "all", nbTier: 0, juzLen: "all", mufPart: "all", mufLen: "all", occCat: -1, search: "",
+};
+
+/* ---------- الصفحات ---------- */
+const app = document.getElementById("app");
+const ARCH = `<svg class="hero-arch" viewBox="0 0 400 420" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">
+  <path d="M40 420V190C40 110 120 60 200 10c80 50 160 100 160 180v230"/>
+  <path d="M70 420V196C70 130 135 88 200 46c65 42 130 84 130 150v224"/>
+  <path d="M150 420V250c0-30 22-50 50-68 28 18 50 38 50 68v170"/>
+  <g transform="translate(200 120)"><rect x="-14" y="-14" width="28" height="28"/><rect x="-14" y="-14" width="28" height="28" transform="rotate(45)"/></g></svg>`;
+
+function seeded(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function todayPicks() {
+  const d = new Date(); const rnd = seeded(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+  return [1, 2, 0].map(pr => { const pool = HAR.filter(x => x.prayers.includes(pr) && x.r.length > 1); return pool[Math.floor(rnd() * pool.length)]; });
+}
+function pickPool(p) {
+  const ok = c => c.cls === p.len &&
+    (p.scope === "all" || (p.scope === "muf" && c.sura >= 50) || (p.scope === "juz" && c.juz === Number(p.juz)));
+  const h = HAR.filter(c => ok(c) && c.prayers.length);
+  return h.length ? h : CARDS.filter(ok);
+}
+
+function defaultPrayer() {
+  const d = new Date(), h = d.getHours();
+  if (d.getDay() === 5 && h >= 9 && h < 13) return 3;
+  return h < 12 ? 0 : h < 18 ? 1 : 2;
+}
+const TL = (k, label, h) => `<span class="tl tl-${k}" role="img" aria-label="${label}" style="--tlh:${h}"></span>`;
+const isFriday = () => new Date().getDay() === 5;
+const prButtons = () => isFriday() ? [3, 0, 1, 2] : [-1, 0, 1, 2];
+const PR_TL = ["fajr", "maghrib", "isha", "jumuah"];
+const PR_HINT = ["طويلة", "قصيرة", "متوسطة", "سورتان"];
+function quickPool(q) {
+  return HAR.filter(c => (q.pr < 0 ? c.prayers.length > 0 : c.prayers.includes(q.pr)) && c.r.length > 1 &&
+    (q.len === "any" || c.cls === q.len) && (!q.juz || c.juz === q.juz));
+}
+function viewHome() {
+  if (!ui.q) ui.q = { pr: defaultPrayer(), len: "any", juz: 0, key: null };
+  const q = ui.q, pool = quickPool(q);
+  if (!q.key || !pool.some(c => c.key === q.key)) q.key = pool.length ? weightedPick(pool).key : null;
+  const it = q.key && ITEMS.get(q.key);
+  const juzOpts = `<option value="0">من أي جزء</option>` + Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${q.juz === i + 1 ? "selected" : ""}>الجزء ${AR(i + 1)}</option>`).join("");
+  app.innerHTML = `<div class="wrap">
+  <section class="quick">
+    <h1>${TL("q", "ماذا تقرأ اليوم؟", "clamp(64px, 17vw, 96px)")}</h1>
+    <p class="sub">اختر الصلاة، ونقترح لك قراءة من تلاوات أئمة الحرمين.</p>
+    <div class="pr-grid">${prButtons().map(i => i < 0
+      ? `<button class="pr-btn" data-pr="-1" aria-pressed="${q.pr < 0}">${TL("all", "الكل", "40px")}<small>كل الفروض</small></button>`
+      : `<button class="pr-btn" data-pr="${i}" aria-pressed="${q.pr === i}">${TL(PR_TL[i], PRAYERS[i], "40px")}<small>${PR_HINT[i]}</small></button>`).join("")}</div>
+    ${(() => { const x = isFriday() ? -1 : 3; return `<button class="pr-extra" data-pr="${x}" aria-pressed="${q.pr === x}">${x < 0 ? "كل الفروض" : "قراءة الجمعة"}</button>`; })()}
+    <div class="opt-row">
+      ${chipsHTML([{ v: "any", l: "أي مقدار" }, { v: "s", l: "قصيرة" }, { v: "m", l: "متوسطة" }, { v: "l", l: "طويلة" }], q.len, "qlen")}
+      <select class="juz-select" id="qJuz" aria-label="الجزء">${juzOpts}</select>
+    </div>
+    ${it ? cardHTML(it, "q") + `<div class="sugg-actions"><a class="btn btn-primary" href="#/read/${it.key}" id="qRead">اقرأها</a><button class="btn btn-secondary" id="qNext" ${pool.length < 2 ? "disabled" : ""}>${icon("i-next")} القراءة التالية</button></div>`
+      : `<div class="empty">لا توجد قراءة بهذا الاختيار. جرّب «أي مقدار» أو جزءًا آخر.</div>`}
+  </section>
+  <section class="section">
+    <h2 class="section-title">${TL("browse", "أو تصفّح", "46px")}</h2>
+    <div class="browse" style="margin-top:12px">
+      <a href="#/juz">${icon("i-layers")}${TL("ajza", "الأجزاء", "34px")}</a>
+      <a href="#/nabawi">${icon("i-scroll")}${TL("sunnah", "السنة", "34px")}</a>
+    </div>
+  </section></div>`;
+  CTX.q = pool.map(c => c.key);
+  bind(app);
+  const redraw = () => { const y = scrollY; viewHome(); scrollTo(0, y); };
+  app.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { q.pr = Number(b.dataset.pr); q.key = null; redraw(); });
+  app.querySelectorAll("[data-qlen]").forEach(b => b.onclick = () => { q.len = b.dataset.qlen; q.key = null; redraw(); });
+  document.getElementById("qJuz").onchange = e => { q.juz = Number(e.target.value); q.key = null; redraw(); };
+  const nx = document.getElementById("qNext");
+  if (nx) nx.onclick = () => { q.key = weightedPick(pool, q.key).key; redraw(); };
+  const rd = document.getElementById("qRead");
+  if (rd) rd.onclick = () => { nav.pool = pool.map(c => c.key); nav.list = null; };
+}
+
+const LEN_CHIPS = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة" }, { v: "m", l: "متوسطة" }, { v: "l", l: "طويلة" }];
+const DRAFT_NOTE = `<div class="notice">${icon("i-info")}<div>هذه المقاطع مقترحة آليًا عند بدايات الأرباع والركوعات والسور، ولم تُراجع بعد من مختص. المقادير تقريبية.</div></div>`;
+
+function viewSalah() {
+  const items = CARDS.filter(c => ui.salahLen === "all" || c.cls === ui.salahLen);
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><h1>${TL("segs", "المقاطع المقترحة", "56px")}</h1><p>مقاطع من غير تلاوات الحرمين، موزعة على ركعتين ويُراعى فيها المعنى، ومرتبة بحسب ترتيب المصحف.</p></div>
+    ${DRAFT_NOTE}
+    <div class="filters"><div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.salahLen, "len")}</div></div>
+    <div class="count">${AR(items.length)} مقطعًا</div>
+    ${listHTML(items, "لا توجد مقاطع.", ui.salahLimit)}
+    ${items.length > ui.salahLimit ? `<div class="more"><button class="btn btn-secondary" id="more">عرض المزيد</button></div>` : ""}
+  </div>`;
+  bind(app);
+  app.querySelectorAll("[data-len]").forEach(b => b.onclick = () => { ui.salahLen = b.dataset.len; ui.salahLimit = 24; viewSalah(); });
+  const m = document.getElementById("more");
+  if (m) m.onclick = () => { ui.salahLimit += 24; const y = scrollY; viewSalah(); scrollTo(0, y); };
+}
+
+function juzMark(n) {
+  return `<span class="juz-mark"><svg viewBox="-26 -26 52 52" aria-hidden="true"><rect x="-17" y="-17" width="34" height="34" rx="2"/><rect x="-17" y="-17" width="34" height="34" rx="2" transform="rotate(45)"/><circle r="12.5"/></svg><b>${AR(n)}</b></span>`;
+}
+function juzSpan(it) {
+  const set = new Set();
+  it.r.forEach(([a, b]) => { for (let j = juzOf(a); j <= juzOf(b); j++) set.add(j); });
+  return set;
+}
+const JUZ_CATS = [
+  { v: "har", l: "تلاوات الحرمين", ic: "i-kaaba", len: true },
+  { v: "seg", l: "المقاطع المقترحة", ic: "i-mihrab", len: true },
+  { v: "sun", l: "السنة", ic: "i-scroll", len: false },
+];
+function juzItems(sel, cat) {
+  if (cat === "har") return HAR.filter(c => c.juz === sel && (ui.juzIm < 0 || c.im.includes(ui.juzIm)));
+  if (cat === "seg") return CARDS.filter(c => c.juz === sel);
+  if (cat === "sun") return NB.filter(n => n.r.length && juzSpan(n).has(sel));
+  return OCC.filter(o => juzSpan(o).has(sel));
+}
+function viewJuz(sel) {
+  sel = sel ? Number(sel) : null;
+  let list = "";
+  if (sel) {
+    const cat = JUZ_CATS.find(c => c.v === ui.juzCat) || JUZ_CATS[0];
+    const all = juzItems(sel, cat.v);
+    let items = cat.len && ui.juzLen !== "all" ? all.filter(c => c.cls === ui.juzLen) : all;
+    if (cat.v === "har" && ui.juzSort === "top") items = byTop(items, ui.juzIm);
+    const note = cat.v === "sun" ? `<p class="section-sub">قراءة النبي ﷺ توقيف وسماع، فلا تُصنّف بالمقدار.</p>`
+      : cat.v === "seg" ? `<p class="section-sub">مقترحة آليًا، غير مراجعة.</p>` : "";
+    list = `<div class="juz-list" id="juzList">
+      <h2>الجزء ${AR(sel)}</h2>
+      <div class="filters">
+        <div><div class="filter-label">التصنيف</div>${chipsHTML(JUZ_CATS.map(c => ({ v: c.v, l: `${c.l} (${AR(juzItems(sel, c.v).length)})` })), cat.v, "jcat")}</div>
+        ${cat.v === "har" ? `<div><div class="filter-label">الإمام</div>${imamSelect(ui.juzIm, "jIm", HAR.filter(c => c.juz === sel))}</div>` : ""}
+        ${cat.len ? `<div><div class="filter-label">المقدار</div>${chipsHTML(LEN_CHIPS, ui.juzLen, "jlen")}</div>` : ""}
+      </div>
+      ${note}
+      <div class="count">${AR(items.length)} ${cat.v === "sun" ? "رواية" : "مقطعًا"}</div>
+      ${listHTML(items, "لا يوجد شيء بهذا الاختيار في هذا الجزء.", ui.juzLimit)}
+      ${items.length > ui.juzLimit ? `<div class="more"><button class="btn btn-secondary" id="jmore">عرض المزيد (${AR(items.length - ui.juzLimit)})</button></div>` : ""}</div>`;
+  }
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><h1>${TL("juzpage", "أجزاء القرآن", "64px")}</h1><p>اختر الجزء، ثم التصنيف، ثم المقدار. أو تصفّح <a href="#/mufassal">المفصّل</a>.</p></div>
+    <div class="juz-grid">${JZ.map((st, i) => `<a class="juz-tile" href="#/juz/${i + 1}" aria-current="${sel === i + 1}">${juzMark(i + 1)}<small>${suraName(suraNo(st))} ${AR(ayaNo(st))}</small></a>`).join("")}</div>
+    ${list}</div>`;
+  bind(app);
+  const keep = fn => () => { fn(); ui.juzLimit = 12; const y = scrollY; viewJuz(sel); scrollTo(0, y); };
+  app.querySelectorAll("[data-jcat]").forEach(b => b.onclick = keep(() => { ui.juzCat = b.dataset.jcat; ui.juzLen = "all"; ui.juzIm = -1; }));
+  app.querySelectorAll("[data-jlen]").forEach(b => b.onclick = keep(() => { ui.juzLen = b.dataset.jlen; }));
+  app.querySelectorAll("[data-jsort]").forEach(b => b.onclick = keep(() => { ui.juzSort = b.dataset.jsort; }));
+  const ji = document.getElementById("jIm");
+  if (ji) ji.onchange = keep(() => { ui.juzIm = Number(ji.value); });
+  const jm = document.getElementById("jmore");
+  if (jm) jm.onclick = () => { ui.juzLimit += 24; const y = scrollY; viewJuz(sel); scrollTo(0, y); };
+}
+
+function viewHaramain() {
+  let items = HAR.filter(c => (ui.harPr < 0 || c.prayers.includes(ui.harPr)) && (ui.harLen === "all" || c.cls === ui.harLen) && (ui.harIm < 0 || c.im.includes(ui.harIm)));
+  if (ui.harSort === "top") items = byTop(items, ui.harIm);
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><h1>${TL("tilawat", "تلاوات الحرمين", "60px")}</h1><p>مقاطع قرأها أئمة المسجد الحرام والمسجد النبوي في الفروض، مع عدد مرات قراءة كل إمام لها.</p></div>
+    <div class="notice">${icon("i-info")}<div>المقطع كاملًا من قراءة الحرمين، أما تقسيمه على الركعتين فمقترح: نقسم عند موضع معنى (رأس ركوع أو ربع حزب أو بداية موضوع) مع جعل الأولى أطول، فإن لم يتيسّر قدّمنا المعنى، ثم المقدار. والمقاطع القصيرة تُترك لاختيار الإمام.</div></div>
+    <div class="filters">
+      <div><div class="filter-label">الفرض</div>${chipsHTML([{ v: -1, l: "الكل" }, ...PRAYERS.map((p, i) => ({ v: i, l: p }))], ui.harPr, "hpr")}</div>
+      <div><div class="filter-label">الإمام</div>${imamSelect(ui.harIm, "hIm", HAR)}</div>
+      <div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.harLen, "hlen")}</div>
+    </div>
+    <div class="count">${AR(items.length)} مقطعًا</div>
+    ${listHTML(items, "لا توجد مقاطع بهذا الاختيار.", ui.harLimit)}
+    ${items.length > ui.harLimit ? `<div class="more"><button class="btn btn-secondary" id="more">عرض المزيد</button></div>` : ""}
+  </div>`;
+  bind(app);
+  app.querySelectorAll("[data-hpr]").forEach(b => b.onclick = () => { ui.harPr = Number(b.dataset.hpr); ui.harLimit = 24; viewHaramain(); });
+  app.querySelectorAll("[data-hlen]").forEach(b => b.onclick = () => { ui.harLen = b.dataset.hlen; ui.harLimit = 24; viewHaramain(); });
+  app.querySelectorAll("[data-hsort]").forEach(b => b.onclick = () => { ui.harSort = b.dataset.hsort; ui.harLimit = 24; viewHaramain(); });
+  document.getElementById("hIm").onchange = e => { ui.harIm = Number(e.target.value); ui.harLimit = 24; viewHaramain(); };
+  const m = document.getElementById("more");
+  if (m) m.onclick = () => { ui.harLimit += 24; const y = scrollY; viewHaramain(); scrollTo(0, y); };
+}
+
+function viewNabawi() {
+  const prOk = it => ui.nbPr === "all" || it.prayer.includes(ui.nbPr) || it.prayer === "المكتوبة";
+  const inPr = NB.filter(prOk);
+  const items = inPr.filter(it => it.tier === ui.nbTier);
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><h1>${TL("nabawi", "القراءات النبوية", "60px")}</h1><p>ما ثبت عن النبي ﷺ في القراءة في الصلوات الجهرية: الفجر والمغرب والعشاء والجمعة، مرتّبًا بحسب درجة الثبوت، ثم الأصرح دلالةً فالأقل. ولا يُذكر هنا الضعيف ولا ما لا يثبت.</p></div>
+    <div class="notice">${icon("i-info")}<div>عنوان كل رواية ودرجة ثبوتها ودلالتها ومصدرها منقولة كما هي من قاعدة البيانات، ونص الحديث أو الأثر منقول من مصدره في المكتبة الشاملة مع رابط الصفحة. وما كان من نوع «أمر لا فعل» فهو أمرٌ بالقراءة، لا خبرٌ عن فعل النبي صلى الله عليه وسلم.</div></div>
+    <div class="filters">
+      <div><div class="filter-label">الصلاة</div>${chipsHTML([{ v: "all", l: "الكل" }, ...["الفجر", "المغرب", "العشاء", "الجمعة"].map(x => ({ v: x, l: x }))], ui.nbPr, "npr")}</div>
+      <div><div class="filter-label">درجة الثبوت</div>${chipsHTML(TIER.map((t, i) => ({ v: i, l: `${t.l} (${AR(inPr.filter(x => x.tier === i).length)})` })), ui.nbTier, "ntier")}</div>
+    </div>
+    ${listHTML(items, "لا توجد روايات بهذا الاختيار.")}
+  </div>`;
+  bind(app);
+  app.querySelectorAll("[data-npr]").forEach(b => b.onclick = () => { ui.nbPr = b.dataset.npr; viewNabawi(); });
+  app.querySelectorAll("[data-ntier]").forEach(b => b.onclick = () => { ui.nbTier = Number(b.dataset.ntier); viewNabawi(); });
+}
+
+function viewMufassal() {
+  const f = c => c.sura >= 50 &&
+    (ui.mufPart === "all" || mufPart(c.sura) === ui.mufPart) && (ui.mufLen === "all" || c.cls === ui.mufLen);
+  const h = HAR.filter(f), items = CARDS.filter(f);
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><h1>${TL("mufassal", "المفصّل", "64px")}</h1><p>من سورة ق إلى سورة الناس. طواله من ق إلى المرسلات، وأوساطه من النبأ إلى الليل، وقصاره من الضحى إلى الناس، على أحد الأقوال المشهورة.</p></div>
+    <div class="filters">
+      <div><div class="filter-label">القسم</div>${chipsHTML([{ v: "all", l: "الكل" }, { v: "طوال", l: "طوال المفصّل" }, { v: "أوساط", l: "أوساطه" }, { v: "قصار", l: "قصاره" }], ui.mufPart, "mpart")}</div>
+      <div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.mufLen, "mlen")}</div>
+    </div>
+    <h3 class="sub-title">${icon("i-kaaba")} تلاوات الحرمين <small>${AR(h.length)} مقطعًا</small></h3>
+    ${listHTML(h, "لا توجد اختيارات للحرمين بهذا الاختيار.", ui.mufLimit)}
+    ${h.length > ui.mufLimit ? `<div class="more"><button class="btn btn-secondary" id="more">عرض المزيد</button></div>` : ""}
+    <h3 class="sub-title">${icon("i-mihrab")} مقاطع مقترحة <small>${AR(items.length)} مقطعًا · آلية غير مراجعة</small></h3>
+    ${listHTML(items, "لا توجد مقاطع بهذا الاختيار.")}</div>`;
+  bind(app);
+  const mm = document.getElementById("more");
+  if (mm) mm.onclick = () => { ui.mufLimit += 24; const y = scrollY; viewMufassal(); scrollTo(0, y); };
+  app.querySelectorAll("[data-mpart]").forEach(b => b.onclick = () => { ui.mufPart = b.dataset.mpart; ui.mufLimit = 24; viewMufassal(); });
+  app.querySelectorAll("[data-mlen]").forEach(b => b.onclick = () => { ui.mufLen = b.dataset.mlen; ui.mufLimit = 24; viewMufassal(); });
+}
+
+function viewOccasions() {
+  const items = OCC.filter(o => ui.occCat < 0 || o.cats.includes(ui.occCat));
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><h1>${TL("occpage", "آيات المناسبات", "58px")}</h1><p>آيات لكل مقام: لافتتاح المجالس، والمواعظ، والمناسبات العامة. لا يلزم تقسيمها على ركعتين.</p></div>
+    <div class="notice">${icon("i-info")}<div>هذه القائمة مسودة أولية لم تُراجع بعد. النص القرآني نفسه من المصدر المعتمد، أما اختيار الآيات لكل تصنيف فيحتاج إلى مراجعة.</div></div>
+    <div class="filters">${chipsHTML([{ v: -1, l: "الكل" }, ...CAT.map((c, i) => ({ v: i, l: c }))], ui.occCat, "cat")}</div>
+    <div class="count">${AR(items.length)} مقطعًا</div>
+    ${listHTML(items, "لا توجد آيات في هذا التصنيف بعد.")}</div>`;
+  bind(app);
+  app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { ui.occCat = Number(b.dataset.cat); viewOccasions(); });
+}
+
+function viewFavs() {
+  const items = favs.map(k => ITEMS.get(k)).filter(Boolean);
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><h1>${TL("favs", "محفوظاتي", "64px")}</h1><p>المقاطع التي حفظتها، محفوظة على هذا الجهاز.</p></div>
+    ${listHTML(items, "لم تحفظ أي مقطع بعد. اضغط أيقونة الحفظ في أي بطاقة لتظهر هنا.")}</div>`;
+  bind(app);
+}
+
+const norm = s => s.replace(/[ً-ٰٟۖ-ۭـ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/^ال/, "").replace(/\s+/g, "").trim();
+function viewSearch(sura) {
+  sura = sura ? Number(sura) : null;
+  if (sura) {
+    const items = [...NB.filter(n => n.suras.includes(sura)), ...HAR.filter(c => c.sura === sura), ...CARDS.filter(c => c.sura === sura || suraNo(c.r[1][0]) === sura), ...OCC.filter(o => o.sura === sura)];
+    app.innerHTML = `<div class="wrap">
+      <div class="page-head"><a class="back" href="#/search">${icon("i-prev")} البحث</a><h1>سورة ${suraName(sura)}</h1>
+      <p>${AR(S[sura - 1][1])} آية · تبدأ في ${pagesLabel([pageOf(SSTART[sura - 1]), pageOf(SSTART[sura - 1])])} · الجزء ${AR(juzOf(SSTART[sura - 1]))}</p></div>
+      ${listHTML(items, "لا توجد مقاطع من هذه السورة بعد.")}</div>`;
+    bind(app); return;
+  }
+  app.innerHTML = `<div class="wrap">
+    <div class="page-head"><h1>البحث</h1><p>ابحث باسم السورة لعرض مقاطعها.</p></div>
+    <label class="search-box">${icon("i-search")}<span class="sr">اسم السورة</span><input id="q" type="search" placeholder="مثال: الكهف" value="${esc(ui.search)}" autocomplete="off"></label>
+    <div class="sura-list" id="res"></div></div>`;
+  const q = document.getElementById("q"), res = document.getElementById("res");
+  const draw = () => {
+    ui.search = q.value; const n = norm(q.value);
+    const list = S.map((s, i) => i + 1).filter(i => i > 1 && (!n || norm(suraName(i)).includes(n)));
+    res.innerHTML = list.length ? list.map(i => `<a class="sura-item" href="#/search/${i}"><b>${suraName(i)}</b><small>${AR(i)} · ${AR(S[i - 1][1])} آية</small></a>`).join("")
+      : `<div class="empty" style="grid-column:1/-1">لا توجد سورة بهذا الاسم.</div>`;
+  };
+  q.oninput = draw; draw();
+  if (matchMedia("(min-width: 900px)").matches) q.focus();
+}
+
+/* ---------- صفحة القراءة ---------- */
+let qsize = store.get("maqari_qsize", 30), veiled = false;
+function quranHTML(a, b) {
+  const out = [];
+  for (let i = a; i <= b; i++) {
+    const n = suraNo(i), x = ayaNo(i);
+    if (x === 1) {
+      out.push(`<span class="sura-banner">سورة ${suraName(n)}</span>`);
+      if (n !== 1 && n !== 9) out.push(`<span class="basmala">${BASMALA}</span>`);
+    }
+    out.push(`<span class="aya" data-i="${i}">${A[i]}</span> <span class="aya-n">﴿${AR(x)}﴾</span> `);
+  }
+  return out.join("");
+}
+function viewRead(key) {
+  const it = ITEMS.get(key);
+  if (!it) { app.innerHTML = `<div class="wrap"><div class="page-head"><h1>المقطع غير موجود</h1><p>ربما تغيّرت قاعدة المقاطع. <a href="#/">العودة للرئيسية</a></p></div></div>`; return; }
+  document.documentElement.style.setProperty("--qsize", qsize + "px");
+  const list = nav.list && nav.list.includes(key) ? nav.list : null;
+  const idx = list ? list.indexOf(key) : -1;
+  const meta = it.type === "nab"
+    ? [`<span>${esc(it.prayer)}</span>`, `<span>${esc(it.grade)}</span>`, it.src ? `<span>${esc(it.src)}</span>` : ""]
+    : it.type === "har"
+    ? [...it.prayers.map(i => `<span>${PRAYERS[i]}</span>`), it.im.length ? `<span>قرأها: ${it.im.map(i => esc(IMAMS[i]) + (it.imc[i] > 1 ? ` (${times(it.imc[i])})` : "")).join("، ")}</span>` : "", `<span>${LEN_NAME[it.cls]} · ${amount(it.total)}</span>`, `<span>الجزء ${AR(it.juz)}</span>`, `<span>${pagesLabel(it.pg)}</span>`, `<span>من تلاوات الحرمين</span>`]
+    : it.type === "card"
+    ? [`<span>${LEN_NAME[it.cls]}</span>`, `<span>الجزء ${AR(it.juz)}</span>`, `<span>${pagesLabel(it.pg)}</span>`, `<span>مقترح آلي · غير مراجع</span>`]
+    : [...it.cats.map(c => `<span>${CAT[c]}</span>`), `<span>الجزء ${AR(it.juz)}</span>`, `<span>${pagesLabel(it.pg)}</span>`, `<span>غير مراجع</span>`];
+  const sections = it.type === "nab"
+    ? it.r.map((r, i) => `<section class="rk-section"><div class="rk-section-head"><h2>${it.perRak ? (i ? TL("rk2", "الركعة الثانية", "44px") : TL("rk1", "الركعة الأولى", "44px")) : rangeLabel(r[0], r[1])}</h2><span>${it.perRak ? rangeLabel(r[0], r[1]) + " · " : ""}${amount(it.p[i])}</span></div>
+        <div class="quran${veiled ? " veiled" : ""}">${quranHTML(r[0], r[1])}</div></section>`).join("")
+    : it.r.length > 1
+    ? it.r.map((r, i) => `<section class="rk-section"><div class="rk-section-head"><h2>${i ? TL("rk2", "الركعة الثانية", "44px") : TL("rk1", "الركعة الأولى", "44px")}</h2><span>${rangeLabel(r[0], r[1])} · ${amount(it.p[i])}</span></div>
+        <div class="quran${veiled ? " veiled" : ""}">${quranHTML(r[0], r[1])}</div></section>`).join("")
+    : `<section class="rk-section"><div class="rk-section-head"><h2>${rangeLabel(...it.r[0])}</h2><span>${amount(it.p[0])}</span></div>
+        <div class="quran${veiled ? " veiled" : ""}">${quranHTML(it.r[0][0], it.r[0][1])}</div></section>`;
+  app.innerHTML = `<div class="wrap"><article class="reader">
+    <div class="reader-head"><button class="back" id="back">${icon("i-prev")} رجوع</button>
+      <h1>${esc(it.title)}</h1><div class="reader-meta">${meta.join("")}</div></div>
+    ${it.type === "nab" ? `<blockquote class="hadith">${esc(it.full)}</blockquote><div class="hadith-src" style="margin:-16px 0 24px">النص من: ${srcLinks(it.fsrc)}</div>` : ""}
+    <div class="toolbar" role="toolbar" aria-label="أدوات القراءة">
+      <button class="tool" id="fsDown" aria-label="تصغير الخط">${icon("i-minus")}</button>
+      <button class="tool" id="fsUp" aria-label="تكبير الخط">${icon("i-plus")}</button>
+      <button class="tool" id="veil" aria-pressed="${veiled}">${icon("i-eye")} إخفاء النص</button>
+      <span class="sp"></span>
+      <button class="icon-btn" data-fav="${it.key}" aria-pressed="false" aria-label="حفظ">${icon("i-bookmark")}</button>
+      <button class="icon-btn" data-share="${it.key}" aria-label="مشاركة">${icon("i-share")}</button>
+    </div>
+    ${sections}
+    <div class="reader-nav">
+      ${list ? `<button class="btn btn-secondary btn-sm" id="prev" ${idx <= 0 ? "disabled" : ""}>${icon("i-prev")} السابق</button>` : ""}
+      ${nav.pool && nav.pool.length > 1 ? `<button class="btn btn-primary btn-sm" id="another">${icon("i-shuffle")} قراءة أخرى</button>` : ""}
+      ${list ? `<button class="btn btn-secondary btn-sm" id="next" ${idx >= list.length - 1 ? "disabled" : ""}>التالي ${icon("i-next")}</button>` : ""}
+    </div>
+    ${it.type === "nab" && it.notes ? `<p class="nb-note">${esc(it.notes)}</p>` : ""}
+    ${it.type === "har" || it.type === "card" ? `<p class="src-note">${SPLIT_NOTE[it.sk]}${it.type === "har" ? ` التقسيم مقترح، والمقطع كاملًا (${it.title}) من قراءة الحرمين.` : ""}</p>` : ""}
+    <p class="src-note">النص بالرسم العثماني من مشروع تنزيل. ${veiled ? "" : "يمكنك إخفاء النص لمراجعة الحفظ، ثم الضغط على أي آية لإظهارها."}</p>
+  </article></div>`;
+  bind(app);
+  document.getElementById("back").onclick = () => history.length > 1 ? history.back() : go("#/");
+  const setSize = d => { qsize = Math.min(46, Math.max(22, qsize + d)); store.set("maqari_qsize", qsize); document.documentElement.style.setProperty("--qsize", qsize + "px"); };
+  document.getElementById("fsUp").onclick = () => setSize(2);
+  document.getElementById("fsDown").onclick = () => setSize(-2);
+  document.getElementById("veil").onclick = e => {
+    veiled = !veiled; e.currentTarget.setAttribute("aria-pressed", veiled);
+    app.querySelectorAll(".quran").forEach(q => { q.classList.toggle("veiled", veiled); q.querySelectorAll(".aya.shown").forEach(a => a.classList.remove("shown")); });
+  };
+  app.querySelectorAll(".quran").forEach(q => q.addEventListener("click", e => {
+    const a = e.target.closest(".aya"); if (a && q.classList.contains("veiled")) a.classList.toggle("shown");
+  }));
+  if (list) {
+    const p = document.getElementById("prev"), n = document.getElementById("next");
+    p.onclick = () => idx > 0 && go("#/read/" + list[idx - 1], true);
+    n.onclick = () => idx < list.length - 1 && go("#/read/" + list[idx + 1], true);
+  }
+  const an = document.getElementById("another");
+  if (an) an.onclick = () => {
+    const others = nav.pool.filter(k => k !== key);
+    go("#/read/" + others[Math.floor(Math.random() * others.length)], true);
+  };
+}
+
+/* ---------- الموجّه ---------- */
+function go(hash, replace) {
+  if (replace) { history.replaceState(null, "", hash); route(); }
+  else location.hash = hash;
+}
+function route() {
+  const h = location.hash;
+  if (h === "#pick") return;
+  const [, page = "", arg] = (h.replace(/^#/, "") || "/").split("/");
+  const navKey = { "": "home", nabawi: "nabawi", haramain: "haramain", salah: "salah", juz: "juz", mufassal: "mufassal", occasions: "occasions", favs: "favs" }[page] || "";
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
+  if (page !== "read") { nav.list = nav.list; }
+  switch (page) {
+    case "haramain": viewHaramain(); break;
+    case "nabawi": viewNabawi(); break;
+    case "salah": viewSalah(); break;
+    case "juz": if (arg !== ui.lastJuz) { ui.juzLimit = 12; ui.lastJuz = arg; ui.juzCat = "har"; ui.juzLen = "all"; ui.juzIm = -1; } viewJuz(arg); break;
+    case "mufassal": viewMufassal(); break;
+    case "occasions": location.hash = "#/"; break;
+    case "favs": viewFavs(); break;
+    case "search": viewSearch(arg); break;
+    case "read": viewRead(decodeURIComponent(arg || "")); break;
+    default: viewHome();
+  }
+  if (page === "juz" && arg) { const l = document.getElementById("juzList"); if (l) l.scrollIntoView({ behavior: "smooth" }); }
+  else window.scrollTo(0, 0);
+  document.title = page === "read" && ITEMS.get(decodeURIComponent(arg || "")) ? `${ITEMS.get(decodeURIComponent(arg)).title} — ما تيسّر` : "ما تيسّر — مقاطع قرآنية مختارة للصلاة";
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- الوضع الليلي ---------- */
+const themeBtn = document.getElementById("themeBtn");
+function applyTheme(dark) {
+  document.body.classList.toggle("dark", dark);
+  themeBtn.querySelector("use").setAttribute("href", dark ? "#i-sun" : "#i-moon");
+  themeBtn.setAttribute("aria-label", dark ? "الوضع النهاري" : "الوضع الليلي");
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#101F1B" : "#183C36";
+}
+applyTheme(store.get("maqari_theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") === "dark");
+themeBtn.onclick = () => { const d = !document.body.classList.contains("dark"); store.set("maqari_theme", d ? "dark" : "light"); applyTheme(d); };
+
+route();
+</script>
+</body>
+</html>
