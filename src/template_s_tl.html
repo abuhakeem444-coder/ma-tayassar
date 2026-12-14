@@ -861,7 +861,6 @@ function viewHaramain() {
   if (ui.harSort === "top") items = byTop(items, ui.harIm);
   app.innerHTML = `<div class="wrap">
     <div class="page-head"><h1>${TL("tilawat", "تلاوات الحرمين", "60px")}</h1><p>مقاطع قرأها أئمة المسجد الحرام والمسجد النبوي في الفروض، مع عدد مرات قراءة كل إمام لها.</p></div>
-    <div class="notice">${icon("i-info")}<div>المقطع كاملًا من قراءة الحرمين، أما تقسيمه على الركعتين فمقترح: نقسم عند موضع معنى (رأس ركوع أو ربع حزب أو بداية موضوع) مع جعل الأولى أطول، فإن لم يتيسّر قدّمنا المعنى، ثم المقدار. والمقاطع القصيرة تُترك لاختيار الإمام.</div></div>
     <div class="filters">
       <div><div class="filter-label">الفرض</div>${chipsHTML([{ v: -1, l: "الكل" }, ...PRAYERS.map((p, i) => ({ v: i, l: p }))], ui.harPr, "hpr")}</div>
       <div><div class="filter-label">الإمام</div>${imamSelect(ui.harIm, "hIm", HAR)}</div>
