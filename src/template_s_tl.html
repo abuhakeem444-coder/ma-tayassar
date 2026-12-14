@@ -540,7 +540,7 @@ footer a { color: #E9D7B6; }
     <a class="brand" href="#/"><svg width="34" height="34"><use href="#logo"/></svg><span class="tl tl-logo" role="img" aria-label="ما تيسّر" style="--tlh:38px"></span></a>
     <p>نص المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>، والخط من خطوط مجمع الملك فهد لطباعة المصحف الشريف.</p>
     <p class="foot-links"><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a></p>
-    <p class="dua">أسأل الله أن يكون ثواب هذا الموقع وأجره لي ولزوجتي رابعة ولابننا حكيم وذرياتنا، ولوالدي الكريمين صالح الخضيري وهيا الخضيري وآل بيتهم، وخالي محمد الخضيري وخالتي أمل الثويني وآل بيتهم يارب.</p>
+    <p class="dua">أسأل الله أن يكون ثواب هذا الموقع وأجره لي ولزوجتي رابعة ولابننا حكيم وذرياتنا، ولوالدي الكريمين صالح الخضيري وهيا الخضيري وآل بيتهم، وخالي محمد الخضيري وخالتي أمل الثويني وآل بيتهم يا رب.</p>
   </div>
 </footer>
 
@@ -601,6 +601,9 @@ function amount(p) {
   const fw = f === 1 ? "وجه" : f === 2 ? "وجهين" : f <= 10 ? `${NUMW[f]} أوجه` : `${AR(f)} وجهًا`;
   return `نحو ${fw}${r ? " و" + QW[r] : ""}`;
 }
+/* العدد والمعدود: ١ مقطع، ٢ مقطعان، ٣–١٠ مقاطع، ١١ فأكثر مقطعًا */
+const WORDS = { aya: ["آية واحدة", "آيتان", "آيات", "آية"], maq: ["مقطع واحد", "مقطعان", "مقاطع", "مقطعًا"], had: ["حديث واحد", "حديثان", "أحاديث", "حديثًا"], riw: ["رواية واحدة", "روايتان", "روايات", "رواية"] };
+function cnt(n, k) { const w = WORDS[k]; if (n === 1) return w[0]; if (n === 2) return w[1]; const m = n % 100; return `${AR(n)} ${m >= 3 && m <= 10 ? w[2] : w[3]}`; }
 const pagesLabel = pg => pg[0] === pg[1] ? `ص ${AR(pg[0])}` : `ص ${AR(pg[0])}–${AR(pg[1])}`;
 
 /* ---------- العناصر ---------- */
@@ -617,7 +620,7 @@ function mufPart(n) { return n >= 93 ? "قصار" : n >= 78 ? "أوساط" : "ط
 const ITEMS = new Map();
 const CARDS = DATA.C.map(([isSura, cls, a1, b1, a2, b2, p1, p2, sk]) => {
   const s1 = suraNo(a1), s2 = suraNo(a2);
-  const title = isSura ? `سورتا ${suraName(s1)} و${suraName(s2)}`
+  const title = isSura ? `سورتي ${suraName(s1)} و${suraName(s2)}`
     : s1 === s2 ? `من سورة ${suraName(s1)}` : `من سورتي ${suraName(s1)} و${suraName(s2)}`;
   const it = { key: `c${a1}.${b1}.${a2}.${b2}`, type: "card", isSura: !!isSura, cls: "sml"[cls], title,
     r: [[a1, b1], [a2, b2]], p: [p1, p2], total: p1 + p2, sk, juz: juzOf(a1), pg: [pageOf(a1), pageOf(b2)], sura: s1 };
@@ -894,14 +897,13 @@ function viewHome() {
 }
 
 const LEN_CHIPS = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة" }, { v: "m", l: "متوسطة" }, { v: "l", l: "طويلة" }];
-const DRAFT_NOTE = `<div class="notice">${icon("i-info")}<div>هذه المقاطع مقترحة آليًا عند بدايات الأرباع والركوعات والسور، ولم تُراجع بعد من مختص. المقادير تقريبية.</div></div>`;
 
 function viewSalah() {
   const items = CARDS.filter(c => ui.salahLen === "all" || c.cls === ui.salahLen);
   app.innerHTML = `<div class="wrap">
     <div class="page-head"><h1>${TL("segs", "المقاطع المقترحة", "56px")}</h1><p>مقاطع من غير تلاوات الحرمين، موزعة على ركعتين ويُراعى فيها المعنى، ومرتبة بحسب ترتيب المصحف.</p></div>
     <div class="filters"><div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.salahLen, "len")}</div></div>
-    <div class="count">${AR(items.length)} مقطعًا</div>
+    <div class="count">${cnt(items.length, "maq")}</div>
     ${listHTML(items, "لا توجد مقاطع.", ui.salahLimit)}
     ${items.length > ui.salahLimit ? `<div class="more"><button class="btn btn-secondary" id="more">عرض المزيد</button></div>` : ""}
   </div>`;
@@ -948,7 +950,7 @@ function viewJuz(sel) {
         ${cat.len ? `<div><div class="filter-label">المقدار</div>${chipsHTML(LEN_CHIPS, ui.juzLen, "jlen")}</div>` : ""}
       </div>
       ${note}
-      <div class="count">${AR(items.length)} ${cat.v === "sun" ? "رواية" : "مقطعًا"}</div>
+      <div class="count">${cnt(items.length, cat.v === "sun" ? "riw" : "maq")}</div>
       ${listHTML(items, "لا يوجد شيء بهذا الاختيار في هذا الجزء.", ui.juzLimit)}
       ${items.length > ui.juzLimit ? `<div class="more"><button class="btn btn-secondary" id="jmore">عرض المزيد (${AR(items.length - ui.juzLimit)})</button></div>` : ""}</div>`;
   }
@@ -978,7 +980,7 @@ function viewHaramain() {
       <div><div class="filter-label">الإمام</div>${imamSelect(ui.harIm, "hIm", HAR)}</div>
       <div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.harLen, "hlen")}</div>
     </div>
-    <div class="count">${AR(items.length)} مقطعًا</div>
+    <div class="count">${cnt(items.length, "maq")}</div>
     ${listHTML(items, "لا توجد مقاطع بهذا الاختيار.", ui.harLimit)}
     ${items.length > ui.harLimit ? `<div class="more"><button class="btn btn-secondary" id="more">عرض المزيد</button></div>` : ""}
   </div>`;
@@ -1003,10 +1005,10 @@ function viewNabawi() {
     </section>`).join("");
   secs.forEach(S => S.ms.forEach(M => n += M.hs.length));
   app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>${TL("nabawi", "القراءات النبوية", "60px")}</h1><p>هنا ما صح عن النبي صلى الله عليه وسلم فيما كان يقرأ في الصلوات الجهرية، مقسم حسب الصلاة ثم حسب المسألة. تجد في كل مسألة الحديث الأصل أولا ثم ما يشهد له ثم ما اختلف العلماء في ثبوته، ولم نذكر الضعيف</p></div>
+    <div class="page-head"><h1>${TL("nabawi", "القراءات النبوية", "60px")}</h1><p>هنا ما صح عن النبي صلى الله عليه وسلم فيما كان يقرأ في الصلوات الجهرية، مقسما حسب الصلاة ثم حسب المسألة. تجد في كل مسألة الحديث الأصل أولا ثم ما يشهد له ثم ما اختلف العلماء في ثبوته، ولم نذكر الضعيف</p></div>
     <div class="notice">${icon("i-info")}<div>نصوص الأحاديث منقولة من مصادرها في المكتبة الشاملة ومعها رابط الصفحة، والحكم والدلالة كما ذكرها أهل العلم في تلك المصادر. وإذا جاء الحديث أمرا بقراءة سورة فهو توجيه من النبي صلى الله عليه وسلم وليس وصفا لما قرأ</div></div>
     <div class="filters"><div><div class="filter-label">القسم</div>${chipsHTML(NB_TABS, ui.nbSec, "nsec")}</div></div>
-    <div class="count">${AR(n)} حديثًا</div>
+    <div class="count">${cnt(n, "had")}</div>
     ${body}
   </div>`;
   bind(app);
@@ -1023,10 +1025,10 @@ function viewMufassal() {
       <div><div class="filter-label">القسم</div>${chipsHTML([{ v: "all", l: "الكل" }, { v: "طوال", l: "طوال المفصّل" }, { v: "أوساط", l: "أوساطه" }, { v: "قصار", l: "قصاره" }], ui.mufPart, "mpart")}</div>
       <div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.mufLen, "mlen")}</div>
     </div>
-    <h3 class="sub-title">${icon("i-kaaba")} تلاوات الحرمين <small>${AR(h.length)} مقطعًا</small></h3>
+    <h3 class="sub-title">${icon("i-kaaba")} تلاوات الحرمين <small>${cnt(h.length, "maq")}</small></h3>
     ${listHTML(h, "لا توجد اختيارات للحرمين بهذا الاختيار.", ui.mufLimit)}
     ${h.length > ui.mufLimit ? `<div class="more"><button class="btn btn-secondary" id="more">عرض المزيد</button></div>` : ""}
-    <h3 class="sub-title">${icon("i-mihrab")} مقاطع مقترحة <small>${AR(items.length)} مقطعًا</small></h3>
+    <h3 class="sub-title">${icon("i-mihrab")} مقاطع مقترحة <small>${cnt(items.length, "maq")}</small></h3>
     ${listHTML(items, "لا توجد مقاطع بهذا الاختيار.")}</div>`;
   bind(app);
   const mm = document.getElementById("more");
@@ -1041,7 +1043,7 @@ function viewOccasions() {
     <div class="page-head"><h1>${TL("occpage", "آيات المناسبات", "58px")}</h1><p>آيات لكل مقام: لافتتاح المجالس، والمواعظ، والمناسبات العامة. لا يلزم تقسيمها على ركعتين.</p></div>
     <div class="notice">${icon("i-info")}<div>هذه القائمة مسودة أولية لم تُراجع بعد. النص القرآني نفسه من المصدر المعتمد، أما اختيار الآيات لكل تصنيف فيحتاج إلى مراجعة.</div></div>
     <div class="filters">${chipsHTML([{ v: -1, l: "الكل" }, ...CAT.map((c, i) => ({ v: i, l: c }))], ui.occCat, "cat")}</div>
-    <div class="count">${AR(items.length)} مقطعًا</div>
+    <div class="count">${cnt(items.length, "maq")}</div>
     ${listHTML(items, "لا توجد آيات في هذا التصنيف بعد.")}</div>`;
   bind(app);
   app.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { ui.occCat = Number(b.dataset.cat); viewOccasions(); });
@@ -1062,7 +1064,7 @@ function viewSearch(sura) {
     const items = [...NB.filter(n => n.suras.includes(sura)), ...HAR.filter(c => c.sura === sura), ...CARDS.filter(c => c.sura === sura || suraNo(c.r[1][0]) === sura), ...OCC.filter(o => o.sura === sura)];
     app.innerHTML = `<div class="wrap">
       <div class="page-head"><a class="back" href="#/search">${icon("i-prev")} البحث</a><h1>سورة ${suraName(sura)}</h1>
-      <p>${AR(S[sura - 1][1])} آية · تبدأ في ${pagesLabel([pageOf(SSTART[sura - 1]), pageOf(SSTART[sura - 1])])} · الجزء ${AR(juzOf(SSTART[sura - 1]))}</p></div>
+      <p>${cnt(S[sura - 1][1], "aya")} · تبدأ في ${pagesLabel([pageOf(SSTART[sura - 1]), pageOf(SSTART[sura - 1])])} · الجزء ${AR(juzOf(SSTART[sura - 1]))}</p></div>
       ${listHTML(items, "لا توجد مقاطع من هذه السورة بعد.")}</div>`;
     bind(app); return;
   }
@@ -1074,7 +1076,7 @@ function viewSearch(sura) {
   const draw = () => {
     ui.search = q.value; const n = norm(q.value);
     const list = S.map((s, i) => i + 1).filter(i => i > 1 && (!n || norm(suraName(i)).includes(n)));
-    res.innerHTML = list.length ? list.map(i => `<a class="sura-item" href="#/search/${i}"><b>${suraName(i)}</b><small>${AR(i)} · ${AR(S[i - 1][1])} آية</small></a>`).join("")
+    res.innerHTML = list.length ? list.map(i => `<a class="sura-item" href="#/search/${i}"><b>${suraName(i)}</b><small>${AR(i)} · ${cnt(S[i - 1][1], "aya")}</small></a>`).join("")
       : `<div class="empty" style="grid-column:1/-1">لا توجد سورة بهذا الاسم.</div>`;
   };
   q.oninput = draw; draw();
@@ -1330,7 +1332,7 @@ function viewAccount() {
       <div class="or">أو بالبريد</div>
       <label class="field">البريد الإلكتروني<input id="aEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com"></label>
       <button class="btn btn-secondary" id="aLink">أرسل لي رابط الدخول</button>
-      ${st.sent ? `<div class="notice">${icon("i-info")}<div>أرسلنا رابط الدخول إلى ${esc(st.sent)}. افتح بريدك واضغط الرابط من نفس الجهاز. إن لم تجده فانظر في البريد غير المرغوب.</div></div>` : ""}
+      ${st.sent ? `<div class="notice">${icon("i-info")}<div>أرسلنا رابط الدخول إلى ${esc(st.sent)}. افتح بريدك واضغط الرابط من الجهاز نفسه. إن لم تجده فانظر في البريد غير المرغوب.</div></div>` : ""}
       <p style="font-size:13px">إن لم يعمل الدخول بحساب Google فافتح الموقع في متصفح الجوال (Chrome أو Safari) بدل فتحه من داخل واتساب أو غيره.</p>
     </div>`;
   app.innerHTML = `<div class="wrap" style="max-width:560px">
@@ -1347,7 +1349,7 @@ function viewAccount() {
     try { await c.sendLink(em); window.cloudState.sent = em; viewAccount(); } catch (err) { toast(c.msg(err)); viewAccount(); }
   };
   if ($("aFinish")) $("aFinish").onclick = async e => { busy(e.target, "جارٍ الدخول…"); try { await c.finishLink($("aEmail").value.trim()); } catch (err) { toast(c.msg(err)); viewAccount(); } };
-  if ($("aOut")) $("aOut").onclick = async () => { await c.signOut(); toast("سجّلت الخروج"); };
+  if ($("aOut")) $("aOut").onclick = async () => { await c.signOut(); toast("تم تسجيل خروجك"); };
   if ($("aDel")) $("aDel").onclick = async () => {
     const b = $("aDel");
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "اضغط مرة ثانية للتأكيد: سيُحذف حسابك ومحفوظاته من السحابة"; return; }
