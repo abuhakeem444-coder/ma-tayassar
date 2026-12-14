@@ -307,6 +307,38 @@ body.dark .hero-arch { opacity: .08; }
 .back { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none; font-size: 14px; margin-bottom: var(--s2); background: none; border: none; cursor: pointer; padding: 0; }
 .reader-head h1 { font-size: clamp(26px, 6vw, 34px); }
 .reader-meta { color: var(--muted); font-size: 14px; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+/* ---------- عرض المصحف ---------- */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r-btn); overflow: hidden; background: var(--card); }
+.seg button { border: 0; background: none; padding: 0 14px; min-height: 40px; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; transition: background .2s var(--ease), color .2s var(--ease); }
+.seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.m-sum { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s2) var(--s3); margin-bottom: var(--s3); display: grid; gap: 8px; }
+.m-sum h3 { margin: 0; font-size: 16px; color: var(--heading); }
+.m-sum .row { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.m-sum .sw { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+.m-sum .sw.r1 { background: var(--accent); } .m-sum .sw.r2 { background: #3E7C6E; }
+.m-sum small { color: var(--muted); font-size: 13px; }
+.m-scale { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: var(--soft); position: relative; }
+.m-scale i { display: block; height: 100%; } .m-scale i.r1 { background: var(--accent); } .m-scale i.r2 { background: #3E7C6E; }
+.m-scale-ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+.mpage { background: var(--quran-bg); border: 1px solid var(--line); border-radius: 6px; padding: 14px 22px 10px 18px; margin: 0 auto 18px; max-width: 560px; position: relative;
+  box-shadow: 0 1px 0 var(--line), 0 10px 24px -18px rgba(0,0,0,.35); }
+.mpage::before { content: ""; position: absolute; inset: 5px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 3px; pointer-events: none; }
+.mlines { position: relative; color: var(--text); }
+.mline { display: flex; justify-content: space-between; align-items: center; white-space: nowrap; line-height: 1.9; height: 1.9em; position: relative; }
+.mline.center { justify-content: center; gap: .28em; }
+.mline .w { transition: opacity .35s var(--ease), color .35s var(--ease); }
+.mline .w.out { opacity: .22; }
+.mline .w.r2 { color: color-mix(in srgb, var(--text) 82%, #3E7C6E); }
+.mline.on::after { content: ""; position: absolute; inset-inline-end: -13px; top: 22%; bottom: 22%; width: 4px; border-radius: 3px; background: var(--accent); }
+.mline.on.r2line::after { background: #3E7C6E; }
+.mline.mh { justify-content: center; height: 2.1em; margin: .1em 0; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.mline.mh span { font-family: "MSurah"; direction: ltr; font-size: 1.7em; line-height: 1; color: var(--heading); }
+.mline.mb { justify-content: center; font-family: "MBsml"; }
+.mline .split { position: absolute; inset-inline-start: -21px; top: 50%; transform: translate(50%, -50%) rotate(-90deg); transform-origin: center; font-family: var(--f-ui); font-size: 10px; line-height: 1; background: #3E7C6E; color: #fff; padding: 3px 6px; border-radius: 8px; white-space: nowrap; z-index: 2; }
+[dir="rtl"] .mline .split { transform: translate(50%, -50%) rotate(90deg); }
+.mline .split.s1 { background: var(--accent); }
+.mfoot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.mload { text-align: center; color: var(--muted); padding: var(--s5) 0; }
 .toolbar {
   position: sticky; top: 68px; z-index: 5; background: var(--bg); padding: 10px 0; margin-bottom: var(--s2);
   display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border-bottom: 1px solid var(--line);
@@ -487,7 +519,7 @@ footer a { color: #E9D7B6; }
 <footer>
   <div class="wrap">
     <a class="brand" href="#/"><svg width="34" height="34"><use href="#logo"/></svg><span class="tl tl-logo" role="img" aria-label="ما تيسّر" style="--tlh:38px"></span></a>
-    <p>نص القرآن بالرسم العثماني من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a> (CC BY 3.0) دون تعديل. نصوص السنة منقولة من مصادرها مع روابطها.</p>
+    <p>نص القرآن بالرسم العثماني من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a> (CC BY 3.0) دون تعديل. وعرض المصحف بخطوط مجمع الملك فهد لطباعة المصحف الشريف. نصوص السنة منقولة من مصادرها مع روابطها.</p>
     <p class="foot-links"><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a></p>
     <p class="dua">أسأل الله أن يكون ثواب هذا الموقع وأجره لي ولزوجتي رابعة ولابننا حكيم وذرياتنا، ولوالدي الكريمين صالح الخضيري وهيا الخضيري وآل بيتهم، وخالي محمد الخضيري وخالتي أمل الثويني وآل بيتهم يارب.</p>
   </div>
@@ -1029,7 +1061,7 @@ function viewSearch(sura) {
 }
 
 /* ---------- صفحة القراءة ---------- */
-let qsize = store.get("maqari_qsize", 30), veiled = false;
+let qsize = store.get("maqari_qsize", 30), veiled = false, rmode = store.get("maqari_rmode", "text");
 function quranHTML(a, b) {
   const out = [];
   for (let i = a; i <= b; i++) {
@@ -1068,14 +1100,15 @@ function viewRead(key) {
       <h1>${esc(it.title)}</h1><div class="reader-meta">${meta.join("")}</div></div>
     ${it.type === "nab" ? `<blockquote class="hadith">${esc(it.full)}</blockquote><div class="hadith-src" style="margin:-16px 0 24px">النص من: ${srcLinks(it.fsrc)}</div>` : ""}
     <div class="toolbar" role="toolbar" aria-label="أدوات القراءة">
-      <button class="tool" id="fsDown" aria-label="تصغير الخط">${icon("i-minus")}</button>
+      ${it.r.length ? `<div class="seg" role="group" aria-label="طريقة العرض"><button id="mText" aria-pressed="${rmode !== "mushaf"}">نص</button><button id="mMushaf" aria-pressed="${rmode === "mushaf"}">مصحف</button></div>` : ""}
+      ${rmode === "mushaf" && it.r.length ? "" : `<button class="tool" id="fsDown" aria-label="تصغير الخط">${icon("i-minus")}</button>
       <button class="tool" id="fsUp" aria-label="تكبير الخط">${icon("i-plus")}</button>
-      <button class="tool" id="veil" aria-pressed="${veiled}">${icon("i-eye")} إخفاء النص</button>
+      <button class="tool" id="veil" aria-pressed="${veiled}">${icon("i-eye")} إخفاء النص</button>`}
       <span class="sp"></span>
       <button class="icon-btn" data-fav="${it.key}" aria-pressed="false" aria-label="حفظ">${icon("i-bookmark")}</button>
       <button class="icon-btn" data-share="${it.key}" aria-label="مشاركة">${icon("i-share")}</button>
     </div>
-    ${sections}
+    ${rmode === "mushaf" && it.r.length ? `<div id="mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div>` : sections}
     <div class="reader-nav">
       ${list ? `<button class="btn btn-secondary btn-sm" id="prev" ${idx <= 0 ? "disabled" : ""}>${icon("i-prev")} السابق</button>` : ""}
       ${nav.pool && nav.pool.length > 1 ? `<button class="btn btn-primary btn-sm" id="another">${icon("i-shuffle")} قراءة أخرى</button>` : ""}
@@ -1083,14 +1116,17 @@ function viewRead(key) {
     </div>
     ${it.type === "nab" && it.notes ? `<p class="nb-note">${esc(it.notes)}</p>` : ""}
     ${it.type === "har" || it.type === "card" ? `<p class="src-note">${SPLIT_NOTE[it.sk]}${it.type === "har" ? ` التقسيم مقترح، والمقطع كاملًا (${it.title}) من قراءة الحرمين.` : ""}</p>` : ""}
-    <p class="src-note">النص بالرسم العثماني من مشروع تنزيل. ${veiled ? "" : "يمكنك إخفاء النص لمراجعة الحفظ، ثم الضغط على أي آية لإظهارها."}</p>
+    <p class="src-note">${rmode === "mushaf" && it.r.length ? "صفحات المصحف على طبعة المدينة النبوية (١٤٢١هـ) بخطوط مجمع الملك فهد لطباعة المصحف الشريف، وتخطيط الأسطر من بيانات Quran.com." : `النص بالرسم العثماني من مشروع تنزيل. ${veiled ? "" : "يمكنك إخفاء النص لمراجعة الحفظ، ثم الضغط على أي آية لإظهارها."}`}</p>
   </article></div>`;
   bind(app);
   document.getElementById("back").onclick = () => history.length > 1 ? history.back() : go("#/");
   const setSize = d => { qsize = Math.min(46, Math.max(22, qsize + d)); store.set("maqari_qsize", qsize); document.documentElement.style.setProperty("--qsize", qsize + "px"); };
-  document.getElementById("fsUp").onclick = () => setSize(2);
-  document.getElementById("fsDown").onclick = () => setSize(-2);
-  document.getElementById("veil").onclick = e => {
+  const mt = document.getElementById("mText"), mm = document.getElementById("mMushaf");
+  if (mt) { mt.onclick = () => { rmode = "text"; store.set("maqari_rmode", rmode); viewRead(key); }; mm.onclick = () => { rmode = "mushaf"; store.set("maqari_rmode", rmode); viewRead(key); }; }
+  if (rmode === "mushaf" && it.r.length) { renderMushaf(it); }
+  if (document.getElementById("fsUp")) document.getElementById("fsUp").onclick = () => setSize(2);
+  if (document.getElementById("fsDown")) document.getElementById("fsDown").onclick = () => setSize(-2);
+  if (document.getElementById("veil")) document.getElementById("veil").onclick = e => {
     veiled = !veiled; e.currentTarget.setAttribute("aria-pressed", veiled);
     app.querySelectorAll(".quran").forEach(q => { q.classList.toggle("veiled", veiled); q.querySelectorAll(".aya.shown").forEach(a => a.classList.remove("shown")); });
   };
@@ -1108,6 +1144,90 @@ function viewRead(key) {
     go("#/read/" + others[Math.floor(Math.random() * others.length)], true);
   };
 }
+
+/* ---------- عرض المصحف (طبعة المدينة، خطوط مجمع الملك فهد QPC V2) ---------- */
+const MP = DATA.MP || PG;
+const mPageOf = i => upper(MP, i);
+const mCache = new Map(), fCache = new Map();
+const pad3 = n => String(n).padStart(3, "0");
+function loadFont(name, url) {
+  if (!fCache.has(name)) fCache.set(name, new FontFace(name, `url(${url})`).load().then(f => { document.fonts.add(f); return f; }));
+  return fCache.get(name);
+}
+const mPage = p => { if (!mCache.has(p)) mCache.set(p, fetch(`mushaf/p${pad3(p)}.json`).then(r => { if (!r.ok) throw 0; return r.json(); })); return mCache.get(p); };
+function linesWord(n) {
+  n = Math.round(n);
+  const f = Math.floor(n / 15), r = n % 15;
+  const fw = f === 0 ? "" : f === 1 ? "وجه" : f === 2 ? "وجهان" : f <= 10 ? `${AR(f)} أوجه` : `${AR(f)} وجهًا`;
+  const rw = r === 0 ? "" : r === 1 ? "سطر" : r === 2 ? "سطران" : r <= 10 ? `${AR(r)} أسطر` : `${AR(r)} سطرًا`;
+  return [fw, rw].filter(Boolean).join(" و") || "أقل من سطر";
+}
+function halfNote(n) {
+  n = Math.round(n);
+  if (n >= 6 && n <= 9) return "نحو نصف وجه";
+  if (n >= 3 && n <= 5) return "نحو ربع وجه";
+  if (n >= 10 && n <= 12) return "نحو ثلاثة أرباع وجه";
+  if (n % 15 === 0 && n) return "";
+  return "";
+}
+async function renderMushaf(it) {
+  const box = document.getElementById("mushaf"); if (!box) return;
+  const rks = it.r.map(([a, b]) => [a, b]);
+  const rkOf = i => rks.findIndex(([a, b]) => i >= a && i <= b);
+  const lo = Math.min(...rks.map(r => r[0])), hi = Math.max(...rks.map(r => r[1]));
+  const p0 = mPageOf(lo), p1 = mPageOf(hi), pages = [];
+  for (let p = p0; p <= p1; p++) pages.push(p);
+  try {
+    await Promise.all([loadFont("MSurah", "fonts/surahs.woff"), loadFont("MBsml", "fonts/qpc2/bsml.woff"), ...pages.map(p => loadFont("QP" + p, `fonts/qpc2/p${pad3(p)}.woff2`))]);
+    const data = await Promise.all(pages.map(mPage));
+    if (!document.body.contains(box)) return;
+    const two = rks.length > 1 && (it.type !== "nab" || it.perRak);
+    const cnt = rks.map(() => 0), perPage = [];
+    let firstSeen = rks.map(() => false);
+    const html = data.map((lines, pi) => {
+      const p = pages[pi]; let pc = 0;
+      const ls = lines.map(l => {
+        if (l[0] === "h") return `<div class="mline mh"><span>${pad3(l[1])}</span></div>`;
+        if (l[0] === "b") return `<div class="mline mb">${esc(l[1])}</div>`;
+        let inW = 0, r2 = false, mark = "";
+        const ws = l.map(([a, g]) => {
+          const k = rkOf(a);
+          if (k >= 0) { inW++; cnt[k] += 1 / l.length; if (k === 1) r2 = true;
+            if (two && !firstSeen[k]) { firstSeen[k] = true; mark = `<span class="split s${k + 1}">${k ? "الركعة الثانية" : "الركعة الأولى"}</span>`; } }
+          return `<span class="w${k < 0 ? " out" : k === 1 && two ? " r2" : ""}">${esc(g)}</span>`;
+        }).join("");
+        if (inW) pc += inW / l.length;
+        return `<div class="mline mt${inW ? " on" : ""}${r2 && two ? " r2line" : ""}" style="font-family:QP${p}">${mark}${ws}</div>`;
+      }).join("");
+      perPage.push(pc);
+      return `<div class="mpage" data-p="${p}"><div class="mlines">${ls}</div><div class="mfoot"><span>${pc >= .5 ? `من القراءة في هذه الصفحة: ${linesWord(pc)}` : ""}</span><span>ص ${AR(p)}</span></div></div>`;
+    }).join("");
+    const total = cnt.reduce((x, y) => x + y, 0);
+    const rows = two ? cnt.map((c, k) => `<div class="row"><span class="sw r${k + 1}"></span><b>${k ? "الركعة الثانية" : "الركعة الأولى"}:</b> ${linesWord(c)}${halfNote(c) ? ` <small>(${halfNote(c)})</small>` : ""}</div>`).join("") : "";
+    const maxL = Math.max(15, Math.ceil(total / 15) * 15);
+    const bar = cnt.map((c, k) => `<i class="r${two ? k + 1 : 1}" style="width:${(c / maxL * 100).toFixed(1)}%"></i>`).join("");
+    const ticks = Array.from({ length: maxL / 15 + 1 }, (_, i) => `<span>${i ? (i === 1 ? "وجه" : i === 2 ? "وجهان" : AR(i) + " أوجه") : "٠"}</span>`).join("");
+    box.innerHTML = `<div class="m-sum"><h3>المقدار في مصحف المدينة: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}</h3>
+      ${rows}<div class="m-scale">${bar}</div><div class="m-scale-ticks">${ticks}</div>
+      <small>الوجه خمسة عشر سطرًا؛ فنصف الوجه نحو سبعة أسطر ونصف. والأسطر المعلَّمة بالخط الملوّن على جانب الصفحة هي موضع القراءة.</small></div>${html}`;
+    fitMushaf(box);
+    const firstOn = box.querySelector(".mline.on");
+    if (firstOn && firstOn.closest(".mpage") !== box.querySelector(".mpage")) firstOn.closest(".mpage").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    box.innerHTML = `<div class="mload">تعذّر تحميل صفحات المصحف. تحقق من الاتصال، أو اختر عرض «نص».</div>`;
+  }
+}
+function fitMushaf(box) {
+  box.querySelectorAll(".mpage").forEach(pg => {
+    const L = pg.querySelector(".mlines"), w = L.clientWidth; if (!w) return;
+    L.style.fontSize = "20px";
+    const nat = [...L.querySelectorAll(".mline.mt")].map(l => { l.style.justifyContent = "flex-start"; const r = [...l.querySelectorAll(".w")].reduce((s, x) => s + x.offsetWidth, 0); l.style.justifyContent = ""; return [l, r]; });
+    const mx = Math.max(...nat.map(x => x[1]), 1), fs = 20 * (w * 0.985) / (mx * 1.06);
+    L.style.fontSize = fs.toFixed(2) + "px";
+    nat.forEach(([l, r]) => l.classList.toggle("center", r < mx * 0.8));
+  });
+}
+let mFitT; addEventListener("resize", () => { clearTimeout(mFitT); mFitT = setTimeout(() => { const b = document.getElementById("mushaf"); if (b) fitMushaf(b); }, 150); });
 
 /* ---------- الحساب والمزامنة ---------- */
 window.appApplyRemote = data => {
