@@ -2,6 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'abuhakeem444@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
     // محفوظات كل مستخدم: هو وحده يقرؤها ويعدّلها
     match /users/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
@@ -20,7 +25,10 @@ service cloud.firestore {
         && request.resource.data.page is string && request.resource.data.page.size() <= 200
         && request.resource.data.createdAt == request.time
         && (request.resource.data.uid == null || (request.auth != null && request.resource.data.uid == request.auth.uid));
-      allow read, update, delete: if false;
+      // الإدارة: حساب صاحب الموقع وحده يقرأ ويعلّم ويحذف
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && request.resource.data.read is bool;
     }
   }
 }
