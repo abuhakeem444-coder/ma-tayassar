@@ -896,7 +896,6 @@ function viewSalah() {
   const items = CARDS.filter(c => ui.salahLen === "all" || c.cls === ui.salahLen);
   app.innerHTML = `<div class="wrap">
     <div class="page-head"><h1>${TL("segs", "المقاطع المقترحة", "56px")}</h1><p>مقاطع من غير تلاوات الحرمين، موزعة على ركعتين ويُراعى فيها المعنى، ومرتبة بحسب ترتيب المصحف.</p></div>
-    ${DRAFT_NOTE}
     <div class="filters"><div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.salahLen, "len")}</div></div>
     <div class="count">${AR(items.length)} مقطعًا</div>
     ${listHTML(items, "لا توجد مقاطع.", ui.salahLimit)}
@@ -999,8 +998,8 @@ function viewNabawi() {
     </section>`).join("");
   secs.forEach(S => S.ms.forEach(M => n += M.hs.length));
   app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>${TL("nabawi", "القراءات النبوية", "60px")}</h1><p>ما ثبت عن النبي صلى الله عليه وسلم في القراءة في الصلوات الجهرية، مرتّبًا على الصلوات، ثم على المسائل. وفي كل مسألة: الحديث الأصل في الباب، ثم شواهده، ثم ما اختُلف في ثبوته. ولا يُذكر هنا الضعيف ولا ما لا يثبت.</p></div>
-    <div class="notice">${icon("i-info")}<div>نص كل حديث منقول من مصدره في المكتبة الشاملة مع رابط الصفحة، وحكمه ودلالته كما في مصادره. وما كان «أمرًا» فهو أمرٌ منه صلى الله عليه وسلم بالقراءة، لا خبرٌ عن فعله.</div></div>
+    <div class="page-head"><h1>${TL("nabawi", "القراءات النبوية", "60px")}</h1><p>هنا ما صح عن النبي صلى الله عليه وسلم فيما كان يقرأ في الصلوات الجهرية، مقسم حسب الصلاة ثم حسب المسألة. تجد في كل مسألة الحديث الأصل أولا ثم ما يشهد له ثم ما اختلف العلماء في ثبوته، ولم نذكر الضعيف</p></div>
+    <div class="notice">${icon("i-info")}<div>نصوص الأحاديث منقولة من مصادرها في المكتبة الشاملة ومعها رابط الصفحة، والحكم والدلالة كما ذكرها أهل العلم في تلك المصادر. وإذا جاء الحديث أمرا بقراءة سورة فهو توجيه من النبي صلى الله عليه وسلم وليس وصفا لما قرأ</div></div>
     <div class="filters"><div><div class="filter-label">القسم</div>${chipsHTML(NB_TABS, ui.nbSec, "nsec")}</div></div>
     <div class="count">${AR(n)} حديثًا</div>
     ${body}
