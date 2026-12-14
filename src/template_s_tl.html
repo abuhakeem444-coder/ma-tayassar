@@ -129,6 +129,8 @@ body.dark .btn-primary:hover { background: #366b5e; }
 .acct h2 { font-size: 20px; margin: 0; }
 .acct p { margin: 0; color: var(--muted); }
 .acct .btn { width: 100%; min-height: 50px; justify-content: center; }
+.sug-text { margin: 0; white-space: pre-wrap; line-height: 1.9; font-size: 16px; }
+.qcard.sug.read { opacity: .72; }
 .perks { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .perks li { position: relative; padding-inline-start: 22px; line-height: 1.7; }
 .perks li::before { content: ""; position: absolute; inset-inline-start: 4px; top: .7em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
@@ -1066,7 +1068,7 @@ function updateAcctBtn() {
   if (!u && d) d.remove();
   b.setAttribute("aria-label", u ? "حسابك (مسجَّل الدخول)" : "تسجيل الدخول");
 }
-window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); });
+window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); if (pg === "admin") viewAdmin(); });
 function viewAccount() {
   const st = window.cloudState || {}, u = st.user, c = cloud();
   let body;
@@ -1075,6 +1077,7 @@ function viewAccount() {
       <div class="who">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${icon("i-user")}</span>`}<div><b>${esc(u.name || "مرحبًا بك")}</b><span>${esc(u.email || "")}</span></div></div>
       <p>محفوظاتك وإعداداتك محفوظة في حسابك، وتظهر لك على أي جهاز تسجّل الدخول منه.</p>
       <a class="btn btn-secondary" href="#/favs">${icon("i-bookmark")} محفوظاتك</a>
+      ${st.admin ? `<a class="btn btn-primary" href="#/admin">الاقتراحات (لوحة الإدارة)</a>` : ""}
       <button class="btn btn-secondary" id="aOut">تسجيل الخروج</button>
     </div>
     <p style="text-align:center"><button class="pr-extra" id="aDel">حذف حسابي وبياناتي</button></p>`;
@@ -1144,6 +1147,33 @@ function viewSuggest() {
     } catch (err) { toast(c.msg(err)); b.disabled = false; b.textContent = "إرسال"; }
   };
 }
+function viewAdmin() {
+  const st = window.cloudState || {}, c = cloud();
+  const wrap = inner => { app.innerHTML = `<div class="wrap" style="max-width:720px"><div class="page-head"><h1>الاقتراحات</h1><p>صفحة خاصة بإدارة الموقع.</p></div>${inner}</div>`; };
+  if (!c) { wrap(`<div class="acct"><p>${st.failed ? "تعذّر الاتصال." : "جارٍ التحميل…"}</p></div>`); return; }
+  if (!st.user) { wrap(`<div class="acct"><p>سجّل الدخول بحساب الإدارة أولًا.</p><a class="btn btn-primary" href="#/account">تسجيل الدخول</a></div>`); return; }
+  if (!ui.adm) ui.adm = { filter: "new" };
+  wrap(`<div class="acct"><p>جارٍ تحميل الاقتراحات…</p></div>`);
+  c.listSuggestions().then(list => {
+    if (location.hash !== "#/admin") return;
+    const f = ui.adm.filter, newN = list.filter(x => !x.read).length;
+    const shown = list.filter(x => f === "all" || !x.read);
+    const fmt = d => d ? new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { dateStyle: "medium", timeStyle: "short" }).format(d) : "";
+    wrap(`<div class="filters"><div>${chipsHTML([{ v: "new", l: `الجديدة (${AR(newN)})` }, { v: "all", l: `الكل (${AR(list.length)})` }], f, "afilter")}</div></div>
+      ${shown.length ? `<div class="cards">${shown.map(x => `<article class="qcard sug${x.read ? " read" : ""}">
+        <div class="tags">${x.read ? `<span class="tag">مقروء</span>` : `<span class="tag g0">جديد</span>`}<span class="tag">${esc(fmt(x.date))}</span>${x.uid ? `<span class="tag">مسجّل دخول</span>` : ""}</div>
+        <p class="sug-text">${esc(x.text)}</p>
+        <dl class="nb-fields">${x.name ? `<dt>الاسم</dt><dd>${esc(x.name)}</dd>` : ""}${x.contact ? `<dt>التواصل</dt><dd dir="auto">${esc(x.contact)}</dd>` : ""}${x.page ? `<dt>الصفحة</dt><dd dir="ltr">${esc(x.page)}</dd>` : ""}</dl>
+        <div class="qcard-foot"><button class="btn btn-secondary btn-sm" data-aread="${esc(x.id)}" data-v="${x.read ? 0 : 1}">${x.read ? "إرجاعه جديدًا" : "تمت قراءته"}</button><button class="pr-extra" data-adel="${esc(x.id)}" style="margin-inline-start:auto">حذف</button></div>
+      </article>`).join("")}</div>` : `<div class="empty">${f === "new" ? "لا توجد اقتراحات جديدة." : "لا توجد اقتراحات بعد."}</div>`}`);
+    app.querySelectorAll("[data-afilter]").forEach(b => b.onclick = () => { ui.adm.filter = b.dataset.afilter; viewAdmin(); });
+    app.querySelectorAll("[data-aread]").forEach(b => b.onclick = async () => { b.disabled = true; try { await c.markSuggestion(b.dataset.aread, b.dataset.v === "1"); viewAdmin(); } catch (e) { toast(c.msg(e)); b.disabled = false; } });
+    app.querySelectorAll("[data-adel]").forEach(b => b.onclick = async () => {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "اضغط مرة ثانية للحذف"; return; }
+      try { await c.deleteSuggestion(b.dataset.adel); toast("حُذف الاقتراح"); viewAdmin(); } catch (e) { toast(c.msg(e)); }
+    });
+  }).catch(e => wrap(`<div class="acct"><p>${e && e.code === "permission-denied" ? "هذا الحساب ليس حساب الإدارة." : "تعذّر تحميل الاقتراحات، حاول مرة أخرى."}</p></div>`));
+}
 function viewPrivacy() {
   app.innerHTML = `<div class="wrap prose" style="max-width:680px">
     <div class="page-head"><h1>الخصوصية</h1></div>
@@ -1182,6 +1212,7 @@ function route() {
     case "account": viewAccount(); break;
     case "suggest": viewSuggest(); break;
     case "privacy": viewPrivacy(); break;
+    case "admin": viewAdmin(); break;
     case "search": viewSearch(arg); break;
     case "read": viewRead(decodeURIComponent(arg || "")); break;
     default: viewHome();
@@ -1276,6 +1307,13 @@ try {
       await F.deleteDoc(F.doc(db, "users", u.uid));
       try { await u.delete(); } catch (e) { await A.signOut(auth); }
     },
+    async listSuggestions() {
+      const q = F.query(F.collection(db, "suggestions"), F.orderBy("createdAt", "desc"), F.limit(300));
+      const snap = await F.getDocs(q);
+      return snap.docs.map(x => { const v = x.data(); return { id: x.id, ...v, date: v.createdAt && v.createdAt.toDate ? v.createdAt.toDate() : null }; });
+    },
+    markSuggestion: (id, read) => F.updateDoc(F.doc(db, "suggestions", id), { read }),
+    deleteSuggestion: id => F.deleteDoc(F.doc(db, "suggestions", id)),
     suggest: d => F.addDoc(F.collection(db, "suggestions"), {
       text: d.text.slice(0, 2000), name: (d.name || "").slice(0, 100), contact: (d.contact || "").slice(0, 200),
       uid: st.user ? st.user.uid : null, page: location.hash.slice(0, 200), createdAt: F.serverTimestamp()
@@ -1292,7 +1330,11 @@ try {
   A.getRedirectResult(auth).catch(() => {});
   A.onAuthStateChanged(auth, async u => {
     st.user = u ? { uid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL } : null;
-    if (u) { st.sent = null; try { await syncIn(u.uid); } catch {} }
+    st.admin = false;
+    if (u) {
+      st.sent = null; try { await syncIn(u.uid); } catch {}
+      try { await F.getDocs(F.query(F.collection(db, "suggestions"), F.limit(1))); st.admin = true; } catch {}
+    }
     fire();
   });
   fire();
