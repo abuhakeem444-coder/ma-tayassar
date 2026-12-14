@@ -367,7 +367,62 @@ footer a { color: #E9D7B6; }
   .qcard, .picker { padding: 20px; }
   .quran { padding: var(--s2); }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ---------- الحركة ---------- */
+:root { --ease: cubic-bezier(.2, .7, .2, 1); --spring: cubic-bezier(.34, 1.4, .5, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.28); } 100% { transform: scale(1); } }
+@keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+/* دخول الصفحة: العناصر الأولى تصعد تباعًا */
+#app.enter > .wrap > * { animation: rise .42s var(--ease) both; }
+#app.enter > .wrap > *:nth-child(2) { animation-delay: 50ms; }
+#app.enter > .wrap > *:nth-child(3) { animation-delay: 100ms; }
+#app.enter > .wrap > *:nth-child(4) { animation-delay: 150ms; }
+#app.enter > .wrap > *:nth-child(n+5) { animation-delay: 190ms; }
+/* البطاقات تظهر متتابعة */
+.cards > .anim, .quick .qcard.anim { animation: rise .38s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+/* لمسة الضغط */
+.btn, .chip, .pr-btn, .icon-btn, .browse a, .top-link, .juz-grid a, .pr-extra, .hadith-more { -webkit-tap-highlight-color: transparent; }
+.btn:active, .chip:active, .pr-btn:active, .icon-btn:active, .browse a:active, .top-link:active, .juz-grid a:active { transform: scale(.96); transition-duration: .08s; }
+.btn, .icon-btn, .browse a, .top-link { transition: background var(--t), border-color var(--t), color var(--t), transform .22s var(--spring), box-shadow .25s var(--ease); }
+.chip, .pr-btn { transition: background .22s var(--ease), border-color .22s var(--ease), color .22s var(--ease), transform .22s var(--spring); }
+.pr-btn[aria-pressed="true"] { transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgba(24, 60, 54, .55); }
+@media (hover: hover) {
+  .qcard:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -18px rgba(24, 60, 54, .45); }
+  .browse a:hover, .top-link:hover { transform: translateY(-2px); }
+}
+.qcard { transition: border-color var(--t), transform .3s var(--ease), box-shadow .3s var(--ease), background var(--t); }
+/* الحفظ: نبضة */
+.icon-btn.on .icon { animation: pop .38s var(--spring); }
+/* شريط التنقل السفلي: مؤشر منزلق */
+.bottom-nav a { position: relative; transition: color .25s var(--ease); }
+.bottom-nav a::before { content: ""; position: absolute; top: 0; inset-inline: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); transform: scaleX(0); transition: transform .3s var(--spring); }
+.bottom-nav a.on::before { transform: scaleX(1); }
+.bottom-nav a .icon { transition: transform .3s var(--spring), stroke .25s; }
+.bottom-nav a.on .icon { transform: translateY(-2px); }
+.top-nav a { position: relative; }
+/* رأس الصفحة: ظل خفيف عند التمرير */
+.site-head { transition: box-shadow .3s var(--ease), background var(--t); }
+.site-head.scrolled { box-shadow: 0 6px 18px -12px rgba(0, 0, 0, .35); }
+/* التفاصيل والنص الكامل */
+.nb-more[open] > :not(summary) { animation: slideDown .28s var(--ease) both; }
+.nb-more summary::before { display: inline-block; transition: transform .25s var(--ease); }
+.nb-more[open] summary::before { transform: rotate(45deg); }
+.hadith { transition: border-color var(--t); }
+.hadith.opened { animation: fade .35s var(--ease); }
+/* الإشعار */
+.toast { transition: opacity .3s var(--ease), transform .35s var(--spring) !important; }
+/* انتقال الصفحات (المتصفحات الداعمة) */
+.site-head { view-transition-name: site-head; }
+.bottom-nav { view-transition-name: bottom-nav; }
+::view-transition-old(root) { animation: .16s ease both vt-out; }
+::view-transition-new(root) { animation: .34s var(--ease) both vt-in; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
 </style>
 </head>
 <body>
@@ -691,7 +746,11 @@ function bind(root) {
   root.querySelectorAll("[data-more]").forEach(b => {
     const q = b.previousElementSibling;
     if (q.scrollHeight <= q.clientHeight + 2) { b.remove(); q.classList.remove("clamp"); return; }
-    b.onclick = () => { const c = q.classList.toggle("clamp"); b.textContent = c ? "عرض النص كاملًا" : "إخفاء"; };
+    b.onclick = () => {
+      const h0 = q.offsetHeight, c = q.classList.toggle("clamp"); b.textContent = c ? "عرض النص كاملًا" : "إخفاء";
+      if (REDUCED.matches || !q.animate) return;
+      const h1 = q.offsetHeight; q.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" });
+    };
   });
   root.querySelectorAll("[data-open]").forEach(a => a.onclick = () => { nav.list = CTX[a.dataset.ctx] || null; nav.pool = null; });
 }
@@ -1190,7 +1249,7 @@ function viewPrivacy() {
 
 /* ---------- الموجّه ---------- */
 function go(hash, replace) {
-  if (replace) { history.replaceState(null, "", hash); route(); }
+  if (replace) { history.replaceState(null, "", hash); navigate(); }
   else location.hash = hash;
 }
 function route() {
@@ -1220,7 +1279,24 @@ function route() {
   else window.scrollTo(0, 0);
   document.title = page === "read" && ITEMS.get(decodeURIComponent(arg || "")) ? `${ITEMS.get(decodeURIComponent(arg)).title} — ما تيسّر` : "ما تيسّر — مقاطع قرآنية مختارة للصلاة";
 }
-window.addEventListener("hashchange", route);
+/* ---------- الحركة ---------- */
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
+const canVT = () => !!document.startViewTransition && !REDUCED.matches;
+let firstPaint = true;
+function animateIn(pageChange) {
+  if (REDUCED.matches) return;
+  if (pageChange && !canVT() && !firstPaint) { app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }
+  app.querySelectorAll(".cards > .qcard, .cards > article, .quick .qcard").forEach((el, i) => { if (i < 10) { el.style.setProperty("--i", i); el.classList.add("anim"); } });
+}
+new MutationObserver(() => animateIn(false)).observe(app, { childList: true });
+function navigate() {
+  if (canVT() && !firstPaint) document.startViewTransition(() => { route(); });
+  else { route(); animateIn(true); }
+  firstPaint = false;
+}
+window.addEventListener("hashchange", navigate);
+const head = document.querySelector(".site-head");
+addEventListener("scroll", () => head.classList.toggle("scrolled", scrollY > 6), { passive: true });
 
 /* ---------- الوضع الليلي ---------- */
 const themeBtn = document.getElementById("themeBtn");
@@ -1233,7 +1309,7 @@ function applyTheme(dark) {
 applyTheme(store.get("maqari_theme", matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") === "dark");
 themeBtn.onclick = () => { const d = !document.body.classList.contains("dark"); store.set("maqari_theme", d ? "dark" : "light"); applyTheme(d); };
 
-route();
+navigate();
 updateAcctBtn();
 </script>
 <script type="module">
