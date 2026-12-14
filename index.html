@@ -351,14 +351,29 @@ body.dark .hero-arch { opacity: .08; }
 .mline.center { justify-content: center; gap: .28em; }
 .mline .w { transition: opacity .35s var(--ease), color .35s var(--ease); }
 .mline .w.out { opacity: .22; }
-.mline .w.r2 { color: color-mix(in srgb, var(--text) 82%, #3E7C6E); }
-.mline.on::after { content: ""; position: absolute; inset-inline-end: -13px; top: 22%; bottom: 22%; width: 4px; border-radius: 3px; background: var(--accent); }
-.mline.on.r2line::after { background: #3E7C6E; }
+/* الركعتان: تظليل + فاصل + أرقام على الهامش */
+:root { --rk1: #C99A2E; --rk2: #2F6DB0; --rk1-bg: rgba(212, 166, 60, .26); --rk2-bg: rgba(47, 109, 176, .17); }
+body.dark { --rk1: #E0B456; --rk2: #6FA5E0; --rk1-bg: rgba(224, 180, 86, .22); --rk2-bg: rgba(111, 165, 224, .22); }
+.m-sum .sw.r1 { background: var(--rk1); } .m-sum .sw.r2 { background: var(--rk2); }
+.m-scale i.r1 { background: var(--rk1); } .m-scale i.r2 { background: var(--rk2); }
+.mline .w { border-radius: 5px; padding: 0 .06em; position: relative; transition: opacity .35s var(--ease), background .35s var(--ease); }
+.mline .w.k1 { background: var(--rk1-bg); }
+.mline .w.k2 { background: var(--rk2-bg); }
+.mline.on::after { content: ""; position: absolute; inset-inline-end: -14px; top: 12%; bottom: 12%; width: 5px; border-radius: 3px; background: var(--rk1); }
+.mline.on.l2::after { background: var(--rk2); }
+.mline.on.l12::after { background: linear-gradient(var(--rk1) 0 50%, var(--rk2) 50% 100%); }
+.mline .num { position: absolute; inset-inline-start: -21px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-ui); font-size: 11px; font-weight: 700; color: #fff; background: var(--rk1); z-index: 2; box-shadow: 0 0 0 2px var(--quran-bg); }
+.mline .num.n2 { background: var(--rk2); }
+.mline .w .cut { position: absolute; inset-inline-start: -.16em; top: -.05em; bottom: -.05em; width: 3px; border-radius: 2px; background: var(--rk2); }
+.mline .w .cut b { position: absolute; bottom: 100%; inset-inline-start: 50%; transform: translate(50%, -3px); font-family: var(--f-ui); font-size: 10px; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; background: var(--rk2); padding: 3px 7px; border-radius: 8px; }
+[dir="rtl"] .mline .w .cut b { transform: translate(50%, -3px); }
+#mushaf.f1 .w.k2, #mushaf.f2 .w.k1 { background: none; opacity: .22; }
+#mushaf.f1 .mline.l2::after, #mushaf.f2 .mline:not(.l2):not(.l12)::after { opacity: .2; }
+.m-focus { display: flex; justify-content: center; margin: 0 0 var(--s3); position: sticky; top: 132px; z-index: 4; }
+.m-focus .seg { box-shadow: 0 6px 16px -10px rgba(0,0,0,.35); }
 .mline.mh { justify-content: center; height: 2.1em; margin: .1em 0; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 4px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .mline.mh span { font-family: "MSurah"; direction: ltr; font-size: 1.7em; line-height: 1; color: var(--heading); }
 .mline.mb { justify-content: center; font-family: "MBsml"; }
-.mline .split { position: absolute; inset-inline-start: -21px; top: 50%; transform: translate(50%, -50%) rotate(-90deg); transform-origin: center; font-family: var(--f-ui); font-size: 10px; line-height: 1; background: #3E7C6E; color: #fff; padding: 3px 6px; border-radius: 8px; white-space: nowrap; z-index: 2; }
-[dir="rtl"] .mline .split { transform: translate(50%, -50%) rotate(90deg); }
 .mline .split.s1 { background: var(--accent); }
 .mfoot { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
 .mload { text-align: center; color: var(--muted); padding: var(--s5) 0; }
@@ -1212,15 +1227,18 @@ async function renderMushaf(it) {
       const ls = lines.map(l => {
         if (l[0] === "h") return `<div class="mline mh"><span>${pad3(l[1])}</span></div>`;
         if (l[0] === "b") return `<div class="mline mb">${esc(l[1])}</div>`;
-        let inW = 0, r2 = false, mark = "";
-        const ws = l.map(([a, g]) => {
-          const k = rkOf(a);
-          if (k >= 0) { inW++; cnt[k] += 1 / l.length; if (k === 1) r2 = true;
-            if (two && !firstSeen[k]) { firstSeen[k] = true; mark = `<span class="split s${k + 1}">${k ? "الركعة الثانية" : "الركعة الأولى"}</span>`; } }
-          return `<span class="w${k < 0 ? " out" : k === 1 && two ? " r2" : ""}">${esc(g)}</span>`;
+        let inW = 0, has = [false, false], mark = "";
+        const ws = l.map(([a, g], wi) => {
+          const k = rkOf(a); let cut = "";
+          if (k >= 0) { inW++; cnt[k] += 1 / l.length; has[Math.min(k, 1)] = true;
+            if (two && !firstSeen[k]) { firstSeen[k] = true; mark += `<span class="num n${k + 1}" aria-label="${k ? "بداية الركعة الثانية" : "بداية الركعة الأولى"}">${AR(k + 1)}</span>`;
+              if (k === 1) cut = `<span class="cut"><b>الركعة الثانية</b></span>`; } }
+          const kc = k < 0 ? " out" : ` k${two ? Math.min(k, 1) + 1 : 1}`;
+          return `<span class="w${kc}"${k >= 0 ? ` data-k="${k}"` : ""}>${cut}${esc(g)}</span>`;
         }).join("");
         if (inW) pc += inW / l.length;
-        return `<div class="mline mt${inW ? " on" : ""}${r2 && two ? " r2line" : ""}" style="font-family:QP${p}">${mark}${ws}</div>`;
+        const lc = !inW ? "" : two && has[0] && has[1] ? " on l12" : two && has[1] ? " on l2" : " on";
+        return `<div class="mline mt${lc}" style="font-family:QP${p}">${mark}${ws}</div>`;
       }).join("");
       perPage.push(pc);
       return `<div class="mpage" data-p="${p}"><div class="mlines">${ls}</div><div class="mfoot"><span>${pc >= .5 ? `من القراءة في هذه الصفحة: ${linesWord(pc)}` : ""}</span><span>ص ${AR(p)}</span></div></div>`;
@@ -1230,10 +1248,20 @@ async function renderMushaf(it) {
     const maxL = Math.max(15, Math.ceil(total / 15) * 15);
     const bar = cnt.map((c, k) => `<i class="r${two ? k + 1 : 1}" style="width:${(c / maxL * 100).toFixed(1)}%"></i>`).join("");
     const ticks = Array.from({ length: maxL / 15 + 1 }, (_, i) => `<span>${i ? (i === 1 ? "وجه" : i === 2 ? "وجهان" : AR(i) + " أوجه") : "٠"}</span>`).join("");
-    box.innerHTML = `<div class="m-sum"><h3>المقدار في مصحف المدينة: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}</h3>
+    const focusBar = two ? `<div class="m-focus"><div class="seg" role="group" aria-label="إظهار"><button data-mf="0" aria-pressed="true">الكل</button><button data-mf="1" aria-pressed="false">الأولى</button><button data-mf="2" aria-pressed="false">الثانية</button></div></div>` : "";
+    box.innerHTML = `${focusBar}<div class="m-sum"><h3 id="mTot">المقدار في مصحف المدينة: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}</h3>
       ${rows}<div class="m-scale">${bar}</div><div class="m-scale-ticks">${ticks}</div>
-      <small>الوجه خمسة عشر سطرًا؛ فنصف الوجه نحو سبعة أسطر ونصف. والأسطر المعلَّمة بالخط الملوّن على جانب الصفحة هي موضع القراءة.</small></div>${html}`;
+      <small>${two ? "المظلَّل بالذهبي: الركعة الأولى، وبالأزرق: الركعة الثانية. والرقم على الهامش بداية كل ركعة، والخط الأزرق في السطر موضع بدء الثانية. " : ""}الوجه خمسة عشر سطرًا، فنصف الوجه نحو سبعة أسطر ونصف.</small></div>${html}`;
     fitMushaf(box);
+    const totLine = k => k ? `الركعة ${k === 1 ? "الأولى" : "الثانية"}: ${linesWord(cnt[k - 1])}${halfNote(cnt[k - 1]) ? ` <small>(${halfNote(cnt[k - 1])})</small>` : ""}`
+      : `المقدار في مصحف المدينة: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}`;
+    box.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => {
+      const k = Number(b.dataset.mf);
+      box.classList.toggle("f1", k === 1); box.classList.toggle("f2", k === 2);
+      box.querySelectorAll("[data-mf]").forEach(x => x.setAttribute("aria-pressed", x === b));
+      document.getElementById("mTot").innerHTML = totLine(k);
+      if (k) { const w = box.querySelector(`.w[data-k="${k - 1}"]`); if (w) w.closest(".mline").scrollIntoView({ behavior: "smooth", block: "center" }); }
+    });
     const firstOn = box.querySelector(".mline.on");
     if (firstOn && firstOn.closest(".mpage") !== box.querySelector(".mpage")) firstOn.closest(".mpage").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
