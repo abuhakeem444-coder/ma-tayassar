@@ -334,8 +334,9 @@ body.dark { --rk1: #E0B456; --rk2: #6FA5E0; --rk1-bg: rgba(224, 180, 86, .22); -
 .m-sum .sw.r1 { background: var(--rk1); } .m-sum .sw.r2 { background: var(--rk2); }
 .m-scale i.r1 { background: var(--rk1); } .m-scale i.r2 { background: var(--rk2); }
 .mline .w { border-radius: 5px; padding: 0 .06em; position: relative; transition: opacity .35s var(--ease), background .35s var(--ease); }
-.mline .w.k1 { background: var(--rk1-bg); }
-.mline .w.k2 { background: var(--rk2-bg); }
+.mline .band { position: absolute; top: 3%; bottom: 3%; border-radius: 4px; z-index: 0; pointer-events: none; transition: opacity .35s var(--ease); }
+.mline .band.b1 { background: var(--rk1-bg); } .mline .band.b2 { background: var(--rk2-bg); }
+.mline .w { z-index: 1; }
 .mline.on::after { content: ""; position: absolute; inset-inline-end: -14px; top: 12%; bottom: 12%; width: 5px; border-radius: 3px; background: var(--rk1); }
 .mline.on.l2::after { background: var(--rk2); }
 .mline.on.l12::after { background: linear-gradient(var(--rk1) 0 50%, var(--rk2) 50% 100%); }
@@ -344,7 +345,8 @@ body.dark { --rk1: #E0B456; --rk2: #6FA5E0; --rk1-bg: rgba(224, 180, 86, .22); -
 .mline .w .cut { position: absolute; inset-inline-start: -.16em; top: -.05em; bottom: -.05em; width: 3px; border-radius: 2px; background: var(--rk2); }
 .mline .w .cut b { position: absolute; bottom: 100%; inset-inline-start: 50%; transform: translate(50%, -3px); font-family: var(--f-ui); font-size: 10px; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; background: var(--rk2); padding: 3px 7px; border-radius: 8px; }
 [dir="rtl"] .mline .w .cut b { transform: translate(50%, -3px); }
-#mushaf.f1 .w.k2, #mushaf.f2 .w.k1 { background: none; opacity: .22; }
+#mushaf.f1 .w.k2, #mushaf.f2 .w.k1 { opacity: .22; }
+#mushaf.f1 .band.b2, #mushaf.f2 .band.b1 { opacity: 0; }
 #mushaf.f1 .mline.l2::after, #mushaf.f2 .mline:not(.l2):not(.l12)::after { opacity: .2; }
 .m-focus { display: flex; justify-content: center; margin: 0 0 var(--s3); position: sticky; top: 132px; z-index: 4; }
 .m-focus .seg { box-shadow: 0 6px 16px -10px rgba(0,0,0,.35); }
@@ -1253,6 +1255,25 @@ function fitMushaf(box) {
     const mx = Math.max(...nat.map(x => x[1]), 1), fs = 20 * (w * 0.985) / (mx * 1.06);
     L.style.fontSize = fs.toFixed(2) + "px";
     nat.forEach(([l, r]) => l.classList.toggle("center", r < mx * 0.8));
+    /* تظليل متصل: شريط واحد خلف كل مجموعة متتالية من كلمات الركعة نفسها */
+    L.querySelectorAll(".band").forEach(b => b.remove());
+    const pad = parseFloat(L.style.fontSize) * 0.18;
+    L.querySelectorAll(".mline.mt.on").forEach(line => {
+      const lr = line.getBoundingClientRect(), ws = [...line.querySelectorAll(".w")];
+      let run = null;
+      const flush = () => { if (!run) return;
+        const b = document.createElement("span"); b.className = "band b" + run.k;
+        const left = Math.max(0, run.l - lr.left - pad), right = Math.min(lr.width, run.r - lr.left + pad);
+        b.style.left = left + "px"; b.style.width = (right - left) + "px"; line.prepend(b); run = null; };
+      ws.forEach(w => {
+        const k = w.classList.contains("k1") ? 1 : w.classList.contains("k2") ? 2 : 0;
+        if (!k) { flush(); return; }
+        const r = w.getBoundingClientRect();
+        if (run && run.k === k) { run.l = Math.min(run.l, r.left); run.r = Math.max(run.r, r.right); }
+        else { flush(); run = { k, l: r.left, r: r.right }; }
+      });
+      flush();
+    });
   });
 }
 let mFitT; addEventListener("resize", () => { clearTimeout(mFitT); mFitT = setTimeout(() => { const b = document.getElementById("mushaf"); if (b) fitMushaf(b); }, 150); });
