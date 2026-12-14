@@ -129,6 +129,10 @@ body.dark .btn-primary:hover { background: #366b5e; }
 .acct h2 { font-size: 20px; margin: 0; }
 .acct p { margin: 0; color: var(--muted); }
 .acct .btn { width: 100%; min-height: 50px; justify-content: center; }
+.perks { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.perks li { position: relative; padding-inline-start: 22px; line-height: 1.7; }
+.perks li::before { content: ""; position: absolute; inset-inline-start: 4px; top: .7em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.perks b { color: var(--heading); }
 .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
 .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .field { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
@@ -1064,8 +1068,14 @@ function viewAccount() {
       <button class="btn btn-primary" id="aFinish">دخول</button>
     </div>`;
   else body = `<div class="acct">
-      <h2>سجّل الدخول لتبقى محفوظاتك معك</h2>
-      <p>تسجيل الدخول اختياري. بدونه تُحفظ محفوظاتك في هذا الجهاز فقط.</p>
+      <h2>سجّل الدخول لتبقى قراءتك معك</h2>
+      <ul class="perks">
+        <li><b>محفوظاتك في كل أجهزتك:</b> احفظ المقطع من جوالك، وتجده في الكمبيوتر والجهاز اللوحي.</li>
+        <li><b>لا تضيع محفوظاتك:</b> لو غيّرت جوالك أو مسحت المتصفح، تبقى في حسابك.</li>
+        <li><b>إعداداتك تتبعك:</b> حجم الخط، والوضع الليلي، واختياراتك في الموقع.</li>
+        <li><b>دخول بضغطة:</b> بحساب Google أو برابط على بريدك، بلا كلمة مرور.</li>
+      </ul>
+      <p style="font-size:13px">تسجيل الدخول اختياري، وبدونه يعمل الموقع كاملًا، وتُحفظ محفوظاتك في هذا الجهاز فقط.</p>
       <button class="btn btn-primary" id="aGoogle">الدخول بحساب Google</button>
       <div class="or">أو بالبريد</div>
       <label class="field">البريد الإلكتروني<input id="aEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com"></label>
