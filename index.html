@@ -148,6 +148,24 @@ body.dark .btn-primary:hover { background: #366b5e; }
   padding: 12px var(--s2); font-size: 14px; color: var(--text); margin: 0 0 var(--s3);
 }
 .notice .icon { color: var(--accent); margin-top: 2px; }
+.acct { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s3); display: grid; gap: var(--s2); margin-bottom: var(--s3); }
+.acct h2 { font-size: 20px; margin: 0; }
+.acct p { margin: 0; color: var(--muted); }
+.acct .btn { width: 100%; min-height: 50px; justify-content: center; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+.or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.field { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+.field input, .field textarea { font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; width: 100%; }
+.field textarea { min-height: 140px; resize: vertical; }
+.field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.who { display: flex; align-items: center; gap: 12px; }
+.who img, .who .av { width: 48px; height: 48px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; color: var(--accent); }
+.who b { display: block; color: var(--heading); }
+.who span { font-size: 13px; color: var(--muted); }
+.icon-btn .dot { position: absolute; inset-block-start: 9px; inset-inline-end: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.foot-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.prose h2 { font-size: 19px; margin: var(--s3) 0 var(--s1); }
+.prose p, .prose li { color: var(--text); }
 .filters { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
 .filter-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .empty { text-align: center; color: var(--muted); padding: var(--s6) var(--s2); border: 1px dashed var(--line); border-radius: var(--r-card); }
@@ -375,6 +393,7 @@ footer a { color: #E9D7B6; }
     <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 4h11a2 2 0 0 1 2 2v1h-4"/><path d="M16 7v11a2.5 2.5 0 0 1-5 0v-1H4v1a2.5 2.5 0 0 0 2.5 2.5H13.5"/><path d="M7 4a2 2 0 0 0-2 2v11"/><path d="M8.5 9h4.5M8.5 12.5h4.5"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.6 3.7 4.1-.7-.7 4.1 3.7 2.4-3.7 2.6.7 4.1-4.1-.7L12 21.5l-2.6-3.5-4.1.7.7-4.1L2.3 12l3.7-2.4-.7-4.1 4.1.7z"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.8 4.2-5.6 7.5-5.6s6.1 1.8 7.5 5.6"/></symbol>
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5.5" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
@@ -412,6 +431,7 @@ footer a { color: #E9D7B6; }
     <div class="head-tools">
       <a class="icon-btn" href="#/search" aria-label="البحث"><svg class="icon"><use href="#i-search"/></svg></a>
       <a class="icon-btn" href="#/favs" aria-label="محفوظاتك"><svg class="icon"><use href="#i-bookmark"/></svg></a>
+      <a class="icon-btn" href="#/account" id="acctBtn" aria-label="حسابك" style="position:relative"><svg class="icon"><use href="#i-user"/></svg></a>
       <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع الليلي"><svg class="icon"><use href="#i-moon"/></svg></button>
     </div>
   </div>
@@ -423,6 +443,7 @@ footer a { color: #E9D7B6; }
   <div class="wrap">
     <a class="brand" href="#/"><svg width="34" height="34"><use href="#logo"/></svg><span class="tl tl-logo" role="img" aria-label="ما تيسّر" style="--tlh:38px"></span></a>
     <p>نص القرآن بالرسم العثماني من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a> (CC BY 3.0) دون تعديل. نصوص السنة منقولة من مصادرها مع روابطها.</p>
+    <p class="foot-links"><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a></p>
     <p class="dua">أسأل الله أن يكون ثواب هذا الموقع وأجره لي ولزوجتي رابعة ولابننا حكيم وذرياتنا، ولوالدي الكريمين صالح الخضيري وهيا الخضيري وآل بيتهم، وخالي محمد الخضيري وخالتي أمل الثويني وآل بيتهم يارب.</p>
   </div>
 </footer>
@@ -462,8 +483,9 @@ const juzOf = i => upper(JZ, i);
 const pageOf = i => upper(PG, i);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (SYNC_KEYS.includes(k) && window.cloudPush) window.cloudPush(k, v); },
 };
+const SYNC_KEYS = ["maqari_favs", "maqari_theme", "maqari_qsize", "maqari_pick"];
 
 function rangeLabel(a, b) {
   const s1 = suraNo(a), s2 = suraNo(b);
@@ -1029,6 +1051,110 @@ function viewRead(key) {
   };
 }
 
+/* ---------- الحساب والمزامنة ---------- */
+window.appApplyRemote = data => {
+  for (const k of SYNC_KEYS) if (data[k] !== undefined) { try { localStorage.setItem(k, JSON.stringify(data[k])); } catch {} }
+  favs = store.get("maqari_favs", []);
+  qsize = store.get("maqari_qsize", 30); document.documentElement.style.setProperty("--qsize", qsize + "px");
+  ui.pick = store.get("maqari_pick", ui.pick);
+  applyTheme(store.get("maqari_theme", "light") === "dark");
+  route();
+};
+const cloud = () => window.cloud || null;
+function updateAcctBtn() {
+  const b = document.getElementById("acctBtn"), u = window.cloudState && window.cloudState.user;
+  let d = b.querySelector(".dot");
+  if (u && !d) { d = document.createElement("span"); d.className = "dot"; b.appendChild(d); }
+  if (!u && d) d.remove();
+  b.setAttribute("aria-label", u ? "حسابك (مسجَّل الدخول)" : "تسجيل الدخول");
+}
+window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); });
+function viewAccount() {
+  const st = window.cloudState || {}, u = st.user, c = cloud();
+  let body;
+  if (!c) body = `<div class="acct"><p>${st.failed ? "تعذّر الاتصال بخدمة الحسابات. تأكد من الإنترنت وأعد تحميل الصفحة." : "جارٍ التحميل…"}</p></div>`;
+  else if (u) body = `<div class="acct">
+      <div class="who">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${icon("i-user")}</span>`}<div><b>${esc(u.name || "مرحبًا بك")}</b><span>${esc(u.email || "")}</span></div></div>
+      <p>محفوظاتك وإعداداتك محفوظة في حسابك، وتظهر لك على أي جهاز تسجّل الدخول منه.</p>
+      <a class="btn btn-secondary" href="#/favs">${icon("i-bookmark")} محفوظاتك</a>
+      <button class="btn btn-secondary" id="aOut">تسجيل الخروج</button>
+    </div>
+    <p style="text-align:center"><button class="pr-extra" id="aDel">حذف حسابي وبياناتي</button></p>`;
+  else if (st.needEmail) body = `<div class="acct">
+      <h2>أكمل تسجيل الدخول</h2>
+      <p>اكتب البريد الذي وصلك عليه الرابط.</p>
+      <label class="field">البريد الإلكتروني<input id="aEmail" type="email" inputmode="email" autocomplete="email" dir="ltr"></label>
+      <button class="btn btn-primary" id="aFinish">دخول</button>
+    </div>`;
+  else body = `<div class="acct">
+      <h2>سجّل الدخول لتبقى محفوظاتك معك</h2>
+      <p>تسجيل الدخول اختياري. بدونه تُحفظ محفوظاتك في هذا الجهاز فقط.</p>
+      <button class="btn btn-primary" id="aGoogle">الدخول بحساب Google</button>
+      <div class="or">أو بالبريد</div>
+      <label class="field">البريد الإلكتروني<input id="aEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com"></label>
+      <button class="btn btn-secondary" id="aLink">أرسل لي رابط الدخول</button>
+      ${st.sent ? `<div class="notice">${icon("i-info")}<div>أرسلنا رابط الدخول إلى ${esc(st.sent)}. افتح بريدك واضغط الرابط من نفس الجهاز. إن لم تجده فانظر في البريد غير المرغوب.</div></div>` : ""}
+      <p style="font-size:13px">إن لم يعمل الدخول بحساب Google فافتح الموقع في متصفح الجوال (Chrome أو Safari) بدل فتحه من داخل واتساب أو غيره.</p>
+    </div>`;
+  app.innerHTML = `<div class="wrap" style="max-width:560px">
+    <div class="page-head"><h1>حسابك</h1></div>
+    ${body}
+    <p style="font-size:13px;color:var(--muted)">نحفظ بريدك واسمك ومحفوظاتك فقط. <a href="#/privacy">سياسة الخصوصية</a></p>
+  </div>`;
+  const $ = id => document.getElementById(id);
+  const busy = (b, t) => { if (b) { b.disabled = true; b.textContent = t; } };
+  if ($("aGoogle")) $("aGoogle").onclick = async e => { busy(e.target, "جارٍ الدخول…"); try { await c.google(); } catch (err) { toast(c.msg(err)); viewAccount(); } };
+  if ($("aLink")) $("aLink").onclick = async e => {
+    const em = $("aEmail").value.trim(); if (!/^\S+@\S+\.\S+$/.test(em)) { toast("اكتب بريدًا صحيحًا"); return; }
+    busy(e.target, "جارٍ الإرسال…");
+    try { await c.sendLink(em); window.cloudState.sent = em; viewAccount(); } catch (err) { toast(c.msg(err)); viewAccount(); }
+  };
+  if ($("aFinish")) $("aFinish").onclick = async e => { busy(e.target, "جارٍ الدخول…"); try { await c.finishLink($("aEmail").value.trim()); } catch (err) { toast(c.msg(err)); viewAccount(); } };
+  if ($("aOut")) $("aOut").onclick = async () => { await c.signOut(); toast("سجّلت الخروج"); };
+  if ($("aDel")) $("aDel").onclick = async () => {
+    const b = $("aDel");
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "اضغط مرة ثانية للتأكيد: سيُحذف حسابك ومحفوظاته من السحابة"; return; }
+    try { await c.deleteMe(); toast("حُذف حسابك وبياناته"); } catch (err) { toast(c.msg(err)); }
+  };
+}
+function viewSuggest() {
+  const u = window.cloudState && window.cloudState.user;
+  app.innerHTML = `<div class="wrap" style="max-width:560px">
+    <div class="page-head"><h1>أرسل اقتراحًا</h1><p>مقطع تقترحه، أو خطأ لاحظته، أو فكرة تحسّن الموقع. نقرأ كل اقتراح.</p></div>
+    <form class="acct" id="sForm">
+      <label class="field">اقتراحك<textarea id="sText" maxlength="2000" required placeholder="اكتب اقتراحك هنا"></textarea></label>
+      <label class="field">اسمك (اختياري)<input id="sName" maxlength="100" value="${esc(u && u.name || "")}"></label>
+      <label class="field">وسيلة تواصل إن أحببت أن نرد عليك (اختياري)<input id="sContact" maxlength="200" dir="auto" value="${esc(u && u.email || "")}"></label>
+      <button class="btn btn-primary" id="sSend" type="submit">إرسال</button>
+    </form>
+  </div>`;
+  document.getElementById("sForm").onsubmit = async e => {
+    e.preventDefault();
+    const c = cloud(), b = document.getElementById("sSend"), text = document.getElementById("sText").value.trim();
+    if (text.length < 3) { toast("اكتب اقتراحك أولًا"); return; }
+    if (!c) { toast("تعذّر الاتصال، حاول بعد قليل"); return; }
+    b.disabled = true; b.textContent = "جارٍ الإرسال…";
+    try {
+      await c.suggest({ text, name: document.getElementById("sName").value.trim(), contact: document.getElementById("sContact").value.trim() });
+      app.querySelector("#sForm").outerHTML = `<div class="acct"><h2>وصلنا اقتراحك</h2><p>جزاك الله خيرًا.</p><a class="btn btn-secondary" href="#/">العودة للرئيسية</a></div>`;
+    } catch (err) { toast(c.msg(err)); b.disabled = false; b.textContent = "إرسال"; }
+  };
+}
+function viewPrivacy() {
+  app.innerHTML = `<div class="wrap prose" style="max-width:680px">
+    <div class="page-head"><h1>الخصوصية</h1></div>
+    <p>استخدام الموقع لا يحتاج حسابًا. بدون تسجيل دخول تُحفظ محفوظاتك وإعداداتك في متصفحك فقط، ولا تصلنا.</p>
+    <h2>عند تسجيل الدخول</h2>
+    <p>نحفظ اسمك وبريدك وصورتك من حساب Google (أو بريدك فقط عند الدخول بالرابط)، ونحفظ معها محفوظاتك وإعداداتك: حجم الخط، والوضع الليلي، واختياراتك في الموقع. الغرض الوحيد أن تجدها على أي جهاز تدخل منه.</p>
+    <h2>الاقتراحات</h2>
+    <p>نحفظ نص الاقتراح، واسمك ووسيلة التواصل إن كتبتها، لنقرأه ونرد عليك إن أردت.</p>
+    <h2>أين تُحفظ؟</h2>
+    <p>في خدمة Firebase من Google. لا نبيع بياناتك ولا نشاركها مع أحد، ولا نستخدمها للإعلانات.</p>
+    <h2>حذف بياناتك</h2>
+    <p>تستطيع حذف حسابك ومحفوظاته في أي وقت من صفحة <a href="#/account">حسابك</a>.</p>
+  </div>`;
+}
+
 /* ---------- الموجّه ---------- */
 function go(hash, replace) {
   if (replace) { history.replaceState(null, "", hash); route(); }
@@ -1049,6 +1175,9 @@ function route() {
     case "mufassal": viewMufassal(); break;
     case "occasions": location.hash = "#/"; break;
     case "favs": viewFavs(); break;
+    case "account": viewAccount(); break;
+    case "suggest": viewSuggest(); break;
+    case "privacy": viewPrivacy(); break;
     case "search": viewSearch(arg); break;
     case "read": viewRead(decodeURIComponent(arg || "")); break;
     default: viewHome();
@@ -1071,6 +1200,99 @@ applyTheme(store.get("maqari_theme", matchMedia("(prefers-color-scheme: dark)").
 themeBtn.onclick = () => { const d = !document.body.classList.contains("dark"); store.set("maqari_theme", d ? "dark" : "light"); applyTheme(d); };
 
 route();
+updateAcctBtn();
+</script>
+<script type="module">
+const V = "10.12.2", B = `https://www.gstatic.com/firebasejs/${V}/`;
+const cfg = {
+  apiKey: "AIzaSyDpk8W0ShD4oAXpTO1o010u_rEO8fegHdc",
+  authDomain: "ma-tayassar-48fb4.firebaseapp.com",
+  projectId: "ma-tayassar-48fb4",
+  storageBucket: "ma-tayassar-48fb4.firebasestorage.app",
+  messagingSenderId: "969251954499",
+  appId: "1:969251954499:web:21959b402dd758d96859f6"
+};
+const st = window.cloudState = { user: null };
+const fire = () => window.dispatchEvent(new Event("cloud"));
+try {
+  const [{ initializeApp }, A, F] = await Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]);
+  const app = initializeApp(cfg), auth = A.getAuth(app), db = F.getFirestore(app);
+  auth.languageCode = "ar";
+  const FIELD = { maqari_favs: "favs", maqari_theme: "theme", maqari_qsize: "qsize", maqari_pick: "pick" };
+  const local = k => { try { const v = localStorage.getItem(k); return v === null ? undefined : JSON.parse(v); } catch { return undefined; } };
+  const EMAIL_KEY = "maqari_signin_email";
+  const MSG = {
+    "auth/popup-closed-by-user": "أُغلقت نافذة الدخول قبل إكماله",
+    "auth/cancelled-popup-request": "أُغلقت نافذة الدخول قبل إكماله",
+    "auth/network-request-failed": "تحقق من اتصالك بالإنترنت",
+    "auth/invalid-email": "البريد غير صحيح",
+    "auth/invalid-action-code": "انتهت صلاحية الرابط، اطلب رابطًا جديدًا",
+    "auth/expired-action-code": "انتهت صلاحية الرابط، اطلب رابطًا جديدًا",
+    "auth/unauthorized-domain": "هذا النطاق غير مفعّل لتسجيل الدخول بعد",
+    "auth/operation-not-allowed": "طريقة الدخول هذه غير مفعّلة بعد",
+    "auth/requires-recent-login": "سجّل الخروج ثم ادخل مرة أخرى، ثم أعد المحاولة",
+    "permission-denied": "لم يُسمح بالعملية",
+  };
+  let pushT, pending = {};
+  window.cloudPush = (k, v) => {
+    if (!st.user || !FIELD[k]) return;
+    pending[FIELD[k]] = v; clearTimeout(pushT);
+    pushT = setTimeout(() => { const d = pending; pending = {}; F.setDoc(F.doc(db, "users", st.user.uid), { ...d, updatedAt: F.serverTimestamp() }, { merge: true }).catch(() => {}); }, 800);
+  };
+  async function syncIn(uid) {
+    const ref = F.doc(db, "users", uid), snap = await F.getDoc(ref), remote = snap.exists() ? snap.data() : {};
+    const out = {}, put = {};
+    for (const [k, f] of Object.entries(FIELD)) {
+      const l = local(k);
+      let v = f === "favs" ? [...(remote.favs || []), ...((l || []).filter(x => !(remote.favs || []).includes(x)))] : (remote[f] !== undefined ? remote[f] : l);
+      if (v !== undefined) { out[k] = v; put[f] = v; }
+    }
+    await F.setDoc(ref, { ...put, updatedAt: F.serverTimestamp() }, { merge: true });
+    window.appApplyRemote && window.appApplyRemote(out);
+  }
+  window.cloud = {
+    msg: e => MSG[e && e.code] || "حدث خطأ، حاول مرة أخرى",
+    async google() {
+      const p = new A.GoogleAuthProvider();
+      try { await A.signInWithPopup(auth, p); }
+      catch (e) { if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") await A.signInWithRedirect(auth, p); else throw e; }
+    },
+    async sendLink(email) {
+      await A.sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname + "#/account", handleCodeInApp: true });
+      try { localStorage.setItem(EMAIL_KEY, email); } catch {}
+    },
+    async finishLink(email) {
+      await A.signInWithEmailLink(auth, email, st.linkHref || location.href);
+      try { localStorage.removeItem(EMAIL_KEY); } catch {}
+      st.needEmail = false; st.linkHref = null;
+    },
+    signOut: () => A.signOut(auth),
+    async deleteMe() {
+      const u = auth.currentUser; if (!u) return;
+      await F.deleteDoc(F.doc(db, "users", u.uid));
+      try { await u.delete(); } catch (e) { await A.signOut(auth); }
+    },
+    suggest: d => F.addDoc(F.collection(db, "suggestions"), {
+      text: d.text.slice(0, 2000), name: (d.name || "").slice(0, 100), contact: (d.contact || "").slice(0, 200),
+      uid: st.user ? st.user.uid : null, page: location.hash.slice(0, 200), createdAt: F.serverTimestamp()
+    }),
+  };
+  if (A.isSignInWithEmailLink(auth, location.href)) {
+    st.linkHref = location.href;
+    history.replaceState(null, "", location.pathname + "#/account");
+    let em = null; try { em = localStorage.getItem(EMAIL_KEY); } catch {}
+    if (em) { try { await window.cloud.finishLink(em); } catch (e) { st.needEmail = true; } }
+    else st.needEmail = true;
+    window.dispatchEvent(new Event("hashchange"));
+  }
+  A.getRedirectResult(auth).catch(() => {});
+  A.onAuthStateChanged(auth, async u => {
+    st.user = u ? { uid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL } : null;
+    if (u) { st.sent = null; try { await syncIn(u.uid); } catch {} }
+    fire();
+  });
+  fire();
+} catch (e) { st.failed = true; fire(); }
 </script>
 </body>
 </html>
