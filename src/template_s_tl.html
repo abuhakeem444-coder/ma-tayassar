@@ -953,7 +953,7 @@ function viewJuz(sel) {
   app.innerHTML = `<div class="wrap">
     <div class="page-head"><h1>${TL("juzpage", "أجزاء القرآن", "64px")}</h1><p>اختر الجزء، ثم التصنيف، ثم المقدار.</p></div>
     <div class="juz-grid">${JZ.map((st, i) => `<a class="juz-tile" href="#/juz/${i + 1}" aria-current="${sel === i + 1}">${juzMark(i + 1)}<small>${suraName(suraNo(st))} ${AR(ayaNo(st))}</small></a>`).join("")}
-      <a class="juz-tile muf-tile" href="#/mufassal">${TL("mufassal", "المفصّل", "34px")}<small>من سورة ق إلى سورة الناس</small></a></div>
+      <a class="juz-tile muf-tile" href="#/mufassal">${TL("mufassal", "المفصّل", "34px")}<small>من سورة ق إلى سورة الناس، وفي ابتدائه وتفصيله خلاف مشهور.</small></a></div>
     ${list}</div>`;
   bind(app);
   const keep = fn => () => { fn(); ui.juzLimit = 12; const y = scrollY; viewJuz(sel); scrollTo(0, y); };
