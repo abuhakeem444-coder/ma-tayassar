@@ -224,6 +224,13 @@ body.dark .hero-arch { opacity: .08; }
 .tag.g0 { background: var(--primary); color: var(--on-primary); }
 .tag.g1 { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
 .tag.g2 { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
+.nb-sec { margin-bottom: var(--s5); }
+.nb-sec-title { font-size: 24px; color: var(--heading); margin: var(--s4) 0 var(--s2); padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
+.nb-mas { margin-bottom: var(--s3); }
+.nb-mas-title { font-size: 18px; color: var(--heading); margin: var(--s3) 0 var(--s2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.nb-mas-title span { font-family: var(--f-ui); font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+.nb-head { font-size: 17px; line-height: 1.7; color: var(--heading); margin: 0; }
+.nb-ctx { margin: 0; font-size: 13px; color: var(--muted); }
 .nb-code { font-family: var(--f-ui); font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; white-space: nowrap; }
 .nb-text { font-family: var(--f-head); font-size: 20px; color: var(--heading); line-height: 1.6; margin: 0; }
 .nb-fields { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; margin: 0; }
@@ -562,7 +569,12 @@ const NB = DATA.NB.map(([code, prayer, text, typ, rak, amt, grade, dal, src, not
     juz: reads.length ? juzOf(reads[0][0]) : 0, pg: reads.length ? [pageOf(reads[0][0]), pageOf(reads[reads.length - 1][1])] : [0, 0],
     sura: reads.length ? suraNo(reads[0][0]) : 0, suras: reads.map(([a]) => suraNo(a)) };
   ITEMS.set(it.key, it); return it;
-}).sort((x, y) => x.tier - y.tier || dalLevel(x.dal) - dalLevel(y.dal) || x.rank - y.rank);
+});
+/* الترتيب العلمي: قسم ← مسألة ← حديث (الأصل ثم الشواهد ثم المختلف في ثبوته) */
+const ROLE = { "أصل": { l: "الأصل في الباب", c: "g0" }, "شاهد": { l: "شاهد", c: "g1" }, "اختلاف رواة": { l: "رواية أخرى للحديث", c: "g1" }, "مختلف فيه": { l: "مختلف في ثبوته", c: "g2" } };
+const NBS = (DATA.NBS || []).map(([sec, ms], si) => ({ sec, si, ms: ms.map(([mas, hs]) => ({ mas, hs: hs.map(([code, head, role]) => {
+  const it = ITEMS.get("n" + code); it.head = head; it.role = role; it.sec = si; it.mas = mas; return it; }) })) }));
+{ const ord = new Map(); let i = 0; NBS.forEach(S => S.ms.forEach(M => M.hs.forEach(it => ord.set(it, i++)))); NB.sort((a, b) => (ord.get(a) ?? 1e9) - (ord.get(b) ?? 1e9)); }
 const OCC = [].map(([t, cats, a, b, p]) => {
   const it = { key: `o${a}.${b}`, type: "occ", title: t, cats, r: [[a, b]], p: [p],
     juz: juzOf(a), pg: [pageOf(a), pageOf(b)], sura: suraNo(a) };
@@ -629,12 +641,13 @@ function cardHTML(it, ctx) {
   }
   if (it.type === "nab") {
     const t = TIER[it.tier];
-    const f = [["النوع", it.typ], ["الركعة", it.rak], ["المقدار المنقول", it.amt], ["الدلالة", it.dal], ["المصدر", it.src]]
+    const f = [["المقروء", it.title], ["الصلاة", it.prayer], ["النوع", it.typ], ["الركعة", it.rak], ["المقدار المنقول", it.amt], ["الدلالة", it.dal], ["المصدر", it.src]]
       .filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
     const readBtn = it.r.length ? `<a class="btn btn-secondary btn-sm" href="#/read/${it.key}" data-open="${it.key}" data-ctx="${ctx}">عرض ${it.r.length > 1 ? "السور" : "السورة"}</a>` : `<span style="margin-inline-end:auto"></span>`;
     return `<article class="qcard">
-      <div class="tags"><span class="nb-code">${esc(it.code)}</span><span class="tag har">${esc(it.prayer)}</span><span class="tag ${t.c}">${esc(it.grade)}</span><span class="tag ${DAL_CLS[dalLevel(it.dal)]}">الدلالة: ${esc(it.dal)}</span></div>
-      <p class="nb-text">${esc(it.title)}</p>
+      <h3 class="nb-head">${esc(it.head || it.title)}</h3>
+      <div class="tags">${it.role ? `<span class="tag ${ROLE[it.role].c}">${ROLE[it.role].l}</span>` : ""}<span class="tag ${t.c}">${esc(it.grade)}</span><span class="tag ${DAL_CLS[dalLevel(it.dal)]}">الدلالة: ${esc(it.dal)}</span></div>
+      ${ctx === "nab" ? "" : `<p class="nb-ctx">${esc(NBS[it.sec] ? NBS[it.sec].sec + " · " + it.mas : it.prayer)}</p>`}
       <blockquote class="hadith clamp" data-hadith>${esc(it.full)}</blockquote>
       <button class="hadith-more" data-more>عرض النص كاملًا</button>
       <div class="hadith-src">النص من: ${srcLinks(it.fsrc)}</div>
@@ -865,22 +878,26 @@ function viewHaramain() {
   if (m) m.onclick = () => { ui.harLimit += 24; const y = scrollY; viewHaramain(); scrollTo(0, y); };
 }
 
+const NB_TABS = [{ v: -1, l: "الكل" }, { v: 0, l: "الفجر" }, { v: 1, l: "فجر الجمعة" }, { v: 2, l: "الجمعة" }, { v: 3, l: "المغرب" }, { v: 4, l: "العشاء" }, { v: 5, l: "أحاديث جامعة" }];
 function viewNabawi() {
-  const prOk = it => ui.nbPr === "all" || it.prayer.includes(ui.nbPr) || it.prayer === "المكتوبة";
-  const inPr = NB.filter(prOk);
-  const items = inPr.filter(it => it.tier === ui.nbTier);
+  if (typeof ui.nbSec !== "number") ui.nbSec = -1;
+  const secs = NBS.filter(S => ui.nbSec < 0 || S.si === ui.nbSec);
+  let n = 0;
+  const body = secs.map(S => `<section class="nb-sec">
+      <h2 class="nb-sec-title">${AR(S.si + 1)}. ${esc(S.sec)}</h2>
+      ${S.ms.map((M, mi) => `<div class="nb-mas"><h3 class="nb-mas-title"><span>المسألة ${AR(S.si + 1)}-${AR(mi + 1)}</span>${esc(M.mas)}</h3>
+        <div class="cards">${M.hs.map(it => cardHTML(it, "nab")).join("")}</div></div>`).join("")}
+    </section>`).join("");
+  secs.forEach(S => S.ms.forEach(M => n += M.hs.length));
   app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>${TL("nabawi", "القراءات النبوية", "60px")}</h1><p>ما ثبت عن النبي ﷺ في القراءة في الصلوات الجهرية: الفجر والمغرب والعشاء والجمعة، مرتّبًا بحسب درجة الثبوت، ثم الأصرح دلالةً فالأقل. ولا يُذكر هنا الضعيف ولا ما لا يثبت.</p></div>
-    <div class="notice">${icon("i-info")}<div>عنوان كل رواية ودرجة ثبوتها ودلالتها ومصدرها منقولة كما هي من قاعدة البيانات، ونص الحديث أو الأثر منقول من مصدره في المكتبة الشاملة مع رابط الصفحة. وما كان من نوع «أمر لا فعل» فهو أمرٌ بالقراءة، لا خبرٌ عن فعل النبي صلى الله عليه وسلم.</div></div>
-    <div class="filters">
-      <div><div class="filter-label">الصلاة</div>${chipsHTML([{ v: "all", l: "الكل" }, ...["الفجر", "المغرب", "العشاء", "الجمعة"].map(x => ({ v: x, l: x }))], ui.nbPr, "npr")}</div>
-      <div><div class="filter-label">درجة الثبوت</div>${chipsHTML(TIER.map((t, i) => ({ v: i, l: `${t.l} (${AR(inPr.filter(x => x.tier === i).length)})` })), ui.nbTier, "ntier")}</div>
-    </div>
-    ${listHTML(items, "لا توجد روايات بهذا الاختيار.")}
+    <div class="page-head"><h1>${TL("nabawi", "القراءات النبوية", "60px")}</h1><p>ما ثبت عن النبي صلى الله عليه وسلم في القراءة في الصلوات الجهرية، مرتّبًا على الصلوات، ثم على المسائل. وفي كل مسألة: الحديث الأصل في الباب، ثم شواهده، ثم ما اختُلف في ثبوته. ولا يُذكر هنا الضعيف ولا ما لا يثبت.</p></div>
+    <div class="notice">${icon("i-info")}<div>نص كل حديث منقول من مصدره في المكتبة الشاملة مع رابط الصفحة، وحكمه ودلالته كما في مصادره. وما كان «أمرًا» فهو أمرٌ منه صلى الله عليه وسلم بالقراءة، لا خبرٌ عن فعله.</div></div>
+    <div class="filters"><div><div class="filter-label">القسم</div>${chipsHTML(NB_TABS, ui.nbSec, "nsec")}</div></div>
+    <div class="count">${AR(n)} حديثًا</div>
+    ${body}
   </div>`;
   bind(app);
-  app.querySelectorAll("[data-npr]").forEach(b => b.onclick = () => { ui.nbPr = b.dataset.npr; viewNabawi(); });
-  app.querySelectorAll("[data-ntier]").forEach(b => b.onclick = () => { ui.nbTier = Number(b.dataset.ntier); viewNabawi(); });
+  app.querySelectorAll("[data-nsec]").forEach(b => b.onclick = () => { ui.nbSec = Number(b.dataset.nsec); viewNabawi(); });
 }
 
 function viewMufassal() {
