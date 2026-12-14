@@ -9,6 +9,8 @@
   - `thuluth.json`: صور العناوين بخط الثلث.
   - `build_data.py` ← `data8.json`، ثم `fix_segs.py` (مراجعة المعنى في المقاطع المقترحة) ← `data9.json`، ثم `nb_order.py` (الترتيب العلمي للقراءات النبوية من `nb_struct.py`).
   - `mushaf_data.py`: يولّد `mushaf/pNNN.json` (تخطيط صفحات طبعة المدينة 1421هـ) ومفتاح `MP` من مستودع zonetecde/mushaf-layout. والخطوط في `fonts/` (QPC V2 من مجمع الملك فهد).
+  - `amounts.py`: يوحّد كل المقادير على أسطر مصحف المدينة (الوجه 15 سطرًا) ويعتمد أرقام صفحات الطبعة نفسها. يُشغَّل بعد `mushaf_data.py`.
+  - ترتيب البناء: `build_data.py` ← `fix_segs.py` ← `nb_order.py` ← `mushaf_data.py` ← `amounts.py` ← `assemble.py`.
   - `assemble.py`: يبني `index.html` من القالب والبيانات.
   - `input/`: المصادر (نص المصحف وبياناته من مشروع تنزيل، وملفات الحرمين والأئمة والقراءات النبوية).
 

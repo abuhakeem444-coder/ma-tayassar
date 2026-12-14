@@ -592,12 +592,14 @@ function rangeLabel(a, b) {
   }
   return `${suraName(s1)} ${AR(ayaNo(a))} – ${suraName(s2)} ${AR(ayaNo(b))}`;
 }
-const AMT = ["أقل من ربع وجه", "ربع وجه", "نصف وجه", "ثلاثة أرباع وجه", "وجه", "وجه وربع", "وجه ونصف",
-  "وجه وثلاثة أرباع", "وجهان", "وجهان وربع", "وجهان ونصف", "وجهان وثلاثة أرباع", "ثلاثة أوجه", "ثلاثة أوجه وربع"];
+const QW = ["", "ربع", "نصف", "ثلاثة أرباع"];
 function amount(p) {
   if (p < 0.15) return "أقل من ربع وجه";
-  const q = Math.min(Math.round(p * 4), AMT.length - 1);
-  return "نحو " + AMT[Math.max(q, 1)];
+  const q = Math.max(1, Math.round(p * 4)), f = Math.floor(q / 4), r = q % 4;
+  if (!f) return `نحو ${QW[r]} وجه`;
+  const NUMW = ["", "", "", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة"];
+  const fw = f === 1 ? "وجه" : f === 2 ? "وجهين" : f <= 10 ? `${NUMW[f]} أوجه` : `${AR(f)} وجهًا`;
+  return `نحو ${fw}${r ? " و" + QW[r] : ""}`;
 }
 const pagesLabel = pg => pg[0] === pg[1] ? `ص ${AR(pg[0])}` : `ص ${AR(pg[0])}–${AR(pg[1])}`;
 
