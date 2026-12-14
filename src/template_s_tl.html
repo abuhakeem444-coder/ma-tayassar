@@ -415,6 +415,10 @@ footer .wrap { display: grid; gap: var(--s2); }
 footer .brand { color: #F8F6F0; }
 footer p { margin: 0; font-size: 14px; color: #C9C5B8; max-width: 640px; }
 footer a { color: #E9D7B6; }
+.share-site { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 4px; min-height: 44px; padding: 0 18px;
+  background: transparent; color: #E9D7B6; border: 1px solid rgba(233,215,182,.55); border-radius: 999px; font: inherit; font-size: 15px; cursor: pointer; transition: background .2s, border-color .2s; }
+.share-site:hover { background: rgba(233,215,182,.1); border-color: #E9D7B6; }
+.share-site .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 @media (min-width: 900px) { footer { padding-bottom: var(--s6); } }
 
 
@@ -590,6 +594,7 @@ footer a { color: #E9D7B6; }
   <div class="wrap">
     <a class="brand" href="#/"><svg width="34" height="34"><use href="#logo"/></svg><span class="tl tl-logo" role="img" aria-label="ما تيسّر" style="--tlh:38px"></span></a>
     <p>نص المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>، والخط من خطوط مجمع الملك فهد لطباعة المصحف الشريف.</p>
+    <button class="share-site" id="shareSite"><svg class="icon"><use href="#i-share"/></svg>شارك الموقع</button>
     <p class="foot-links"><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a></p>
     <p class="dua">أسأل الله أن يكون ثواب هذا الموقع وأجره لي ولزوجتي رابعة ولابننا حكيم وذرياتنا، ولوالدي الكريمين صالح الخضيري وهيا الخضيري وآل بيتهم، وخالي محمد الخضيري وخالتي أمل الثويني وآل بيتهم يا رب.</p>
   </div>
@@ -779,6 +784,16 @@ async function share(k) {
     toast("نُسخ الرابط");
   } catch (e) { if (e && e.name !== "AbortError") toast("تعذّرت المشاركة"); }
 }
+async function shareSite() {
+  const url = location.origin + "/";
+  const text = "ما تيسّر: مقاطع قرآنية مختارة لأئمة المساجد، مقسمة على ركعتين ويُراعى فيها المعنى، ومعها قراءات أئمة الحرمين وما ورد في السنة من قراءات النبي ﷺ في الصلوات.";
+  try {
+    if (navigator.share) { await navigator.share({ title: "ما تيسّر", text, url }); return; }
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    toast("نُسخ الرابط مع التعريف");
+  } catch (e) { if (e && e.name !== "AbortError") toast("تعذّرت المشاركة"); }
+}
+document.getElementById("shareSite").onclick = shareSite;
 let toastT;
 function toast(msg) {
   const t = document.getElementById("toast");
