@@ -937,7 +937,7 @@ function viewJuz(sel) {
     let items = cat.len && ui.juzLen !== "all" ? all.filter(c => c.cls === ui.juzLen) : all;
     if (cat.v === "har" && ui.juzSort === "top") items = byTop(items, ui.juzIm);
     const note = cat.v === "sun" ? `<p class="section-sub">قراءة النبي ﷺ توقيف وسماع، فلا تُصنّف بالمقدار.</p>`
-      : cat.v === "seg" ? `<p class="section-sub">مقترحة آليًا، غير مراجعة.</p>` : "";
+      : "";
     list = `<div class="juz-list" id="juzList">
       <h2>الجزء ${AR(sel)}</h2>
       <div class="filters">
@@ -1024,7 +1024,7 @@ function viewMufassal() {
     <h3 class="sub-title">${icon("i-kaaba")} تلاوات الحرمين <small>${AR(h.length)} مقطعًا</small></h3>
     ${listHTML(h, "لا توجد اختيارات للحرمين بهذا الاختيار.", ui.mufLimit)}
     ${h.length > ui.mufLimit ? `<div class="more"><button class="btn btn-secondary" id="more">عرض المزيد</button></div>` : ""}
-    <h3 class="sub-title">${icon("i-mihrab")} مقاطع مقترحة <small>${AR(items.length)} مقطعًا · آلية غير مراجعة</small></h3>
+    <h3 class="sub-title">${icon("i-mihrab")} مقاطع مقترحة <small>${AR(items.length)} مقطعًا</small></h3>
     ${listHTML(items, "لا توجد مقاطع بهذا الاختيار.")}</div>`;
   bind(app);
   const mm = document.getElementById("more");
@@ -1048,7 +1048,7 @@ function viewOccasions() {
 function viewFavs() {
   const items = favs.map(k => ITEMS.get(k)).filter(Boolean);
   app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>${TL("favs", "محفوظاتي", "64px")}</h1><p>المقاطع التي حفظتها، محفوظة على هذا الجهاز.</p></div>
+    <div class="page-head"><h1>${TL("favs", "محفوظاتي", "64px")}</h1><p>${window.cloudState && window.cloudState.user ? "المقاطع التي حفظتها، وتجدها على أي جهاز تدخل منه بحسابك." : `المقاطع التي حفظتها على هذا الجهاز. <a href="#/account">سجّل الدخول</a> لتبقى معك على كل أجهزتك.`}</p></div>
     ${listHTML(items, "لم تحفظ أي مقطع بعد. اضغط أيقونة الحفظ في أي بطاقة لتظهر هنا.")}</div>`;
   bind(app);
 }
@@ -1104,7 +1104,7 @@ function viewRead(key) {
     : it.type === "har"
     ? [...it.prayers.map(i => `<span>${PRAYERS[i]}</span>`), it.im.length ? `<span>قرأها: ${it.im.map(i => esc(IMAMS[i]) + (it.imc[i] > 1 ? ` (${times(it.imc[i])})` : "")).join("، ")}</span>` : "", `<span>${LEN_NAME[it.cls]} · ${amount(it.total)}</span>`, `<span>الجزء ${AR(it.juz)}</span>`, `<span>${pagesLabel(it.pg)}</span>`, `<span>من تلاوات الحرمين</span>`]
     : it.type === "card"
-    ? [`<span>${LEN_NAME[it.cls]}</span>`, `<span>الجزء ${AR(it.juz)}</span>`, `<span>${pagesLabel(it.pg)}</span>`, `<span>مقترح آلي · غير مراجع</span>`]
+    ? [`<span>${LEN_NAME[it.cls]}</span>`, `<span>الجزء ${AR(it.juz)}</span>`, `<span>${pagesLabel(it.pg)}</span>`]
     : [...it.cats.map(c => `<span>${CAT[c]}</span>`), `<span>الجزء ${AR(it.juz)}</span>`, `<span>${pagesLabel(it.pg)}</span>`, `<span>غير مراجع</span>`];
   const sections = it.type === "nab"
     ? it.r.map((r, i) => `<section class="rk-section"><div class="rk-section-head"><h2>${it.perRak ? (i ? TL("rk2", "الركعة الثانية", "44px") : TL("rk1", "الركعة الأولى", "44px")) : rangeLabel(r[0], r[1])}</h2><span>${it.perRak ? rangeLabel(r[0], r[1]) + " · " : ""}${amount(it.p[i])}</span></div>
@@ -1134,7 +1134,6 @@ function viewRead(key) {
       ${list ? `<button class="btn btn-secondary btn-sm" id="next" ${idx >= list.length - 1 ? "disabled" : ""}>التالي ${icon("i-next")}</button>` : ""}
     </div>
     ${it.type === "nab" && it.notes ? `<p class="nb-note">${esc(it.notes)}</p>` : ""}
-    ${it.type === "har" || it.type === "card" ? `<p class="src-note">${SPLIT_NOTE[it.sk]}${it.type === "har" ? ` التقسيم مقترح، والمقطع كاملًا (${it.title}) من قراءة الحرمين.` : ""}</p>` : ""}
     <p class="src-note">${rmode === "mushaf" && it.r.length ? "صفحات المصحف على طبعة المدينة النبوية (١٤٢١هـ) بخطوط مجمع الملك فهد لطباعة المصحف الشريف، وتخطيط الأسطر من بيانات Quran.com." : `النص بالرسم العثماني من مشروع تنزيل. ${veiled ? "" : "يمكنك إخفاء النص لمراجعة الحفظ، ثم الضغط على أي آية لإظهارها."}`}</p>
   </article></div>`;
   bind(app);
@@ -1461,7 +1460,7 @@ function animateIn(pageChange) {
 }
 new MutationObserver(() => animateIn(false)).observe(app, { childList: true });
 function navigate() {
-  if (canVT() && !firstPaint) document.startViewTransition(() => { route(); });
+  if (canVT() && !firstPaint) { const t = document.startViewTransition(() => { route(); }); t.ready.catch(() => {}); t.finished.catch(() => {}); t.updateCallbackDone.catch(() => {}); }
   else { route(); animateIn(true); }
   firstPaint = false;
 }
