@@ -729,6 +729,10 @@ function byTop(items, imIdx) {
   const w = c => imIdx >= 0 ? (c.imc[imIdx] || 0) : c.reads;
   return items.slice().sort((x, y) => w(y) - w(x) || x.r[0][0] - y.r[0][0]);
 }
+function byLow(items, imIdx) {
+  const w = c => imIdx >= 0 ? (c.imc[imIdx] || 0) : c.reads;
+  return items.slice().sort((x, y) => w(x) - w(y) || x.r[0][0] - y.r[0][0]);
+}
 function weightedPick(pool, exclude) {
   const xs = pool.filter(c => c.key !== exclude);
   let tot = 0; xs.forEach(c => tot += Math.sqrt(c.reads || 1));
@@ -737,7 +741,7 @@ function weightedPick(pool, exclude) {
   return xs[xs.length - 1];
 }
 const SORT_CHIPS = [{ v: "top", l: "الأكثر قراءة" }, { v: "mushaf", l: "ترتيب المصحف" }];
-const HAR = DATA.H.map(([a, b, m, mask, t, p1, sk, imr]) => {
+const HAR = DATA.H.filter(h => suraNo(h[0]) !== 1).map(([a, b, m, mask, t, p1, sk, imr]) => {
   imr = (imr || []).slice().sort((x, y) => y[1] - x[1]);
   const im = imr.map(x => x[0]), imc = {}; let reads = 0;
   imr.forEach(([i, c]) => { imc[i] = c; reads += c; });
@@ -747,7 +751,7 @@ const HAR = DATA.H.map(([a, b, m, mask, t, p1, sk, imr]) => {
     r: m > 0 ? [[a, m - 1], [m, b]] : [[a, b]], p: m > 0 ? [p1, +(t - p1).toFixed(2)] : [t],
     cls: clsOf(t), sk, im, imc, reads, juz: juzOf(a), pg: [pageOf(a), pageOf(b)], sura: n };
   ITEMS.set(it.key, it); return it;
-});
+}).sort((x, y) => x.full[0] - y.full[0] || x.full[1] - y.full[1]);
 /* ترتيب الدلالة: الأصرح أولًا */
 function dalLevel(d) {
   d = (d || "").trim();
@@ -1068,12 +1072,14 @@ function viewJuz(sel) {
 function viewHaramain() {
   let items = HAR.filter(c => (ui.harPr < 0 || c.prayers.includes(ui.harPr)) && (ui.harLen === "all" || c.cls === ui.harLen) && (ui.harIm < 0 || c.im.includes(ui.harIm)));
   if (ui.harSort === "top") items = byTop(items, ui.harIm);
+  else if (ui.harSort === "low") items = byLow(items, ui.harIm);
   app.innerHTML = `<div class="wrap">
     <div class="page-head"><h1>${TL("tilawat", "تلاوات الحرمين", "60px")}</h1><p>مقاطع قرأها أئمة المسجد الحرام والمسجد النبوي في الفروض، مع عدد مرات قراءة كل إمام لها.</p></div>
     <div class="filters">
       <div><div class="filter-label">الفرض</div>${chipsHTML([{ v: -1, l: "الكل" }, ...PRAYERS.map((p, i) => ({ v: i, l: p }))], ui.harPr, "hpr")}</div>
       <div><div class="filter-label">الإمام</div>${imamSelect(ui.harIm, "hIm", HAR)}</div>
       <div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.harLen, "hlen")}</div>
+      <div><div class="filter-label">الترتيب</div>${chipsHTML([{ v: "mushaf", l: "ترتيب المصحف" }, { v: "top", l: "الأكثر قراءة" }, { v: "low", l: "الأقل قراءة" }], ui.harSort, "hsort")}</div>
     </div>
     <div class="count">${cnt(items.length, "maq")}</div>
     ${listHTML(items, "لا توجد مقاطع بهذا الاختيار.", ui.harLimit)}
