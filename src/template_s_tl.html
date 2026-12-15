@@ -172,6 +172,38 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
   padding: 12px var(--s2); font-size: 14px; color: var(--text); margin: 0 0 var(--s3);
 }
 .notice .icon { color: var(--accent); margin-top: 2px; }
+.rv-h { font-size: 18px; margin: 24px 0 10px; }
+.rv-list { display: grid; gap: 10px; }
+.rv-row { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; }
+.rv-row span { font-size: 14px; color: var(--muted); } .rv-row .rv-prop { color: var(--accent); }
+.rv-tip { font-size: 13px; color: var(--muted); margin: 6px 0; }
+.rv-info { display: grid; gap: 10px; margin: 8px 0 14px; }
+.rv-info > div { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.rv-info small { color: var(--muted); } .rv-info span { font-size: 13px; color: var(--muted); }
+.rv-info .rv-prop { border-color: var(--accent); }
+.rv-edit { margin-bottom: 12px; }
+.rv-bar { position: sticky; top: 64px; z-index: 12; display: grid; gap: 6px; padding: 8px 0; margin-bottom: 10px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.rv-bar .rv-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.rv-bar .rv-acts button { font: inherit; font-size: 12.5px; padding: 7px 2px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+.rv-bar .rv-acts button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.rv-bar .rv-len { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.rv-sum { display: grid; gap: 4px; font-size: 15px; margin-bottom: 8px; }
+.rv-sum .rk1 { border-inline-start: 4px solid var(--rk1); padding-inline-start: 8px; } .rv-sum .rk2 { border-inline-start: 4px solid var(--rk2); padding-inline-start: 8px; }
+.rv-warn { color: #c0392b; font-size: 14px; } .rv-ok { color: var(--muted); font-size: 13px; }
+.rv-pts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rv-pt { border: 1px solid var(--line); border-radius: 12px; padding: 6px; display: grid; gap: 6px; background: var(--card); }
+.rv-pt.on { border-color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 35%, transparent); }
+.rv-pick { font: inherit; font-size: 13px; font-weight: 700; border: 0; background: none; color: var(--text); cursor: pointer; text-align: start; padding: 2px 4px; }
+.rv-pt.on .rv-pick { color: var(--primary); }
+.rv-ctl { display: grid; grid-template-columns: auto 1fr auto; gap: 4px; align-items: center; }
+.rv-ctl select { grid-column: 1 / -1; }
+.rv-ctl select, .rv-ctl input { font: inherit; font-size: 13px; min-width: 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+.rv-ctl input { text-align: center; }
+.rv-ctl .icon-btn { width: 30px; height: 30px; font-size: 18px; }
+.rv-link { display: flex; gap: 6px; align-items: center; font-size: 13px; margin: 8px 2px; color: var(--muted); }
+.rv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rv-actions .btn { flex: 1; min-width: 120px; }
+.rv-mushaf .w { cursor: pointer; }
 .acct { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s3); display: grid; gap: var(--s2); margin-bottom: var(--s3); }
 .acct h2 { font-size: 20px; margin: 0; }
 .acct p { margin: 0; color: var(--muted); }
@@ -738,14 +770,26 @@ const MUF_START = SSTART[50 - 1];
 function mufPart(n) { return n >= 93 ? "قصار" : n >= 78 ? "أوساط" : "طوال"; }
 
 const ITEMS = new Map();
-const CARDS = DATA.C.map(([isSura, cls, a1, b1, a2, b2, p1, p2, sk]) => {
+/* مقدار أي مدى بالأوجه، من أوزان الأسطر في مصحف المدينة */
+const WP = (() => { const p = [0]; DATA.W.forEach(x => p.push(p[p.length - 1] + x)); return p; })();
+const faces = (a, b) => Math.round((WP[b + 1] - WP[a]) / 10) / 100;
+const isWholeSura = (a, b) => ayaNo(a) === 1 && suraNo(a) === suraNo(b) && ayaNo(b) === S[suraNo(a) - 1][1];
+function shapeCard(it, a1, b1, a2, b2, p1, p2, cls) {
   const s1 = suraNo(a1), s2 = suraNo(a2);
-  const title = isSura ? `سورتي ${suraName(s1)} و${suraName(s2)}`
+  it.isSura = isWholeSura(a1, b1) && isWholeSura(a2, b2);
+  it.title = it.isSura ? `سورتي ${suraName(s1)} و${suraName(s2)}`
     : s1 === s2 ? `من سورة ${suraName(s1)}` : `من سورتي ${suraName(s1)} و${suraName(s2)}`;
-  const it = { key: `c${a1}.${b1}.${a2}.${b2}`, type: "card", isSura: !!isSura, cls: "sml"[cls], title,
-    r: [[a1, b1], [a2, b2]], p: [p1, p2], total: p1 + p2, sk, juz: juzOf(a1), pg: [pageOf(a1), pageOf(b2)], sura: s1 };
+  if (p1 == null) { p1 = faces(a1, b1); p2 = faces(a2, b2); }
+  Object.assign(it, { r: [[a1, b1], [a2, b2]], p: [p1, p2], total: +(p1 + p2).toFixed(2), juz: juzOf(a1), pg: [pageOf(a1), pageOf(b2)], sura: s1 });
+  it.cls = cls || clsOf(it.total);
+  return it;
+}
+const CARDS = DATA.C.map(([isSura, cls, a1, b1, a2, b2, p1, p2, sk]) => {
+  const it = shapeCard({ key: `c${a1}.${b1}.${a2}.${b2}`, type: "card", sk, orig: [a1, b1, a2, b2] }, a1, b1, a2, b2, p1, p2, "sml"[cls]);
   ITEMS.set(it.key, it); return it;
-}).sort((x, y) => x.r[0][0] - y.r[0][0] || (x.isSura - y.isSura));
+});
+const sortCards = () => CARDS.sort((x, y) => x.r[0][0] - y.r[0][0] || (x.isSura - y.isSura));
+sortCards();
 const IMAMS = DATA.IM;
 function imamSelect(cur, id, pool) {
   const cnt = {};
@@ -789,7 +833,57 @@ const HAR = DATA.H.filter(h => suraNo(h[0]) !== 1).map(([a, b, m, mask, t, p1, s
 }).sort((x, y) => x.full[0] - y.full[0] || x.full[1] - y.full[1]);
 const HAR_AT = new Map(HAR.map(h => [h.full[0] + "." + h.full[1], h]));
 // المقترح المطابق لقراءة في الحرمين يأخذ أسماء من قرأه
-CARDS.forEach(c => { const h = HAR_AT.get(c.r[0][0] + "." + c.r[1][1]); c.im = h ? h.im : []; c.imc = h ? h.imc : {}; c.reads = h ? h.reads : 0; c.har = h || null; });
+const harMatch = c => { const h = HAR_AT.get(c.r[0][0] + "." + c.r[1][1]); c.im = h ? h.im : []; c.imc = h ? h.imc : {}; c.reads = h ? h.reads : 0; c.har = h || null; };
+CARDS.forEach(harMatch);
+
+/* ---------- مراجعة المقاطع (للإدارة) ---------- */
+// ما ينتظر قرار صاحب الموقع: المقطع الحالي ومقترح التعديل وسببه
+const RV = (s, a) => SSTART[s - 1] + a - 1;
+const REVIEW = [
+  [[20,105,110,20,111,114], [20,105,112,20,113,114], "«وعنت الوجوه» و«ومن يعمل الصالحات» مقابلة فتبقيان معًا، و«وكذلك أنزلناه» موضوع جديد عن القرآن."],
+  [[7,85,87,7,88,93], [7,85,89,7,90,93], "تهديد الملأ وردّ شعيب في ركعة، والعذاب في الثانية."],
+  [[14,28,34,14,35,41], [14,24,34,14,35,41], "تبدأ الأولى من «ألم ترَ كيف ضرب الله مثلًا»، ويبقى الدعاء كاملًا."],
+  [[18,54,59,18,60,70], [18,50,59,18,60,70], "تبدأ الأولى من «وإذ قلنا للملائكة»، وتبقى قصة موسى والخضر كاملة."],
+  [[62,9,11,63,1,4], [62,9,11,63,1,3], "تتم الآية الثالثة المعنى: «فهم لا يفقهون»."],
+  [[69,38,52,70,1,18], [69,38,52,70,1,7], "الوقف عند «ونراه قريبًا»، وبعدها مشاهد يوم القيامة."],
+  [[9,58,66,9,67,72], [9,53,66,9,67,72], "تبدأ الأولى من «قل أنفقوا طوعًا أو كرهًا»، وتبقى المقابلة بين المنافقين والمؤمنين في الثانية."],
+  [[10,61,70,10,71,82], [10,61,70,10,71,78], "الوقف قبل «وقال فرعون ائتوني بكل ساحر»، وهو مشهد جديد."],
+  [[17,53,60,17,61,69], [17,53,60,17,61,65], "قصة إبليس تنتهي بـ«وكفى بربك وكيلًا»."],
+  [[18,32,44,18,45,53], [18,32,44,18,45,49], "تنتهي بـ«ولا يظلم ربك أحدًا»، وبعدها قصة إبليس."],
+  [[20,77,89,20,90,104], [20,77,89,20,90,98], "قصة العجل تنتهي بـ«وسع كل شيء علمًا»."],
+  [[24,1,10,24,11,20], [24,1,10,24,11,18], "تنتهي بـ«والله عليم حكيم»."],
+  [[40,51,60,40,61,68], [40,51,60,40,61,65], "تنتهي بـ«الحمد لله رب العالمين»."],
+  [[42,1,12,42,13,18], [42,1,12,42,13,16], "الوقف قبل «الله الذي أنزل الكتاب»، وهو موضوع جديد."],
+].map(([o, n, why]) => {
+  const g = x => [RV(x[0], x[1]), RV(x[0], x[2]), RV(x[3], x[4]), RV(x[3], x[5])];
+  const og = g(o); return { key: `c${og.join(".")}`, prop: g(n), why };
+});
+const SEGS = {};   // قرارات الإدارة المحفوظة: key → {st, r}
+function applySeg(key, d) {
+  SEGS[key] = d;
+  let it = ITEMS.get(key);
+  if (d.st === "del") {
+    if (it) { const i = CARDS.indexOf(it); if (i >= 0) CARDS.splice(i, 1); it.removed = true; }
+    return;
+  }
+  if (!Array.isArray(d.r) || d.r.length !== 4) return;
+  const [a1, b1, a2, b2] = d.r;
+  if (!it) {
+    if (d.st !== "new") return;
+    it = { key, type: "card", sk: 0, orig: null }; ITEMS.set(key, it);
+  }
+  if (it.removed) { it.removed = false; CARDS.push(it); }
+  else if (!CARDS.includes(it)) CARDS.push(it);
+  shapeCard(it, a1, b1, a2, b2);
+  harMatch(it);
+}
+window.appSegs = list => {
+  list.forEach(d => applySeg(d.id, d));
+  sortCards();
+  const pg = location.hash.split("/")[1] || "";
+  if (pg !== "review" && pg !== "read") route();
+  else if (pg === "review" && !(ui.rv && ui.rv.dirty)) route();
+};
 /* ترتيب الدلالة: الأصرح أولًا */
 function dalLevel(d) {
   d = (d || "").trim();
@@ -913,7 +1007,7 @@ function cardHTML(it, ctx) {
     ${rk("الركعة الأولى", it.r[0], it.p[0])}
     <div class="ornament">${star()}</div>
     ${rk("الركعة الثانية", it.r[1], it.p[1])}
-    <div class="qcard-foot">${open}${favBtn}${shareBtn}</div></article>`;
+    <div class="qcard-foot">${open}${window.cloudState && window.cloudState.admin ? `<a class="btn btn-secondary btn-sm" href="#/review/${it.key}">تعديل</a>` : ""}${favBtn}${shareBtn}</div></article>`;
 }
 
 /* سياق التنقل بين المقاطع داخل القائمة الحالية */
@@ -1373,7 +1467,7 @@ async function renderMushaf(it) {
   const box = document.getElementById("mushaf"); if (!box) return;
   const rks = it.r.map(([a, b]) => [a, b]);
   const rkOf = i => rks.findIndex(([a, b]) => i >= a && i <= b);
-  const lo = Math.min(...rks.map(r => r[0])), hi = Math.max(...rks.map(r => r[1]));
+  const lo = it.view ? it.view[0] : Math.min(...rks.map(r => r[0])), hi = it.view ? it.view[1] : Math.max(...rks.map(r => r[1]));
   const p0 = mPageOf(lo), p1 = mPageOf(hi), pages = [];
   for (let p = p0; p <= p1; p++) pages.push(p);
   try {
@@ -1395,7 +1489,7 @@ async function renderMushaf(it) {
             if (two && !firstSeen[k]) { firstSeen[k] = true; mark += `<span class="num n${k + 1}" aria-label="${k ? "بداية الركعة الثانية" : "بداية الركعة الأولى"}">${AR(k + 1)}</span>`;
               if (k === 1) cut = `<span class="cut"><b>الركعة الثانية</b></span>`; } }
           const kc = k < 0 ? " out" : ` k${two ? Math.min(k, 1) + 1 : 1}`;
-          return `<span class="w${kc}"${k >= 0 ? ` data-k="${k}"` : ""}>${cut}${esc(g)}</span>`;
+          return `<span class="w${kc}" data-a="${a}"${k >= 0 ? ` data-k="${k}"` : ""}>${cut}${esc(g)}</span>`;
         }).join("");
         if (inW) pc += inW / l.length;
         const lc = !inW ? "" : two && has[0] && has[1] ? " on l12" : two && has[1] ? " on l2" : " on";
@@ -1409,7 +1503,7 @@ async function renderMushaf(it) {
     const maxL = Math.max(15, Math.ceil(total / 15) * 15);
     const bar = cnt.map((c, k) => `<i class="r${two ? k + 1 : 1}" style="width:${(c / maxL * 100).toFixed(1)}%"></i>`).join("");
     const ticks = Array.from({ length: maxL / 15 + 1 }, (_, i) => `<span>${i ? (i === 1 ? "وجه" : i === 2 ? "وجهان" : AR(i) + " أوجه") : "٠"}</span>`).join("");
-    const focusBar = two ? `<div class="m-focus"><div class="seg" role="group" aria-label="إظهار"><button data-mf="0" aria-pressed="true">الكل</button><button data-mf="1" aria-pressed="false">الأولى</button><button data-mf="2" aria-pressed="false">الثانية</button></div></div>` : "";
+    const focusBar = two && !it.view ? `<div class="m-focus"><div class="seg" role="group" aria-label="إظهار"><button data-mf="0" aria-pressed="true">الكل</button><button data-mf="1" aria-pressed="false">الأولى</button><button data-mf="2" aria-pressed="false">الثانية</button></div></div>` : "";
     box.innerHTML = `${focusBar}<div class="m-sum"><h3 id="mTot">المقدار في مصحف المدينة: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}</h3>
       ${rows}<div class="m-scale">${bar}</div><div class="m-scale-ticks">${ticks}</div>
       <small>${two ? "المظلَّل بالذهبي: الركعة الأولى، وبالأزرق: الركعة الثانية. والرقم على الهامش بداية كل ركعة، والخط الأزرق في السطر موضع بدء الثانية. " : ""}الوجه خمسة عشر سطرًا، فنصف الوجه نحو سبعة أسطر ونصف.</small></div>${html}`;
@@ -1423,8 +1517,9 @@ async function renderMushaf(it) {
       document.getElementById("mTot").innerHTML = totLine(k);
       if (k) { const w = box.querySelector(`.w[data-k="${k - 1}"]`); if (w) w.closest(".mline").scrollIntoView({ behavior: "smooth", block: "center" }); }
     });
+    if (it.onReady) it.onReady(box);
     const firstOn = box.querySelector(".mline.on");
-    if (firstOn && firstOn.closest(".mpage") !== box.querySelector(".mpage")) firstOn.closest(".mpage").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!it.noScroll && firstOn && firstOn.closest(".mpage") !== box.querySelector(".mpage")) firstOn.closest(".mpage").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (e) {
     box.innerHTML = `<div class="mload">تعذّر تحميل صفحات المصحف. تحقق من الاتصال، أو اختر عرض «نص».</div>`;
   }
@@ -1477,7 +1572,7 @@ function updateAcctBtn() {
   if (!u && d) d.remove();
   b.setAttribute("aria-label", u ? "حسابك (مسجَّل الدخول)" : "تسجيل الدخول");
 }
-window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); if (pg === "admin") viewAdmin(); });
+window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); if (pg === "admin") viewAdmin(); if (pg === "review" && !(ui.rv && ui.rv.dirty)) viewReview(location.hash.split("/")[2]); });
 function viewAccount() {
   const st = window.cloudState || {}, u = st.user, c = cloud();
   let body;
@@ -1568,7 +1663,9 @@ function viewAdmin() {
     const f = ui.adm.filter, newN = list.filter(x => !x.read).length;
     const shown = list.filter(x => f === "all" || !x.read);
     const fmt = d => d ? new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { dateStyle: "medium", timeStyle: "short" }).format(d) : "";
-    wrap(`<div class="filters"><div>${chipsHTML([{ v: "new", l: `الجديدة (${AR(newN)})` }, { v: "all", l: `الكل (${AR(list.length)})` }], f, "afilter")}</div></div>
+    const rvN = REVIEW.filter(x => !SEGS[x.key]).length;
+    wrap(`<a class="btn btn-primary" href="#/review" style="width:100%;margin-bottom:16px">مراجعة المقاطع${rvN ? ` (${AR(rvN)} تنتظر قرارك)` : ""}</a>
+      <div class="filters"><div>${chipsHTML([{ v: "new", l: `الجديدة (${AR(newN)})` }, { v: "all", l: `الكل (${AR(list.length)})` }], f, "afilter")}</div></div>
       ${shown.length ? `<div class="cards">${shown.map(x => `<article class="qcard sug${x.read ? " read" : ""}">
         <div class="tags">${x.read ? `<span class="tag">مقروء</span>` : `<span class="tag g0">جديد</span>`}<span class="tag">${esc(fmt(x.date))}</span>${x.uid ? `<span class="tag">مسجّل دخول</span>` : ""}</div>
         <p class="sug-text">${esc(x.text)}</p>
@@ -1582,6 +1679,110 @@ function viewAdmin() {
       try { await c.deleteSuggestion(b.dataset.adel); toast("حُذف الاقتراح"); viewAdmin(); } catch (e) { toast(c.msg(e)); }
     });
   }).catch(e => wrap(`<div class="acct"><p>${e && e.code === "permission-denied" ? "هذا الحساب ليس حساب الإدارة." : "تعذّر تحميل الاقتراحات، حاول مرة أخرى."}</p></div>`));
+}
+
+function viewReview(arg) {
+  const st = window.cloudState || {}, c = window.cloud;
+  const wrap = inner => { app.innerHTML = `<div class="wrap" style="max-width:760px">${inner}</div>`; bind(app); };
+  if (!c || !st.user || !st.admin) {
+    wrap(`<div class="page-head"><h1>مراجعة المقاطع</h1></div><div class="acct"><p>${!c ? (st.failed ? "تعذّر الاتصال." : "جارٍ التحميل…") : "هذه الصفحة لحساب الإدارة فقط."}</p>${c && !st.user ? `<a class="btn btn-primary" href="#/account">تسجيل الدخول</a>` : ""}</div>`);
+    return;
+  }
+  if (arg) return viewReviewEdit(decodeURIComponent(arg));
+  ui.rv = null;
+  const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
+  const pend = REVIEW.filter(x => !SEGS[x.key]);
+  const done = Object.entries(SEGS);
+  const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد" };
+  wrap(`<div class="page-head"><h1>مراجعة المقاطع</h1><p>افتح المقطع، وشوفه في المصحف، واعتمد المقترح أو عدّل الحدود بنفسك. ما تعتمده يظهر في الموقع مباشرة.</p></div>
+    <h2 class="rv-h">تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</h2>
+    ${pend.length ? `<div class="rv-list">${pend.map(x => { const it = ITEMS.get(x.key); return it ? `<a class="rv-row" href="#/review/${x.key}">
+      <b>${esc(it.title)}</b><span>الحالي: ${fmt([it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]])} <small>(${AR(it.p[0])} / ${AR(it.p[1])})</small></span>
+      <span class="rv-prop">المقترح: ${fmt(x.prop)} <small>(${AR(faces(x.prop[0], x.prop[1]))} / ${AR(faces(x.prop[2], x.prop[3]))})</small></span></a>` : ""; }).join("")}</div>` : `<div class="empty">ما فيه مقاطع تنتظر.</div>`}
+    <a class="btn btn-secondary" href="#/review/new" style="width:100%;margin:16px 0">إضافة مقطع جديد</a>
+    <p class="rv-tip">ولتعديل أي مقطع آخر: افتحه من صفحة «المقاطع» واضغط «تعديل».</p>
+    ${done.length ? `<h2 class="rv-h">قراراتك (${AR(done.length)})</h2><div class="rv-list">${done.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(stName[d.st] || d.st)}</b><span>${d.r ? fmt(d.r) : esc(k)}</span></a>`).join("")}</div>` : ""}`);
+}
+function viewReviewEdit(key) {
+  const isNew = key === "new";
+  const it = isNew ? null : ITEMS.get(key);
+  const rq = REVIEW.find(x => x.key === key);
+  if (!isNew && !it) { app.innerHTML = `<div class="wrap"><div class="empty">المقطع غير موجود. <a href="#/review">رجوع</a></div></div>`; return; }
+  const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
+  if (!ui.rv || ui.rv.key !== key) {
+    const start = rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
+    ui.rv = { key, r: start, act: 1, dirty: false };
+  }
+  const v = ui.rv, [a1, b1, a2, b2] = v.r;
+  const p1 = faces(a1, b1), p2 = faces(a2, b2);
+  const warn = [];
+  if (!(a1 <= b1 && b1 < a2 && a2 <= b2)) warn.push("ترتيب الحدود غير صحيح، أو فيه تنكيس.");
+  else {
+    if (a2 !== b1 + 1) warn.push("بين الركعتين آيات متروكة.");
+    if (p1 < p2 && !(isWholeSura(a1, b1) && isWholeSura(a2, b2))) warn.push("الركعة الأولى أقصر من الثانية.");
+  }
+  const PT = ["بداية الأولى", "نهاية الأولى", "بداية الثانية", "نهاية الثانية"];
+  const suraOpts = sel => S.map((x, i) => `<option value="${i + 1}" ${i + 1 === sel ? "selected" : ""}>${AR(i + 1)}. ${x[0]}</option>`).join("");
+  const pt = i => { const x = v.r[i], sn = suraNo(x);
+    return `<div class="rv-pt${v.act === i ? " on" : ""}" data-pt="${i}"><button class="rv-pick" data-act="${i}">${PT[i]}</button>
+      <div class="rv-ctl"><select data-su="${i}" aria-label="السورة">${suraOpts(sn)}</select>
+      <button class="icon-btn" data-st="${i}" data-d="-1" aria-label="آية قبل">−</button><input type="number" inputmode="numeric" data-ay="${i}" value="${ayaNo(x)}" min="1" max="${S[sn - 1][1]}" aria-label="الآية"><button class="icon-btn" data-st="${i}" data-d="1" aria-label="آية بعد">+</button></div></div>`; };
+  const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
+  const same = cur && v.r.every((x, i) => x === cur[i]);
+  app.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="reader-head"><a class="back" href="#/review">${icon("i-prev")} المراجعة</a><h1>${isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
+    ${cur ? `<div class="rv-info"><div><small>الحالي</small><b>${fmt(cur)}</b><span>${AR(it.orig && SEGS[key] ? faces(cur[0], cur[1]) : it.p[0])} / ${AR(it.orig && SEGS[key] ? faces(cur[2], cur[3]) : it.p[1])} وجه</span></div>
+      ${rq ? `<div class="rv-prop"><small>المقترح</small><b>${fmt(rq.prop)}</b><span>${esc(rq.why)}</span></div>` : ""}</div>` : ""}
+    <div class="rv-edit">
+      <div class="rv-sum"><div class="rk1">الأولى: <b>${rangeLabel(a1, b1)}</b> · ${AR(p1)} وجه</div><div class="rk2">الثانية: <b>${rangeLabel(a2, b2)}</b> · ${AR(p2)} وجه</div>
+        ${warn.length ? `<div class="rv-warn">${warn.map(esc).join("<br>")}</div>` : `<div class="rv-ok">الأولى أطول، والترتيب سليم.</div>`}</div>
+      <div class="rv-pts">${[0, 1, 2, 3].map(pt).join("")}</div>
+      <label class="rv-link"><input type="checkbox" id="rvLink" ${v.link !== false ? "checked" : ""}> نهاية الأولى قبل بداية الثانية مباشرة</label>
+      <p class="rv-tip">أو من المصحف تحت: اختر الحد من الشريط، ثم اضغط على أي كلمة ليصير الحد عند آيتها.</p>
+      <div class="rv-actions">
+        <button class="btn btn-primary" id="rvSave" ${warn.some(w => /ترتيب/.test(w)) ? "disabled" : ""}>${isNew ? "أضف المقطع" : same ? "اعتمد كما هو" : "اعتمد هذا التقسيم"}</button>
+        ${rq ? `<button class="btn btn-secondary" id="rvProp">رجّع المقترح</button>` : ""}
+        ${cur && !same ? `<button class="btn btn-secondary" id="rvCur">رجّع الحالي</button>` : ""}
+        ${!isNew ? `<button class="pr-extra" id="rvDel">احذف المقطع</button>` : ""}
+      </div>
+    </div>
+    <div class="rv-bar"><div class="rv-acts">${["بداية ١", "نهاية ١", "بداية ٢", "نهاية ٢"].map((l, i) => `<button data-act="${i}" aria-pressed="${v.act === i}">${l}</button>`).join("")}</div>
+      <div class="rv-len"><span>الأولى ${AR(p1)} وجه</span><span>الثانية ${AR(p2)} وجه</span>${warn.length ? `<span class="rv-warn">⚠︎</span>` : ""}</div></div>
+    <div id="mushaf" class="rv-mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div></div>`;
+  const set = (i, x) => {
+    x = Math.max(0, Math.min(WP.length - 2, x));
+    v.r[i] = x; v.dirty = true;
+    if (v.link !== false) { if (i === 1) v.r[2] = x + 1; if (i === 2) v.r[1] = x - 1; }
+    const y = scrollY; viewReviewEdit(key); scrollTo(0, y);
+  };
+  app.querySelectorAll("[data-act]").forEach(b => b.onclick = () => { v.act = +b.dataset.act; app.querySelectorAll(".rv-pt").forEach(e => e.classList.toggle("on", +e.dataset.pt === v.act)); app.querySelectorAll(".rv-acts [data-act]").forEach(e => e.setAttribute("aria-pressed", +e.dataset.act === v.act)); });
+  app.querySelectorAll("[data-st]").forEach(b => b.onclick = () => set(+b.dataset.st, v.r[+b.dataset.st] + +b.dataset.d));
+  app.querySelectorAll("[data-su]").forEach(e => e.onchange = () => set(+e.dataset.su, SSTART[+e.value - 1] + (+e.dataset.su % 2 ? S[+e.value - 1][1] - 1 : 0)));
+  app.querySelectorAll("[data-ay]").forEach(e => e.onchange = () => { const i = +e.dataset.ay, sn = suraNo(v.r[i]); set(i, SSTART[sn - 1] + Math.max(1, Math.min(S[sn - 1][1], +e.value || 1)) - 1); });
+  document.getElementById("rvLink").onchange = e => { v.link = e.target.checked; };
+  const pb = document.getElementById("rvProp"); if (pb) pb.onclick = () => { v.r = rq.prop.slice(); v.dirty = true; viewReviewEdit(key); };
+  const cb = document.getElementById("rvCur"); if (cb) cb.onclick = () => { v.r = cur.slice(); v.dirty = true; viewReviewEdit(key); };
+  const save = async (d, msg) => {
+    try { await window.cloud.saveSeg(d.id, d); applySeg(d.id, d); sortCards(); v.dirty = false; ui.rv = null; toast(msg); location.hash = "#/review"; }
+    catch (e) { toast(window.cloud.msg(e)); }
+  };
+  document.getElementById("rvSave").onclick = () => {
+    const r = v.r.slice();
+    if (isNew) return save({ id: `n${r.join(".")}`, st: "new", r }, "أُضيف المقطع");
+    save({ id: key, st: same ? "ok" : "edit", r }, same ? "اعتُمد المقطع" : "اعتُمد التقسيم الجديد");
+  };
+  const db = document.getElementById("rvDel");
+  if (db) db.onclick = () => {
+    if (db.dataset.sure !== "1") { db.dataset.sure = "1"; db.textContent = "اضغط مرة ثانية للحذف"; return; }
+    save({ id: key, st: "del", r: cur }, "حُذف المقطع");
+  };
+  // المصحف: نطاق الركعتين مع صفحة قبله وبعده
+  const NA = WP.length - 1, pg1 = Math.max(1, mPageOf(Math.min(a1, b2)) - 1), pg2 = Math.min(604, mPageOf(Math.max(a1, b2)) + 1);
+  const pv = { type: "card", r: [[a1, b1], [a2, b2]], view: [MP[pg1 - 1], (pg2 < MP.length ? MP[pg2] : NA) - 1], noScroll: true,
+    onReady: box => {
+      box.querySelectorAll(".w[data-a]").forEach(w => w.onclick = () => set(v.act, +w.dataset.a));
+    } };
+  renderMushaf(pv);
 }
 function viewPrivacy() {
   app.innerHTML = `<div class="wrap prose" style="max-width:680px">
@@ -1622,6 +1823,7 @@ function route() {
     case "suggest": viewSuggest(); break;
     case "privacy": viewPrivacy(); break;
     case "admin": viewAdmin(); break;
+    case "review": viewReview(arg); break;
     case "search": viewSearch(arg); break;
     case "read": viewRead(decodeURIComponent(arg || "")); break;
     default: viewHome();
@@ -1779,6 +1981,7 @@ try {
     },
     markSuggestion: (id, read) => F.updateDoc(F.doc(db, "suggestions", id), { read }),
     deleteSuggestion: id => F.deleteDoc(F.doc(db, "suggestions", id)),
+    saveSeg: (id, d) => F.setDoc(F.doc(db, "segs", id), { st: d.st, r: d.r, at: F.serverTimestamp() }),
     suggest: d => F.addDoc(F.collection(db, "suggestions"), {
       text: d.text.slice(0, 2000), name: (d.name || "").slice(0, 100), contact: (d.contact || "").slice(0, 200),
       uid: st.user ? st.user.uid : null, page: location.hash.slice(0, 200), createdAt: F.serverTimestamp()
@@ -1793,6 +1996,8 @@ try {
     window.dispatchEvent(new Event("hashchange"));
   }
   A.getRedirectResult(auth).catch(() => {});
+  // قرارات مراجعة المقاطع: يقرؤها كل زائر ليرى المقاطع بعد اعتمادها
+  F.getDocs(F.collection(db, "segs")).then(snap => { const l = snap.docs.map(x => ({ id: x.id, ...x.data() })); if (l.length && window.appSegs) window.appSegs(l); }).catch(() => {});
   A.onAuthStateChanged(auth, async u => {
     st.user = u ? { uid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL } : null;
     st.admin = false;

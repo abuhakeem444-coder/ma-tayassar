@@ -15,6 +15,16 @@ service cloud.firestore {
         && (!('favs' in request.resource.data) || (request.resource.data.favs is list && request.resource.data.favs.size() <= 3000));
     }
 
+    // قرارات مراجعة المقاطع: يقرؤها الجميع، ولا يكتبها إلا حساب الإدارة
+    match /segs/{id} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['st', 'r', 'at'])
+        && request.resource.data.st in ['ok', 'edit', 'del', 'new']
+        && request.resource.data.r is list && request.resource.data.r.size() == 4;
+      allow delete: if isAdmin();
+    }
+
     // الاقتراحات: أي زائر يرسل، ولا أحد يقرأ إلا من لوحة Firebase
     match /suggestions/{id} {
       allow create: if request.resource.data.keys().hasOnly(['text', 'name', 'contact', 'uid', 'page', 'createdAt'])
