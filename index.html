@@ -147,6 +147,32 @@ body.dark .btn-primary:hover { background: #366b5e; }
 .chip:hover { border-color: var(--heading); }
 .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
+
+/* ===== شريط الفلاتر المختصر ===== */
+.fbar { position: sticky; top: 68px; z-index: 15; margin: 0 calc(-1 * var(--s3)) var(--s3); padding: 10px var(--s3); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.fbar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (min-width: 700px) { .fbar-row { grid-template-columns: repeat(4, 1fr); } }
+.fbar-row::-webkit-scrollbar { display: none; }
+.fpill { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; transition: all var(--t); }
+.fpill small { color: var(--muted); font-size: 12px; }
+.fpill svg { width: 14px; height: 14px; opacity: .7; }
+.fpill.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.fpill.on small { color: var(--on-primary); opacity: .75; }
+.fpill > span { overflow: hidden; text-overflow: ellipsis; }
+.fmeta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.fmeta button { background: none; border: 0; color: var(--accent); font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+.fsum { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.sheet-bg { position: fixed; inset: 0; z-index: 90; background: rgba(8,20,17,.45); opacity: 0; transition: opacity .25s; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 91; max-height: 78vh; overflow-y: auto; background: var(--card); border-radius: 22px 22px 0 0; padding: 10px var(--s3) calc(var(--s4) + env(safe-area-inset-bottom)); box-shadow: 0 -12px 40px rgba(0,0,0,.25); transform: translateY(100%); transition: transform .32s cubic-bezier(.2,.8,.2,1); max-width: 640px; margin: 0 auto; }
+.sheet.open { transform: none; } .sheet-bg.open { opacity: 1; }
+.sheet-grip { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
+.sheet h3 { font-size: 20px; margin-bottom: 12px; }
+.sheet-opts { display: grid; gap: 8px; }
+.sheet-opt { display: flex; justify-content: space-between; align-items: center; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; text-align: start; }
+.sheet-opt small { color: var(--muted); font-size: 13px; }
+.sheet-opt[aria-pressed="true"] { border-color: var(--primary); background: var(--soft); font-weight: 600; }
+.sheet-opt[aria-pressed="true"]::after { content: "✓"; color: var(--accent); font-weight: 700; margin-inline-start: 10px; }
+
 .page-head { padding: var(--s6) 0 var(--s3); }
 .page-head h1 { font-size: 30px; }
 .page-head p { color: var(--muted); margin: var(--s1) 0 0; max-width: 640px; }
@@ -1069,27 +1095,57 @@ function viewJuz(sel) {
   if (jm) jm.onclick = () => { ui.juzLimit += 24; const y = scrollY; viewJuz(sel); scrollTo(0, y); };
 }
 
+
+// ===== شريط الفلاتر المختصر وورقة الاختيار =====
+const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function fbarHTML(defs, count) {
+  const active = defs.filter(d => String(d.cur) !== String(d.def));
+  return `<div class="fbar"><div class="fbar-row">${defs.map((d, i) => {
+    const o = d.opts.find(o => String(o.v) === String(d.cur)) || d.opts[0];
+    const on = String(d.cur) !== String(d.def);
+    return `<button class="fpill ${on ? "on" : ""}" data-fp="${i}"><span><small>${d.label}:</small> ${o.l}</span>${CHEV}</button>`;
+  }).join("")}</div><div class="fmeta"><span>${count}</span>${active.length ? `<button data-fclear>مسح الفلاتر</button>` : ""}</div></div>`;
+}
+function openSheet(title, opts, cur, onPick) {
+  const bg = document.createElement("div"); bg.className = "sheet-bg";
+  const sh = document.createElement("div"); sh.className = "sheet"; sh.setAttribute("role", "dialog");
+  sh.innerHTML = `<div class="sheet-grip"></div><h3>${title}</h3><div class="sheet-opts">${opts.map((o, i) =>
+    `<button class="sheet-opt" data-si="${i}" aria-pressed="${String(o.v) === String(cur)}"><span>${o.l}</span>${o.n != null ? `<small>${o.n}</small>` : ""}</button>`).join("")}</div>`;
+  document.body.append(bg, sh);
+  requestAnimationFrame(() => { bg.classList.add("open"); sh.classList.add("open"); });
+  const close = () => { bg.classList.remove("open"); sh.classList.remove("open"); setTimeout(() => { bg.remove(); sh.remove(); }, 320); };
+  bg.onclick = close;
+  sh.querySelectorAll("[data-si]").forEach(b => b.onclick = () => { close(); onPick(opts[+b.dataset.si].v); });
+}
+function bindFbar(root, defs, rerender) {
+  root.querySelectorAll("[data-fp]").forEach(b => b.onclick = () => {
+    const d = defs[+b.dataset.fp];
+    openSheet(d.label, d.opts, d.cur, v => { d.set(v); rerender(); });
+  });
+  const c = root.querySelector("[data-fclear]");
+  if (c) c.onclick = () => { defs.forEach(d => d.set(d.def)); rerender(); };
+}
+
 function viewHaramain() {
   let items = HAR.filter(c => (ui.harPr < 0 || c.prayers.includes(ui.harPr)) && (ui.harLen === "all" || c.cls === ui.harLen) && (ui.harIm < 0 || c.im.includes(ui.harIm)));
   if (ui.harSort === "top") items = byTop(items, ui.harIm);
   else if (ui.harSort === "low") items = byLow(items, ui.harIm);
+  const imCnt = {}; HAR.forEach(c => c.im.forEach(i => imCnt[i] = (imCnt[i] || 0) + 1));
+  const reset = () => { ui.harLimit = 24; viewHaramain(); };
+  const defs = [
+    { label: "الفرض", def: -1, cur: ui.harPr, opts: [{ v: -1, l: "الكل" }, ...PRAYERS.map((p, i) => ({ v: i, l: p }))], set: v => ui.harPr = Number(v) },
+    { label: "المقدار", def: "all", cur: ui.harLen, opts: LEN_CHIPS, set: v => ui.harLen = v },
+    { label: "الترتيب", def: "mushaf", cur: ui.harSort, opts: [{ v: "mushaf", l: "ترتيب المصحف" }, { v: "top", l: "الأكثر قراءة" }, { v: "low", l: "الأقل قراءة" }], set: v => ui.harSort = v },
+    { label: "الإمام", def: -1, cur: ui.harIm, opts: [{ v: -1, l: "كل الأئمة" }, ...IMAMS.map((n, i) => ({ v: i, l: esc(n), n: imCnt[i] ? cnt(imCnt[i], "maq") : null })).filter(o => imCnt[o.v]).sort((a, b) => imCnt[b.v] - imCnt[a.v])], set: v => ui.harIm = Number(v) },
+  ];
   app.innerHTML = `<div class="wrap">
     <div class="page-head"><h1>${TL("tilawat", "تلاوات الحرمين", "60px")}</h1><p>مقاطع قرأها أئمة المسجد الحرام والمسجد النبوي في الفروض، مع عدد مرات قراءة كل إمام لها.</p></div>
-    <div class="filters">
-      <div><div class="filter-label">الفرض</div>${chipsHTML([{ v: -1, l: "الكل" }, ...PRAYERS.map((p, i) => ({ v: i, l: p }))], ui.harPr, "hpr")}</div>
-      <div><div class="filter-label">الإمام</div>${imamSelect(ui.harIm, "hIm", HAR)}</div>
-      <div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.harLen, "hlen")}</div>
-      <div><div class="filter-label">الترتيب</div>${chipsHTML([{ v: "mushaf", l: "ترتيب المصحف" }, { v: "top", l: "الأكثر قراءة" }, { v: "low", l: "الأقل قراءة" }], ui.harSort, "hsort")}</div>
-    </div>
-    <div class="count">${cnt(items.length, "maq")}</div>
+    ${fbarHTML(defs, cnt(items.length, "maq"))}
     ${listHTML(items, "لا توجد مقاطع بهذا الاختيار.", ui.harLimit)}
     ${items.length > ui.harLimit ? `<div class="more"><button class="btn btn-secondary" id="more">عرض المزيد</button></div>` : ""}
   </div>`;
   bind(app);
-  app.querySelectorAll("[data-hpr]").forEach(b => b.onclick = () => { ui.harPr = Number(b.dataset.hpr); ui.harLimit = 24; viewHaramain(); });
-  app.querySelectorAll("[data-hlen]").forEach(b => b.onclick = () => { ui.harLen = b.dataset.hlen; ui.harLimit = 24; viewHaramain(); });
-  app.querySelectorAll("[data-hsort]").forEach(b => b.onclick = () => { ui.harSort = b.dataset.hsort; ui.harLimit = 24; viewHaramain(); });
-  document.getElementById("hIm").onchange = e => { ui.harIm = Number(e.target.value); ui.harLimit = 24; viewHaramain(); };
+  bindFbar(app, defs, reset);
   const m = document.getElementById("more");
   if (m) m.onclick = () => { ui.harLimit += 24; const y = scrollY; viewHaramain(); scrollTo(0, y); };
 }
