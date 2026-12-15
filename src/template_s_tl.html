@@ -144,6 +144,7 @@ body.dark .btn-primary:hover { background: #366b5e; }
 .sheet.open { transform: none; } .sheet-bg.open { opacity: 1; }
 .sheet-grip { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
 .sheet h3 { font-size: 20px; margin-bottom: 12px; }
+.sheet .sheet-hint { margin: -8px 0 12px; font-size: 13px; color: var(--muted); }
 .sheet-opts { display: grid; gap: 8px; }
 .sheet-opt { display: flex; justify-content: space-between; align-items: center; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; text-align: start; }
 .sheet-opt small { color: var(--muted); font-size: 13px; }
@@ -1000,7 +1001,7 @@ function viewHome() {
 
 const LEN_CHIPS = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة" }, { v: "m", l: "متوسطة" }, { v: "l", l: "طويلة" }];
 // للورقة: المقدار التقريبي للركعتين معًا
-const LEN_SHEET = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة", n: "أقل من وجه للركعتين" }, { v: "m", l: "متوسطة", n: "من وجه إلى أقل من وجه وثلاثة أرباع" }, { v: "l", l: "طويلة", n: "وجه وثلاثة أرباع فأكثر" }];
+const LEN_SHEET = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة", n: "أقل من وجه" }, { v: "m", l: "متوسطة", n: "وجه إلى وجه ونصف" }, { v: "l", l: "طويلة", n: "قرابة وجهين فأكثر" }];
 
 function viewSalah() {
   const items = CARDS.filter(c => ui.salahLen === "all" || c.cls === ui.salahLen);
@@ -1085,10 +1086,10 @@ function fbarHTML(defs, count) {
     return `<button class="fpill ${on ? "on" : ""}" data-fp="${i}"><span><small>${d.label}:</small> ${o.l}</span>${CHEV}</button>`;
   }).join("")}</div><div class="fmeta"><span>${count}</span>${active.length ? `<button data-fclear>مسح الفلاتر</button>` : ""}</div></div>`;
 }
-function openSheet(title, opts, cur, onPick) {
+function openSheet(title, opts, cur, onPick, hint) {
   const bg = document.createElement("div"); bg.className = "sheet-bg";
   const sh = document.createElement("div"); sh.className = "sheet"; sh.setAttribute("role", "dialog");
-  sh.innerHTML = `<div class="sheet-grip"></div><h3>${title}</h3><div class="sheet-opts">${opts.map((o, i) =>
+  sh.innerHTML = `<div class="sheet-grip"></div><h3>${title}</h3>${hint ? `<p class="sheet-hint">${hint}</p>` : ""}<div class="sheet-opts">${opts.map((o, i) =>
     `<button class="sheet-opt" data-si="${i}" aria-pressed="${String(o.v) === String(cur)}"><span>${o.l}</span>${o.n != null ? `<small>${o.n}</small>` : ""}</button>`).join("")}</div>`;
   document.body.append(bg, sh);
   requestAnimationFrame(() => { bg.classList.add("open"); sh.classList.add("open"); });
@@ -1099,7 +1100,7 @@ function openSheet(title, opts, cur, onPick) {
 function bindFbar(root, defs, rerender) {
   root.querySelectorAll("[data-fp]").forEach(b => b.onclick = () => {
     const d = defs[+b.dataset.fp];
-    openSheet(d.label, d.opts, d.cur, v => { d.set(v); rerender(); });
+    openSheet(d.label, d.opts, d.cur, v => { d.set(v); rerender(); }, d.hint);
   });
   const c = root.querySelector("[data-fclear]");
   if (c) c.onclick = () => { defs.forEach(d => d.set(d.def)); rerender(); };
@@ -1113,7 +1114,7 @@ function viewHaramain() {
   const reset = () => { ui.harLimit = 24; viewHaramain(); };
   const defs = [
     { label: "الفرض", def: -1, cur: ui.harPr, opts: [{ v: -1, l: "الكل" }, ...PRAYERS.map((p, i) => ({ v: i, l: p }))], set: v => ui.harPr = Number(v) },
-    { label: "المقدار", def: "all", cur: ui.harLen, opts: LEN_SHEET, set: v => ui.harLen = v },
+    { label: "المقدار", hint: "تقريبًا، للركعتين معًا", def: "all", cur: ui.harLen, opts: LEN_SHEET, set: v => ui.harLen = v },
     { label: "الترتيب", def: "mushaf", cur: ui.harSort, opts: [{ v: "mushaf", l: "ترتيب المصحف" }, { v: "top", l: "الأكثر قراءة" }, { v: "low", l: "الأقل قراءة" }], set: v => ui.harSort = v },
     { label: "الإمام", def: -1, cur: ui.harIm, opts: [{ v: -1, l: "كل الأئمة" }, ...IMAMS.map((n, i) => ({ v: i, l: esc(n), n: imCnt[i] ? cnt(imCnt[i], "maq") : null })).filter(o => imCnt[o.v]).sort((a, b) => imCnt[b.v] - imCnt[a.v])], set: v => ui.harIm = Number(v) },
   ];
