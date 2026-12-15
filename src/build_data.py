@@ -213,7 +213,7 @@ def split(a, b):
 
 H = []
 for (a, b), mask in sorted(har.items()):
-    m, k = split(a, b)
+    m, k = -1, 0  # بيانات الحرمين لا تحدد الركعات، فلا نقسمها من عندنا
     t = L(a, b + 1)
     H.append([a, b, m, mask, round(t, 2), round(L(a, m), 2) if m > 0 else 0, k, [[IMI[p], c] for p, c in imam_of.get((a, b), [])]])
 print("الحرمين:", len(H), Counter(cls_of(h[4]) for h in H))
