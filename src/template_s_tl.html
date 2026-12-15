@@ -154,6 +154,9 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
 .sheet.open { transform: none; } .sheet-bg.open { opacity: 1; }
 .sheet-grip { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 12px; }
 .sheet h3 { font-size: 20px; margin-bottom: 12px; }
+.sheet-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
+.sheet-cell { aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 19px; font-weight: 600; cursor: pointer; display: grid; place-items: center; }
+.sheet-cell[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .sheet .sheet-hint { margin: -8px 0 12px; font-size: 13px; color: var(--muted); }
 .sheet-opts { display: grid; gap: 8px; }
 .sheet-opt { display: flex; justify-content: space-between; align-items: center; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; text-align: start; }
@@ -915,10 +918,11 @@ function enhanceSelects(root) {
     const label = sel.getAttribute("aria-label") || "";
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "fpill fsel";
     const paint = () => { const o = sel.options[sel.selectedIndex]; btn.classList.toggle("on", sel.selectedIndex > 0);
-      btn.innerHTML = `<span><small>${label}:</small> ${o ? o.textContent : ""}</span>${CHEV}`; };
+      const t = o ? o.textContent : ""; btn.innerHTML = `<span>${t.includes(label) ? "" : `<small>${label}:</small> `}${t}</span>${CHEV}`; };
     paint(); sel.after(btn);
+    const grid = sel.id === "qJuz" ? (o => o.l.replace(/[^\u0660-\u0669\d]/g, "")) : null;
     btn.onclick = () => openSheet(label, [...sel.options].map(o => ({ v: o.value, l: o.textContent, n: o.dataset.n || null })), sel.value,
-      v => { sel.value = v; paint(); sel.dispatchEvent(new Event("change")); });
+      v => { sel.value = v; paint(); sel.dispatchEvent(new Event("change")); }, grid ? "اختر رقم الجزء" : null, grid);
   });
 }
 function bind(root) {
@@ -1110,11 +1114,14 @@ function fbarHTML(defs, count) {
     return `<button class="fpill ${on ? "on" : ""}" data-fp="${i}"><span><small>${d.label}:</small> ${o.l}</span>${CHEV}</button>`;
   }).join("")}</div><div class="fmeta"><span>${count}</span>${active.length ? `<button data-fclear>مسح الفلاتر</button>` : ""}</div></div>`;
 }
-function openSheet(title, opts, cur, onPick, hint) {
+function openSheet(title, opts, cur, onPick, hint, grid) {
   const bg = document.createElement("div"); bg.className = "sheet-bg";
   const sh = document.createElement("div"); sh.className = "sheet"; sh.setAttribute("role", "dialog");
-  sh.innerHTML = `<div class="sheet-grip"></div><h3>${title}</h3>${hint ? `<p class="sheet-hint">${hint}</p>` : ""}<div class="sheet-opts">${opts.map((o, i) =>
-    `<button class="sheet-opt" data-si="${i}" aria-pressed="${String(o.v) === String(cur)}"><span>${o.l}</span>${o.n != null ? `<small>${o.n}</small>` : ""}</button>`).join("")}</div>`;
+  const btn = (o, i, cls) => `<button class="${cls}" data-si="${i}" aria-pressed="${String(o.v) === String(cur)}"><span>${o.l}</span>${o.n != null ? `<small>${o.n}</small>` : ""}</button>`;
+  const body = grid
+    ? `<div class="sheet-opts">${btn(opts[0], 0, "sheet-opt")}</div><div class="sheet-grid">${opts.slice(1).map((o, i) => btn({ v: o.v, l: grid(o) }, i + 1, "sheet-cell")).join("")}</div>`
+    : `<div class="sheet-opts">${opts.map((o, i) => btn(o, i, "sheet-opt")).join("")}</div>`;
+  sh.innerHTML = `<div class="sheet-grip"></div><h3>${title}</h3>${hint ? `<p class="sheet-hint">${hint}</p>` : ""}${body}`;
   document.body.append(bg, sh);
   requestAnimationFrame(() => { bg.classList.add("open"); sh.classList.add("open"); });
   const close = () => { bg.classList.remove("open"); sh.classList.remove("open"); setTimeout(() => { bg.remove(); sh.remove(); }, 320); };
