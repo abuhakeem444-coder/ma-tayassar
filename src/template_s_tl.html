@@ -125,6 +125,15 @@ body.dark .btn-primary:hover { background: #366b5e; }
 .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 
 
+
+/* خلفية الحرمين المائية */
+.har-head { position: relative; isolation: isolate; }
+.har-bg { position: absolute; z-index: -1; top: 0; left: calc(-1 * var(--s3)); right: calc(-1 * var(--s3)); aspect-ratio: 3 / 1; max-height: 100%;
+  background: url(img/haramain-light-sm.webp) center top / 100% auto no-repeat; opacity: .32;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%); mask-image: linear-gradient(to bottom, #000 35%, transparent 100%); pointer-events: none; }
+body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .38; }
+@media (min-width: 700px) { .har-bg { background-image: url(img/haramain-light.webp); } body.dark .har-bg { background-image: url(img/haramain-dark.webp); } }
+
 /* ===== شريط الفلاتر المختصر ===== */
 .fbar { position: sticky; top: 68px; z-index: 15; margin: 0 calc(-1 * var(--s3)) var(--s3); padding: 10px var(--s3); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .fbar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -1119,7 +1128,7 @@ function viewHaramain() {
     { label: "الإمام", def: -1, cur: ui.harIm, opts: [{ v: -1, l: "كل الأئمة" }, ...IMAMS.map((n, i) => ({ v: i, l: esc(n), n: imCnt[i] ? cnt(imCnt[i], "maq") : null })).filter(o => imCnt[o.v]).sort((a, b) => imCnt[b.v] - imCnt[a.v])], set: v => ui.harIm = Number(v) },
   ];
   app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>${TL("tilawat", "تلاوات الحرمين", "60px")}</h1><p>مقاطع قرأها أئمة المسجد الحرام والمسجد النبوي في الفروض، مع عدد مرات قراءة كل إمام لها.</p></div>
+    <div class="page-head har-head"><div class="har-bg" aria-hidden="true"></div><h1>${TL("tilawat", "تلاوات الحرمين", "60px")}</h1><p>مقاطع قرأها أئمة المسجد الحرام والمسجد النبوي في الفروض، مع عدد مرات قراءة كل إمام لها.</p></div>
     ${fbarHTML(defs, cnt(items.length, "maq"))}
     ${listHTML(items, "لا توجد مقاطع بهذا الاختيار.", ui.harLimit)}
     ${items.length > ui.harLimit ? `<div class="more"><button class="btn btn-secondary" id="more">عرض المزيد</button></div>` : ""}
