@@ -334,6 +334,15 @@ body.dark .hero-arch { opacity: .08; }
 .pr-btn[aria-pressed="true"] small { color: var(--on-primary); opacity: .8; }
 .pr-extra { display: block; margin: -6px auto 14px; background: none; border: none; color: var(--accent); font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 .pr-extra[aria-pressed="true"] { color: var(--heading); font-weight: 600; text-decoration-thickness: 2px; }
+.fbar.fbar-home { position: static; margin: 0 0 var(--s2); padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; }
+.fbar.fbar-home .fmeta:not(:has(button)) { display: none; }
+.sugg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: var(--s3) 2px 8px; }
+.sugg-head h2 { margin: 0; font-family: var(--f-head); font-size: 20px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.sugg-head h2::before { content: ""; width: 7px; height: 7px; background: var(--gold, #b8955a); transform: rotate(45deg); border-radius: 1px; }
+.sugg-again { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all var(--t); -webkit-tap-highlight-color: transparent; }
+.sugg-again svg { width: 15px; height: 15px; transition: transform .45s var(--ease); }
+.sugg-again:active svg { transform: rotate(-180deg); }
+.sugg-again:disabled { opacity: .45; }
 .opt-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: var(--s2); }
 .opt-row .juz-select { margin: 0; width: auto; min-height: 38px; flex: 1; min-width: 140px; }
 .quick .qcard-foot .btn { visibility: hidden; }
@@ -530,6 +539,14 @@ footer a { color: #E9D7B6; }
 #app.enter > .wrap > *:nth-child(3) { animation-delay: 100ms; }
 #app.enter > .wrap > *:nth-child(4) { animation-delay: 150ms; }
 #app.enter > .wrap > *:nth-child(n+5) { animation-delay: 190ms; }
+/* دخول الرئيسية: العناصر تتتابع */
+section.quick.intro > * { animation: rise .5s var(--ease) both; }
+section.quick.intro > :nth-child(2) { animation-delay: 70ms; }
+section.quick.intro > :nth-child(3) { animation-delay: 140ms; }
+section.quick.intro > :nth-child(4) { animation-delay: 200ms; }
+section.quick.intro > :nth-child(5) { animation-delay: 260ms; }
+section.quick.intro > :nth-child(6) { animation-delay: 340ms; }
+section.quick.intro > :nth-child(n+7) { animation: rise .6s var(--ease) both; animation-delay: 420ms; }
 /* البطاقات تظهر متتابعة */
 .cards > .anim, .quick .qcard.anim { animation: rise .38s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
 /* لمسة الضغط */
@@ -579,7 +596,9 @@ footer a { color: #E9D7B6; }
 @keyframes lx-star { 0% { opacity: 0; transform: scale(.4) rotate(-45deg); } 35% { opacity: .95; transform: scale(1) rotate(0deg); } 70% { opacity: .55; } 100% { opacity: 0; transform: scale(1.35) rotate(22deg); } }
 @keyframes lx-glow { 0% { opacity: 0; transform: scale(.5); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
 /* العناوين بخط الثلث تُكتب من اليمين إلى اليسار */
-.page-head h1 .tl, .quick h1 .tl, .section-title .tl, .rk-section-head h2 .tl { animation: lx-write 1.1s cubic-bezier(.3, .7, .2, 1) .12s both; }
+.page-head h1 .tl, .quick.intro h1 .tl, .section-title .tl, .rk-section-head h2 .tl { animation: lx-write 1.1s cubic-bezier(.3, .7, .2, 1) .12s both; }
+section.quick.intro > h1 { animation: none; }
+.wrap.still .section-title .tl { animation: none; }
 @keyframes lx-write { from { clip-path: inset(-20% 0 -20% 100%); filter: blur(2px); opacity: .3; } to { clip-path: inset(-20% 0 -20% 0); filter: blur(0); opacity: 1; } }
 /* صفحات المصحف تظهر بهدوء */
 .mpage { animation: lx-page .7s cubic-bezier(.2, .8, .2, 1) both; }
@@ -1014,20 +1033,22 @@ function viewHome() {
   const q = ui.q, pool = quickPool(q);
   if (!q.key || !pool.some(c => c.key === q.key)) q.key = pool.length ? weightedPick(pool).key : null;
   const it = q.key && ITEMS.get(q.key);
-  const juzOpts = `<option value="0">من أي جزء</option>` + Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${q.juz === i + 1 ? "selected" : ""}>الجزء ${AR(i + 1)}</option>`).join("");
-  app.innerHTML = `<div class="wrap">
-  <section class="quick">
+  const qdefs = [
+    { label: "المقدار", hint: "تقريبًا، للركعتين معًا", def: "any", cur: q.len, opts: [{ v: "any", l: "أي مقدار" }, ...LEN_SHEET.slice(1)], set: v => { q.len = v; q.key = null; } },
+    { label: "الجزء", def: 0, cur: q.juz, opts: [{ v: 0, l: "من أي جزء" }, ...Array.from({ length: 30 }, (_, i) => ({ v: i + 1, l: "الجزء " + AR(i + 1) }))], set: v => { q.juz = Number(v); q.key = null; }, grid: o => AR(o.v) },
+  ];
+  const intro = !ui.homeRedraw && !matchMedia("(prefers-reduced-motion: reduce)").matches; ui.homeRedraw = false;
+  app.innerHTML = `<div class="wrap${intro ? "" : " still"}">
+  <section class="quick${intro ? " intro" : ""}">
     <h1>${TL("q", "ماذا تقرأ اليوم؟", "clamp(64px, 17vw, 96px)")}</h1>
     <p class="sub">اختر الصلاة، ونقترح لك قراءة من تلاوات أئمة الحرمين.</p>
     <div class="pr-grid">${prButtons().map(i => i < 0
       ? `<button class="pr-btn" data-pr="-1" aria-pressed="${q.pr < 0}">${TL("all", "الكل", "40px")}<small>كل الفروض</small></button>`
       : `<button class="pr-btn" data-pr="${i}" aria-pressed="${q.pr === i}">${TL(PR_TL[i], PRAYERS[i], "40px")}<small>${PR_HINT[i]}</small></button>`).join("")}</div>
     ${(() => { const x = isFriday() ? -1 : 3; return `<button class="pr-extra" data-pr="${x}" aria-pressed="${q.pr === x}">${x < 0 ? "كل الفروض" : "قراءة الجمعة"}</button>`; })()}
-    <div class="opt-row">
-      ${chipsHTML([{ v: "any", l: "أي مقدار" }, { v: "s", l: "قصيرة" }, { v: "m", l: "متوسطة" }, { v: "l", l: "طويلة" }], q.len, "qlen")}
-      <select class="juz-select" id="qJuz" aria-label="الجزء">${juzOpts}</select>
-    </div>
-    ${it ? cardHTML(it, "q") + `<div class="sugg-actions"><a class="btn btn-primary" href="#/read/${it.key}" id="qRead">اقرأها</a><button class="btn btn-secondary" id="qNext" ${pool.length < 2 ? "disabled" : ""}>${icon("i-next")} القراءة التالية</button></div>`
+    ${fbarHTML(qdefs, "").replace('class="fbar"', 'class="fbar fbar-home"')}
+    <div class="sugg-head"><h2>مقترح لك</h2>${it ? `<button class="sugg-again" id="qNext" ${pool.length < 2 ? "disabled" : ""}>${REFRESH}اقتراح آخر</button>` : ""}</div>
+    ${it ? cardHTML(it, "q") + `<div class="sugg-actions"><a class="btn btn-primary" href="#/read/${it.key}" id="qRead">اقرأها</a></div>`
       : `<div class="empty">لا توجد قراءة بهذا الاختيار. جرّب «أي مقدار» أو جزءًا آخر.</div>`}
   </section>
   <section class="section">
@@ -1039,10 +1060,9 @@ function viewHome() {
   </section></div>`;
   CTX.q = pool.map(c => c.key);
   bind(app);
-  const redraw = () => { const y = scrollY; viewHome(); scrollTo(0, y); };
+  const redraw = () => { const y = scrollY; ui.homeRedraw = true; viewHome(); scrollTo(0, y); };
   app.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { q.pr = Number(b.dataset.pr); q.key = null; redraw(); });
-  app.querySelectorAll("[data-qlen]").forEach(b => b.onclick = () => { q.len = b.dataset.qlen; q.key = null; redraw(); });
-  document.getElementById("qJuz").onchange = e => { q.juz = Number(e.target.value); q.key = null; redraw(); };
+  bindFbar(app, qdefs, redraw);
   const nx = document.getElementById("qNext");
   if (nx) nx.onclick = () => { q.key = weightedPick(pool, q.key).key; redraw(); };
   const rd = document.getElementById("qRead");
@@ -1127,6 +1147,7 @@ function viewJuz(sel) {
 
 
 // ===== شريط الفلاتر المختصر وورقة الاختيار =====
+const REFRESH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 function fbarHTML(defs, count) {
   const active = defs.filter(d => String(d.cur) !== String(d.def));
@@ -1153,7 +1174,7 @@ function openSheet(title, opts, cur, onPick, hint, grid) {
 function bindFbar(root, defs, rerender) {
   root.querySelectorAll("[data-fp]").forEach(b => b.onclick = () => {
     const d = defs[+b.dataset.fp];
-    openSheet(d.label, d.opts, d.cur, v => { d.set(v); rerender(); }, d.hint);
+    openSheet(d.label, d.opts, d.cur, v => { d.set(v); rerender(); }, d.hint, d.grid);
   });
   const c = root.querySelector("[data-fclear]");
   if (c) c.onclick = () => { defs.forEach(d => d.set(d.def)); rerender(); };
