@@ -7,6 +7,12 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
+    // المشرفون على المقاطع: صاحب الموقع وخالد
+    function isEditor() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email in ['abuhakeem444@gmail.com', 'khaledwy1169@gmail.com'];
+    }
+
     // محفوظات كل مستخدم: هو وحده يقرؤها ويعدّلها
     match /users/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
@@ -18,11 +24,11 @@ service cloud.firestore {
     // قرارات مراجعة المقاطع: يقرؤها الجميع، ولا يكتبها إلا حساب الإدارة
     match /segs/{id} {
       allow read: if true;
-      allow write: if isAdmin()
+      allow write: if isEditor()
         && request.resource.data.keys().hasOnly(['st', 'r', 'at'])
-        && request.resource.data.st in ['ok', 'edit', 'del', 'new']
+        && request.resource.data.st in ['ok', 'edit', 'del', 'new', 'pend']
         && request.resource.data.r is list && request.resource.data.r.size() == 4;
-      allow delete: if isAdmin();
+      allow delete: if isEditor();
     }
 
     // الاقتراحات: أي زائر يرسل، ولا أحد يقرأ إلا من لوحة Firebase

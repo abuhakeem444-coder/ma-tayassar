@@ -896,6 +896,7 @@ function applySeg(key, d) {
   }
   if (!Array.isArray(d.r) || d.r.length !== 4) return;
   const [a1, b1, a2, b2] = d.r;
+  if (d.st === "pend") return;   // مقطع مضاف ينتظر اعتماد المشرف، لا يظهر للزوار
   if (!it) {
     if (d.st !== "new") return;
     it = { key, type: "card", sk: 0, orig: null }; ITEMS.set(key, it);
@@ -1037,7 +1038,7 @@ function cardHTML(it, ctx) {
     ${rk("الركعة الأولى", it.r[0], it.p[0])}
     <div class="ornament">${star()}</div>
     ${rk("الركعة الثانية", it.r[1], it.p[1])}
-    <div class="qcard-foot">${open}${window.cloudState && window.cloudState.admin ? `<a class="btn btn-secondary btn-sm" href="#/review/${it.key}">تعديل</a>` : ""}${favBtn}${shareBtn}</div></article>`;
+    <div class="qcard-foot">${open}${window.cloudState && window.cloudState.editor ? `<a class="btn btn-secondary btn-sm" href="#/review/${it.key}">تعديل</a>` : ""}${favBtn}${shareBtn}</div></article>`;
 }
 
 /* سياق التنقل بين المقاطع داخل القائمة الحالية */
@@ -1614,7 +1615,8 @@ function viewAccount() {
       <div class="who">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${icon("i-user")}</span>`}<div><b>${esc(u.name || "مرحبًا بك")}</b><span>${esc(u.email || "")}</span></div></div>
       <p>محفوظاتك وإعداداتك محفوظة في حسابك، وتظهر لك على أي جهاز تسجّل الدخول منه.</p>
       <a class="btn btn-secondary" href="#/favs">${icon("i-bookmark")} محفوظاتك</a>
-      ${st.admin ? `<a class="btn btn-primary" href="#/admin">الاقتراحات (لوحة الإدارة)</a>` : ""}
+      ${st.editor ? `<a class="btn btn-primary" href="#/review">مراجعة المقاطع</a>` : ""}
+      ${st.admin ? `<a class="btn btn-secondary" href="#/admin">الاقتراحات (لوحة الإدارة)</a>` : ""}
       <button class="btn btn-secondary" id="aOut">تسجيل الخروج</button>
     </div>
     <p style="text-align:center"><button class="pr-extra" id="aDel">حذف حسابي وبياناتي</button></p>`;
@@ -1699,12 +1701,18 @@ function viewAdmin() {
     const rvN = REVIEW.filter(x => !SEGS[x.key]).length;
     wrap(`<a class="btn btn-primary" href="#/review" style="width:100%;margin-bottom:16px">مراجعة المقاطع${rvN ? ` (${AR(rvN)} تنتظر قرارك)` : ""}</a>
       <div class="filters"><div>${chipsHTML([{ v: "new", l: `الجديدة (${AR(newN)})` }, { v: "all", l: `الكل (${AR(list.length)})` }], f, "afilter")}</div></div>
+      ${list.length ? `<button class="pr-extra" id="adelAll" style="display:block;margin:0 auto 14px">حذف كل الاقتراحات (${AR(list.length)})</button>` : ""}
       ${shown.length ? `<div class="cards">${shown.map(x => `<article class="qcard sug${x.read ? " read" : ""}">
         <div class="tags">${x.read ? `<span class="tag">مقروء</span>` : `<span class="tag g0">جديد</span>`}<span class="tag">${esc(fmt(x.date))}</span>${x.uid ? `<span class="tag">مسجّل دخول</span>` : ""}</div>
         <p class="sug-text">${esc(x.text)}</p>
         <dl class="nb-fields">${x.name ? `<dt>الاسم</dt><dd>${esc(x.name)}</dd>` : ""}${x.contact ? `<dt>التواصل</dt><dd dir="auto">${esc(x.contact)}</dd>` : ""}${x.page ? `<dt>الصفحة</dt><dd dir="ltr">${esc(x.page)}</dd>` : ""}</dl>
         <div class="qcard-foot"><button class="btn btn-secondary btn-sm" data-aread="${esc(x.id)}" data-v="${x.read ? 0 : 1}">${x.read ? "إرجاعه جديدًا" : "تمت قراءته"}</button><button class="pr-extra" data-adel="${esc(x.id)}" style="margin-inline-start:auto">حذف</button></div>
       </article>`).join("")}</div>` : `<div class="empty">${f === "new" ? "لا توجد اقتراحات جديدة." : "لا توجد اقتراحات بعد."}</div>`}`);
+    const da = document.getElementById("adelAll");
+    if (da) da.onclick = async () => {
+      if (da.dataset.sure !== "1") { da.dataset.sure = "1"; da.textContent = "متأكد؟ اضغط مرة ثانية لحذفها كلها نهائيًا"; return; }
+      da.disabled = true; try { const n = await c.deleteAllSuggestions(); toast(n ? "حُذفت كل الاقتراحات" : "ما فيه اقتراحات"); viewAdmin(); } catch (e) { toast(c.msg(e)); da.disabled = false; }
+    };
     app.querySelectorAll("[data-afilter]").forEach(b => b.onclick = () => { ui.adm.filter = b.dataset.afilter; viewAdmin(); });
     app.querySelectorAll("[data-aread]").forEach(b => b.onclick = async () => { b.disabled = true; try { await c.markSuggestion(b.dataset.aread, b.dataset.v === "1"); viewAdmin(); } catch (e) { toast(c.msg(e)); b.disabled = false; } });
     app.querySelectorAll("[data-adel]").forEach(b => b.onclick = async () => {
@@ -1717,17 +1725,19 @@ function viewAdmin() {
 function viewReview(arg) {
   const st = window.cloudState || {}, c = window.cloud;
   const wrap = inner => { app.innerHTML = `<div class="wrap" style="max-width:760px">${inner}</div>`; bind(app); };
-  if (!c || !st.user || !st.admin) {
-    wrap(`<div class="page-head"><h1>مراجعة المقاطع</h1></div><div class="acct"><p>${!c ? (st.failed ? "تعذّر الاتصال." : "جارٍ التحميل…") : "هذه الصفحة لحساب الإدارة فقط."}</p>${c && !st.user ? `<a class="btn btn-primary" href="#/account">تسجيل الدخول</a>` : ""}</div>`);
+  if (!c || !st.user || !st.editor) {
+    wrap(`<div class="page-head"><h1>مراجعة المقاطع</h1></div><div class="acct"><p>${!c ? (st.failed ? "تعذّر الاتصال." : "جارٍ التحميل…") : "هذه الصفحة للمشرفين فقط."}</p>${c && !st.user ? `<a class="btn btn-primary" href="#/account">تسجيل الدخول</a>` : ""}</div>`);
     return;
   }
   if (arg) return viewReviewEdit(decodeURIComponent(arg));
   ui.rv = null;
   const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
+  const added = Object.entries(SEGS).filter(([, d]) => d.st === "pend");
   const pend = REVIEW.filter(x => !SEGS[x.key]);
-  const done = Object.entries(SEGS);
-  const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد" };
+  const done = Object.entries(SEGS).filter(([, d]) => d.st !== "pend");
+  const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد معتمد" };
   wrap(`<div class="page-head"><h1>مراجعة المقاطع</h1><p>افتح المقطع، وشوفه في المصحف، واعتمد المقترح أو عدّل الحدود بنفسك. ما تعتمده يظهر في الموقع مباشرة.</p></div>
+    ${added.length ? `<h2 class="rv-h">مقاطع جديدة تنتظر الاعتماد (${AR(added.length)})</h2><div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div>` : ""}
     <h2 class="rv-h">تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</h2>
     ${pend.length ? `<div class="rv-list">${pend.map(x => { const it = ITEMS.get(x.key); return it ? `<a class="rv-row" href="#/review/${x.key}">
       <b>${esc(it.title)}</b><span>الحالي: ${fmt([it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]])} <small>(${AR(it.p[0])} / ${AR(it.p[1])})</small></span>
@@ -1737,13 +1747,14 @@ function viewReview(arg) {
     ${done.length ? `<h2 class="rv-h">قراراتك (${AR(done.length)})</h2><div class="rv-list">${done.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(stName[d.st] || d.st)}</b><span>${d.r ? fmt(d.r) : esc(k)}</span></a>`).join("")}</div>` : ""}`);
 }
 function viewReviewEdit(key) {
-  const isNew = key === "new";
+  const pendD = SEGS[key] && SEGS[key].st === "pend" ? SEGS[key] : null;
+  const isNew = key === "new" || !!pendD;
   const it = isNew ? null : ITEMS.get(key);
   const rq = REVIEW.find(x => x.key === key);
   if (!isNew && !it) { app.innerHTML = `<div class="wrap"><div class="empty">المقطع غير موجود. <a href="#/review">رجوع</a></div></div>`; return; }
   const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
   if (!ui.rv || ui.rv.key !== key) {
-    const start = rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
+    const start = pendD ? pendD.r.slice() : rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
     ui.rv = { key, r: start, act: 1, dirty: false };
   }
   const v = ui.rv, [a1, b1, a2, b2] = v.r;
@@ -1763,7 +1774,7 @@ function viewReviewEdit(key) {
   const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
   const same = cur && v.r.every((x, i) => x === cur[i]);
   app.innerHTML = `<div class="wrap" style="max-width:760px">
-    <div class="reader-head"><a class="back" href="#/review">${icon("i-prev")} المراجعة</a><h1>${isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
+    <div class="reader-head"><a class="back" href="#/review">${icon("i-prev")} المراجعة</a><h1>${pendD ? "مقطع جديد ينتظر الاعتماد" : isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
     ${cur ? `<div class="rv-info"><div><small>الحالي</small><b>${fmt(cur)}</b><span>${AR(it.orig && SEGS[key] ? faces(cur[0], cur[1]) : it.p[0])} / ${AR(it.orig && SEGS[key] ? faces(cur[2], cur[3]) : it.p[1])} وجه</span></div>
       ${rq ? `<div class="rv-prop"><small>المقترح</small><b>${fmt(rq.prop)}</b><span>${esc(rq.why)}</span></div>` : ""}</div>` : ""}
     <div class="rv-edit">
@@ -1773,10 +1784,10 @@ function viewReviewEdit(key) {
       <label class="rv-link"><input type="checkbox" id="rvLink" ${v.link !== false ? "checked" : ""}> نهاية الأولى قبل بداية الثانية مباشرة</label>
       <p class="rv-tip">أو من المصحف تحت: اختر الحد من الشريط، ثم اضغط على أي كلمة ليصير الحد عند آيتها.</p>
       <div class="rv-actions">
-        <button class="btn btn-primary" id="rvSave" ${warn.some(w => /ترتيب/.test(w)) ? "disabled" : ""}>${isNew ? "أضف المقطع" : same ? "اعتمد كما هو" : "اعتمد هذا التقسيم"}</button>
+        <button class="btn btn-primary" id="rvSave" ${warn.some(w => /ترتيب/.test(w)) ? "disabled" : ""}>${pendD ? "اعتمد المقطع ونشره" : isNew ? "أضف المقطع للمراجعة" : same ? "اعتمد كما هو" : "اعتمد هذا التقسيم"}</button>
         ${rq ? `<button class="btn btn-secondary" id="rvProp">رجّع المقترح</button>` : ""}
         ${cur && !same ? `<button class="btn btn-secondary" id="rvCur">رجّع الحالي</button>` : ""}
-        ${!isNew ? `<button class="pr-extra" id="rvDel">احذف المقطع</button>` : ""}
+        ${!isNew || pendD ? `<button class="pr-extra" id="rvDel">احذف المقطع</button>` : ""}
       </div>
     </div>
     <div class="rv-bar"><div class="rv-acts">${["بداية ١", "نهاية ١", "بداية ٢", "نهاية ٢"].map((l, i) => `<button data-act="${i}" aria-pressed="${v.act === i}">${l}</button>`).join("")}</div>
@@ -1801,13 +1812,14 @@ function viewReviewEdit(key) {
   };
   document.getElementById("rvSave").onclick = () => {
     const r = v.r.slice();
-    if (isNew) return save({ id: `n${r.join(".")}`, st: "new", r }, "أُضيف المقطع");
+    if (pendD) return save({ id: key, st: "new", r }, "اعتُمد المقطع وظهر في الموقع");
+    if (isNew) return save({ id: `n${r.join(".")}`, st: "pend", r }, "أُضيف المقطع، وينتظر الاعتماد");
     save({ id: key, st: same ? "ok" : "edit", r }, same ? "اعتُمد المقطع" : "اعتُمد التقسيم الجديد");
   };
   const db = document.getElementById("rvDel");
   if (db) db.onclick = () => {
     if (db.dataset.sure !== "1") { db.dataset.sure = "1"; db.textContent = "اضغط مرة ثانية للحذف"; return; }
-    save({ id: key, st: "del", r: cur }, "حُذف المقطع");
+    save({ id: key, st: "del", r: cur || v.r.slice() }, "حُذف المقطع");
   };
   // المصحف: نطاق الركعتين مع صفحة قبله وبعده
   const NA = WP.length - 1, pg1 = Math.max(1, mPageOf(Math.min(a1, b2)) - 1), pg2 = Math.min(604, mPageOf(Math.max(a1, b2)) + 1);
@@ -2014,6 +2026,7 @@ try {
     },
     markSuggestion: (id, read) => F.updateDoc(F.doc(db, "suggestions", id), { read }),
     deleteSuggestion: id => F.deleteDoc(F.doc(db, "suggestions", id)),
+    async deleteAllSuggestions() { const snap = await F.getDocs(F.collection(db, "suggestions")); await Promise.all(snap.docs.map(d => F.deleteDoc(d.ref))); return snap.size; },
     saveSeg: (id, d) => F.setDoc(F.doc(db, "segs", id), { st: d.st, r: d.r, at: F.serverTimestamp() }),
     suggest: d => F.addDoc(F.collection(db, "suggestions"), {
       text: d.text.slice(0, 2000), name: (d.name || "").slice(0, 100), contact: (d.contact || "").slice(0, 200),
@@ -2034,6 +2047,7 @@ try {
   A.onAuthStateChanged(auth, async u => {
     st.user = u ? { uid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL } : null;
     st.admin = false;
+    st.editor = !!(u && u.emailVerified !== false && ["abuhakeem444@gmail.com", "khaledwy1169@gmail.com"].includes((u.email || "").toLowerCase()));
     if (u) {
       st.sent = null; try { await syncIn(u.uid); } catch {}
       try { await F.getDocs(F.query(F.collection(db, "suggestions"), F.limit(1))); st.admin = true; } catch {}
