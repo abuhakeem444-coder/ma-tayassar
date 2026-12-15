@@ -142,6 +142,7 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
 .fpill { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; transition: all var(--t); }
 .fpill small { color: var(--muted); font-size: 12px; }
 .fpill svg { width: 14px; height: 14px; opacity: .7; }
+.fpill.fsel { width: 100%; margin-top: 12px; min-height: 46px; }
 .fpill.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .fpill.on small { color: var(--on-primary); opacity: .75; }
 .fpill > span { overflow: hidden; text-overflow: ellipsis; }
@@ -728,7 +729,7 @@ const IMAMS = DATA.IM;
 function imamSelect(cur, id, pool) {
   const cnt = {};
   pool.forEach(c => c.im.forEach(i => cnt[i] = (cnt[i] || 0) + 1));
-  const opts = IMAMS.map((n, i) => [n, i]).filter(([, i]) => cnt[i]).map(([n, i]) => `<option value="${i}" ${cur === i ? "selected" : ""}>${esc(n)} (${AR(cnt[i])})</option>`).join("");
+  const opts = IMAMS.map((n, i) => [n, i]).filter(([, i]) => cnt[i]).sort((a, b) => cnt[b[1]] - cnt[a[1]]).map(([n, i]) => `<option value="${i}" data-n="${AR(cnt[i])} ${cnt[i] <= 10 && cnt[i] > 2 ? "مقاطع" : cnt[i] === 1 ? "مقطع" : cnt[i] === 2 ? "مقطعان" : "مقطعًا"}" ${cur === i ? "selected" : ""}>${esc(n)}</option>`).join("");
   return `<select class="juz-select" id="${id}" aria-label="الإمام"><option value="-1">كل الأئمة</option>${opts}</select>`;
 }
 function times(n) { return n === 1 ? "مرة" : n === 2 ? "مرتين" : n <= 10 ? `${AR(n)} مرات` : `${AR(n)} مرة`; }
@@ -907,7 +908,21 @@ function listHTML(items, emptyMsg, limit) {
   const shown = limit ? items.slice(0, limit) : items;
   return `<div class="cards">${shown.map(i => cardHTML(i, id)).join("")}</div>`;
 }
+// كل قوائم الاختيار تفتح بنفس الورقة السفلية
+function enhanceSelects(root) {
+  root.querySelectorAll("select.juz-select:not([data-enh])").forEach(sel => {
+    sel.dataset.enh = 1; sel.hidden = true;
+    const label = sel.getAttribute("aria-label") || "";
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "fpill fsel";
+    const paint = () => { const o = sel.options[sel.selectedIndex]; btn.classList.toggle("on", sel.selectedIndex > 0);
+      btn.innerHTML = `<span><small>${label}:</small> ${o ? o.textContent : ""}</span>${CHEV}`; };
+    paint(); sel.after(btn);
+    btn.onclick = () => openSheet(label, [...sel.options].map(o => ({ v: o.value, l: o.textContent, n: o.dataset.n || null })), sel.value,
+      v => { sel.value = v; paint(); sel.dispatchEvent(new Event("change")); });
+  });
+}
 function bind(root) {
+  enhanceSelects(root);
   root.querySelectorAll("[data-fav]").forEach(b => { setFavBtn(b, b.dataset.fav); b.onclick = () => toggleFav(b.dataset.fav); });
   root.querySelectorAll("[data-share]").forEach(b => b.onclick = () => share(b.dataset.share));
   root.querySelectorAll("[data-imore]").forEach(b => b.onclick = () => { b.previousElementSibling.hidden = false; b.remove(); });
