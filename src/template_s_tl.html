@@ -999,6 +999,8 @@ function viewHome() {
 }
 
 const LEN_CHIPS = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة" }, { v: "m", l: "متوسطة" }, { v: "l", l: "طويلة" }];
+// للورقة: المقدار التقريبي للركعتين معًا
+const LEN_SHEET = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة", n: "أقل من وجه للركعتين" }, { v: "m", l: "متوسطة", n: "من وجه إلى أقل من وجه وثلاثة أرباع" }, { v: "l", l: "طويلة", n: "وجه وثلاثة أرباع فأكثر" }];
 
 function viewSalah() {
   const items = CARDS.filter(c => ui.salahLen === "all" || c.cls === ui.salahLen);
@@ -1111,7 +1113,7 @@ function viewHaramain() {
   const reset = () => { ui.harLimit = 24; viewHaramain(); };
   const defs = [
     { label: "الفرض", def: -1, cur: ui.harPr, opts: [{ v: -1, l: "الكل" }, ...PRAYERS.map((p, i) => ({ v: i, l: p }))], set: v => ui.harPr = Number(v) },
-    { label: "المقدار", def: "all", cur: ui.harLen, opts: LEN_CHIPS, set: v => ui.harLen = v },
+    { label: "المقدار", def: "all", cur: ui.harLen, opts: LEN_SHEET, set: v => ui.harLen = v },
     { label: "الترتيب", def: "mushaf", cur: ui.harSort, opts: [{ v: "mushaf", l: "ترتيب المصحف" }, { v: "top", l: "الأكثر قراءة" }, { v: "low", l: "الأقل قراءة" }], set: v => ui.harSort = v },
     { label: "الإمام", def: -1, cur: ui.harIm, opts: [{ v: -1, l: "كل الأئمة" }, ...IMAMS.map((n, i) => ({ v: i, l: esc(n), n: imCnt[i] ? cnt(imCnt[i], "maq") : null })).filter(o => imCnt[o.v]).sort((a, b) => imCnt[b.v] - imCnt[a.v])], set: v => ui.harIm = Number(v) },
   ];
