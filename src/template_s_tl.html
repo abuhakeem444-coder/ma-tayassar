@@ -950,8 +950,8 @@ const HAR_Q = (() => {
 const HQ_PROP = {"50.67":64,"130.147":141,"183.188":186,"189.194":193,"293.309":306,"306.312":310,"448.460":456,"482.492":488,"550.562":556,"557.571":567,"572.579":577,"662.668":666,"669.675":674,"674.682":680,"695.708":703,"719.734":728,"735.749":745,"777.788":784,"847.861":859,"906.915":912,"916.928":924,"954.963":961,"1080.1094":1091,"1125.1139":1132,"1140.1152":1147,"1149.1157":1156,"1272.1285":1279,"1284.1289":1288,"1324.1334":1331,"1369.1377":1376,"1374.1383":1381,"1416.1427":1424,"1473.1488":1481,"1485.1496":1495,"1497.1507":1504,"1541.1555":1549,"1556.1567":1566,"1707.1720":1714,"1802.1826":1817,"1886.1900":1898,"1901.1913":1910,"1936.1942":1941,"1977.1989":1984,"2011.2019":2016,"2020.2028":2026,"2051.2058":2057,"2462.2482":2475,"2503.2512":2508,"2560.2574":2569,"2583.2594":2590,"2695.2716":2705,"2809.2816":2813,"2983.2999":2995,"3107.3158":3139,"3139.3158":3152,"3280.3293":3289,"3308.3326":3319,"3367.3374":3372,"3375.3384":3380,"3403.3408":3406,"3449.3468":3462,"3462.3468":3466,"3520.3532":3528,"3639.3659":3651,"3674.3683":3678,"3788.3848":3827,"3996.4016":4010,"4058.4067":4064,"4110.4123":4117,"4145.4152":4150,"4153.4163":4160,"4196.4210":4201,"4339.4346":4344,"4370.4397":4387,"4484.4492":4490,"4493.4499":4496,"4522.4528":4526,"4529.4537":4535,"4630.4651":4641,"4810.4815":4814,"4886.4900":4896,"5005.5052":5035,"5053.5074":5066,"5095.5103":5100,"5111.5125":5117,"5126.5135":5134,"5209.5216":5213,"5217.5228":5224,"5323.5374":5360,"5447.5474":5466,"5475.5494":5494};
 const harDone = h => Object.values(SEGS).some(d => d.r && d.r[0] === h.full[0] && d.r[3] === h.full[1]);
 function applySeg(key, d) {
-  if (!d.at) d.at = new Date();
-  if (d.u === undefined && window.cloudState && window.cloudState.user && d.st) d.u = (window.cloudState.user.email || "").toLowerCase();
+  // قرار حفظه المستخدم الآن (بلا وقت من الخادم): وقته الآن وصاحبه هو. القرارات المحمّلة تبقى كما حُفظت
+  if (!d.at) { d.at = new Date(); d.u = ((window.cloudState && window.cloudState.user && window.cloudState.user.email) || "").toLowerCase(); }
   SEGS[key] = d;
   let it = ITEMS.get(key);
   if (d.st === "del") {
@@ -975,7 +975,9 @@ function applySeg(key, d) {
 let SEG_LAST = null;
 // من سوّى القرار: اسم ولون لكل مشرف
 const EDITORS = { "abuhakeem444@gmail.com": ["حكيم", "ed-h"], "khaledwy1169@gmail.com": ["خالد", "ed-k"] };
-const whoTag = u => { const e = EDITORS[(u || "").toLowerCase()]; return e ? `<span class="who ${e[1]}">${e[0]}</span>` : `<span class="who ed-x">قبل التمييز</span>`; };
+const LEGACY_EDITOR = "khaledwy1169@gmail.com";   // كل القرارات قبل تسجيل الأسماء لخالد
+const whoOf = u => EDITORS[(u || LEGACY_EDITOR).toLowerCase()];
+const whoTag = u => { const e = whoOf(u); return e ? `<span class="who ${e[1]}">${e[0]}</span>` : ""; };
 const ST_VERB = { ok: "اعتماد", edit: "تصحيح", del: "حذف", new: "إضافة", pend: "إضافة" };
 function relTimeAR(d) {
   const m = Math.round((Date.now() - d) / 6e4);
@@ -990,7 +992,7 @@ function showSegUpd() {
   if (!SEG_LAST || !(window.cloudState && window.cloudState.editor)) { el.hidden = true; return; }  // للمشرفين فقط
   const t = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(SEG_LAST.at);
   el.hidden = false;
-  const who = EDITORS[((SEGS[SEG_LAST.id] || {}).u || "").toLowerCase()];
+  const who = whoOf((SEGS[SEG_LAST.id] || {}).u);
   el.innerHTML = `<span class="dot"></span>آخر ${ST_VERB[SEG_LAST.st] || "تحديث"}${who ? " من " + who[0] : ""}: <b>${relTimeAR(SEG_LAST.at)}</b> <span class="t">${t}</span> · المراجَع: ${AR(SEG_LAST.n)}`;
 }
 window.addEventListener("cloud", showSegUpd);
