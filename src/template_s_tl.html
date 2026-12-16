@@ -889,16 +889,18 @@ const REVIEW = [
   const og = g(o); return { key: `c${og.join(".")}`, prop: g(n), why };
 });
 const SEGS = {};   // قرارات الإدارة المحفوظة: key → {st, r}
-// تلاوات من الحرمين تصلح للتقسيم على ركعتين: الأكثر قراءة، متوسطة الطول، وغير موجودة في المقاطع المقترحة
+// تلاوات من الحرمين تسدّ ما لا تغطيه المقاطع المختارة: متوسطة الطول، وأغلب آياتها خارج المقاطع، والأكثر قراءة أولًا
 const HAR_Q = (() => {
-  const have = new Set(CARDS.map(c => c.r[0][0] + "." + c.r[1][1])), out = [];
-  HAR.filter(h => h.reads >= 3 && h.total >= 0.6 && h.total <= 2.5 && h.full[1] - h.full[0] >= 5 && !have.has(h.full[0] + "." + h.full[1]))
+  const used = new Uint8Array(WP.length);
+  CARDS.forEach(c => c.r.forEach(([a, b]) => { for (let i = a; i <= b; i++) used[i] = 1; }));
+  const out = [];
+  HAR.filter(h => h.total >= 0.6 && h.total <= 2.5 && h.full[1] - h.full[0] >= 5)
     .sort((x, y) => y.reads - x.reads)
     .forEach(h => {
-      if (out.length >= 60) return;
-      const [a, b] = h.full;
-      if (out.some(o => { const lo = Math.max(a, o.full[0]), hi = Math.min(b, o.full[1]); return hi >= lo && (hi - lo + 1) / Math.min(b - a + 1, o.full[1] - o.full[0] + 1) > 0.6; })) return;
-      out.push(h);
+      const [a, b] = h.full; let free = 0;
+      for (let i = a; i <= b; i++) if (!used[i]) free++;
+      if (free / (b - a + 1) < 0.6) return;
+      out.push(h); for (let i = a; i <= b; i++) used[i] = 1;
     });
   return out.sort((x, y) => x.full[0] - y.full[0]);
 })();
@@ -1810,8 +1812,8 @@ function viewReview(arg) {
     <h2 class="rv-h">اقتراحات الزوار ${props.length ? `(${AR(props.length)})` : ""}</h2>
     ${ui.props ? (props.length ? `<div class="rv-list">${props.map(x => `<a class="rv-row pq" href="#/review/q${x.id}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>من: ${esc(x.name || "بدون اسم")} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>` : `<div class="empty">ما فيه اقتراحات جديدة.</div>`) : `<p class="rv-tip">جارٍ التحميل…</p>`}
     ${added.length ? `<h2 class="rv-h">مقاطع جديدة تنتظر الاعتماد (${AR(added.length)})</h2><div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div>` : ""}
-    ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<h2 class="rv-h">من تلاوات الحرمين: تحتاج تقسيمًا على ركعتين (${AR(q.length)})</h2>
-      <p class="rv-tip">مقاطع قرأها أئمة الحرمين كاملة. افتح المقطع وحدد موضع بداية الركعة الثانية، ثم اعتمده فيظهر في المقاطع المقترحة.</p>
+    ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<h2 class="rv-h">لإكمال القرآن: من تلاوات الحرمين (${AR(q.length)})</h2>
+      <p class="rv-tip">مواضع من القرآن ليس لها مقاطع بعد، ولكل موضع تلاوة قرأها أئمة الحرمين كاملة، بدايتها ونهايتها من اختيارهم. افتح المقطع وحدد موضع بداية الركعة الثانية، ثم اعتمده فيظهر في المقاطع المقترحة.</p>
       <details class="rv-more"><summary>عرض القائمة</summary><div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>` : ""; })()}
     <h2 class="rv-h">تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</h2>
     ${pend.length ? `<div class="rv-list">${pend.map(x => { const it = ITEMS.get(x.key); return it ? `<a class="rv-row" href="#/review/${x.key}">
