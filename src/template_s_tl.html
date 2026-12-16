@@ -200,7 +200,10 @@ a.mine-tg { color: var(--primary); }
 .thx .btn { width: 100%; }
 .thx-star { color: #b8955a; } .thx-star svg { width: 34px; height: 34px; }
 @keyframes thxIn { from { opacity: 0; } } @keyframes thxPop { from { transform: scale(.85); opacity: 0; } }
-.seg-upd { font-size: 13px; color: var(--muted); margin: 10px 0 4px; } .seg-upd b { color: var(--primary); } .seg-upd span { opacity: .8; }
+.ed-strip { position: sticky; top: 64px; z-index: 15; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 6px 12px; font-size: 13px; text-decoration: none; color: var(--on-primary); background: var(--primary); }
+.ed-strip[hidden] { display: none; }
+.ed-strip b { font-weight: 700; } .ed-strip .t { opacity: .75; font-size: 12px; }
+.ed-strip .dot { width: 7px; height: 7px; border-radius: 50%; background: #9be3b3; box-shadow: 0 0 0 3px rgba(155,227,179,.3); }
 .rv-last { font-size: 14px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 9%, transparent); margin: 8px 0 4px; }
 .rv-kind { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; margin: 0 0 12px; border: 2px solid; }
 .rv-kind b { font-size: 16px; } .rv-kind span { font-size: 14px; }
@@ -729,6 +732,7 @@ section.quick.intro > h1 { animation: none; }
     </div>
   </div>
 </header>
+<a class="ed-strip" id="segUpd" href="#/review" hidden></a>
 
 <main id="app" tabindex="-1"></main>
 
@@ -737,7 +741,6 @@ section.quick.intro > h1 { animation: none; }
     <a class="brand" href="#/"><svg width="34" height="34"><use href="#logo"/></svg><span class="tl tl-logo" role="img" aria-label="ما تيسّر" style="--tlh:38px"></span></a>
     <p>نص المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>، والخط من خطوط مجمع الملك فهد لطباعة المصحف الشريف.</p>
     <button class="share-site" id="shareSite"><svg class="icon"><use href="#i-share"/></svg>شارك الموقع</button>
-    <p class="seg-upd" id="segUpd" hidden></p>
     <p class="foot-links"><a href="#/propose">اقترح مقطعًا</a><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a></p>
   </div>
 </footer>
@@ -974,11 +977,14 @@ function relTimeAR(d) {
   return agoAR(+d);
 }
 function showSegUpd() {
-  const el = document.getElementById("segUpd"); if (!el || !SEG_LAST) return;
+  const el = document.getElementById("segUpd"); if (!el) return;
+  if (!SEG_LAST || !(window.cloudState && window.cloudState.editor)) { el.hidden = true; return; }  // للمشرفين فقط
   const t = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(SEG_LAST.at);
   el.hidden = false;
-  el.innerHTML = `آخر ${ST_VERB[SEG_LAST.st] || "تحديث"} للمقاطع: <b>${relTimeAR(SEG_LAST.at)}</b> <span>(${t})</span> · مقاطع مراجعة: ${AR(SEG_LAST.n)}`;
+  el.innerHTML = `<span class="dot"></span>آخر ${ST_VERB[SEG_LAST.st] || "تحديث"}: <b>${relTimeAR(SEG_LAST.at)}</b> <span class="t">${t}</span> · المراجَع: ${AR(SEG_LAST.n)}`;
 }
+window.addEventListener("cloud", showSegUpd);
+setInterval(showSegUpd, 60000);
 window.appSegs = list => {
   list.forEach(d => { const at = d.at && d.at.toDate ? d.at.toDate() : null; if (at && (!SEG_LAST || at > SEG_LAST.at)) SEG_LAST = { at, st: d.st, id: d.id }; });
   if (SEG_LAST) { SEG_LAST.n = list.filter(d => d.st !== "pend" && d.id[0] !== "s").length; showSegUpd(); }
