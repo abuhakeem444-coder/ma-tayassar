@@ -317,6 +317,15 @@ body.dark .hero-arch { opacity: .08; }
 .nb-sec { margin-bottom: var(--s5); }
 .nb-sec-title { font-size: 24px; color: var(--heading); margin: var(--s4) 0 var(--s2); padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
 .nb-mas { margin-bottom: var(--s3); }
+.nb-grp { font-size: 15px; font-weight: 700; color: var(--accent); margin: var(--s3) 0 4px; display: flex; align-items: center; gap: 10px; }
+.nb-grp::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.nb-sura .nb-mas-title { font-family: var(--f-head); font-size: 22px; }
+.nb-shw { margin-top: 10px; }
+.nb-shw > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--primary); padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.nb-shw > summary::-webkit-details-marker { display: none; }
+.nb-shw > summary::after { content: "▾"; font-size: 12px; transition: transform .2s; }
+.nb-shw[open] > summary::after { transform: rotate(180deg); }
+.nb-shw > .cards { margin-top: 10px; padding-inline-start: 12px; border-inline-start: 3px solid var(--line); }
 .nb-mas-title { font-size: 18px; color: var(--heading); margin: var(--s3) 0 var(--s2); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .nb-mas-title span { font-family: var(--f-ui); font-size: 12px; font-weight: 500; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
 .nb-head { font-size: 17px; line-height: 1.7; color: var(--heading); margin: 0; }
@@ -931,7 +940,7 @@ const NB = DATA.NB.map(([code, prayer, text, typ, rak, amt, grade, dal, src, not
 });
 /* الترتيب العلمي: قسم ← مسألة ← حديث (الأصل ثم الشواهد ثم المختلف في ثبوته) */
 const ROLE = { "أصل": { l: "الأصل في الباب", c: "g0" }, "شاهد": { l: "شاهد", c: "g1" }, "اختلاف رواة": { l: "رواية أخرى للحديث", c: "g1" }, "مختلف فيه": { l: "مختلف في ثبوته", c: "g2" } };
-const NBS = (DATA.NBS || []).map(([sec, ms], si) => ({ sec, si, ms: ms.map(([mas, hs]) => ({ mas, hs: hs.map(([code, head, role]) => {
+const NBS = (DATA.NBS || []).map(([sec, ms], si) => ({ sec, si, ms: ms.map(([mas, hs, g]) => ({ mas, g: g || "س", hs: hs.map(([code, head, role]) => {
   const it = ITEMS.get("n" + code); it.head = head; it.role = role; it.sec = si; it.mas = mas; return it; }) })) }));
 { const ord = new Map(); let i = 0; NBS.forEach(S => S.ms.forEach(M => M.hs.forEach(it => ord.set(it, i++)))); NB.sort((a, b) => (ord.get(a) ?? 1e9) - (ord.get(b) ?? 1e9)); }
 const OCC = [].map(([t, cats, a, b, p]) => {
@@ -1300,14 +1309,21 @@ function viewNabawi() {
   if (typeof ui.nbSec !== "number") ui.nbSec = -1;
   const secs = NBS.filter(S => ui.nbSec < 0 || S.si === ui.nbSec);
   let n = 0;
+  const masHTML = M => {
+    const [first, ...rest] = M.hs;
+    return `<div class="nb-mas${M.g === "س" ? " nb-sura" : ""}"><h3 class="nb-mas-title">${M.g === "س" && !/\sو|ثم|ونحو/.test(M.mas) ? "سورة " : ""}${esc(M.mas)}</h3>
+      <div class="cards">${cardHTML(first, "nab")}</div>
+      ${rest.length ? `<details class="nb-shw"><summary>${rest.every(x => x.role === "مختلف فيه") ? "ما اختُلف في ثبوته" : rest.every(x => x.role === "شاهد") ? "الشواهد" : rest.every(x => x.role === "شاهد" || x.role === "مختلف فيه") ? "الشواهد وما اختُلف فيه" : "أحاديث أخرى في المسألة"} (${AR(rest.length)})</summary><div class="cards">${rest.map(it => cardHTML(it, "nab")).join("")}</div></details>` : ""}</div>`;
+  };
+  const group = (S, g, title) => { const ms = S.ms.filter(M => M.g === g); return ms.length ? `<h3 class="nb-grp">${title}</h3>${ms.map(masHTML).join("")}` : ""; };
   const body = secs.map(S => `<section class="nb-sec">
-      <h2 class="nb-sec-title">${AR(S.si + 1)}. ${esc(S.sec)}</h2>
-      ${S.ms.map((M, mi) => `<div class="nb-mas"><h3 class="nb-mas-title"><span>المسألة ${AR(S.si + 1)}-${AR(mi + 1)}</span>${esc(M.mas)}</h3>
-        <div class="cards">${M.hs.map(it => cardHTML(it, "nab")).join("")}</div></div>`).join("")}
+      <h2 class="nb-sec-title">${esc(S.sec)}</h2>
+      ${group(S, "ح", "أحكام القراءة")}
+      ${group(S, "س", S.si === 5 ? "سور جاء ذكرها" : "السور التي قرأ بها ﷺ")}
     </section>`).join("");
   secs.forEach(S => S.ms.forEach(M => n += M.hs.length));
   app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>${TL("nabawi", "القراءات النبوية", "60px")}</h1><p>هنا ما صح عن النبي صلى الله عليه وسلم فيما كان يقرأ في الصلوات الجهرية، مقسما حسب الصلاة ثم حسب المسألة. ورتبنا الأحاديث في كل مسألة حسب قوة ثبوتها: المتفق عليه أولا، ثم ما في أحد الصحيحين، ثم غيرهما، ومع التساوي نقدم ما يدل على أنه كان يداوم عليه، ويأتي ما اختلف العلماء في ثبوته آخرا، ولم نذكر الضعيف</p></div>
+    <div class="page-head"><h1>${TL("nabawi", "القراءات النبوية", "60px")}</h1><p>هنا ما صح عن النبي صلى الله عليه وسلم فيما كان يقرأ في الصلوات الجهرية، مقسما حسب الصلاة: أحكام القراءة فيها أولا، ثم السور التي قرأ بها، لكل سورة حديثها الأصل وتحته شواهده. ورتبنا الأحاديث حسب قوة ثبوتها: المتفق عليه أولا، ثم ما في أحد الصحيحين، ثم غيرهما، ومع التساوي نقدم ما يدل على أنه كان يداوم عليه، ويأتي ما اختلف العلماء في ثبوته آخرا، ولم نذكر الضعيف</p></div>
     <div class="notice">${icon("i-info")}<div>نصوص الأحاديث منقولة من مصادرها في المكتبة الشاملة ومعها رابط الصفحة، والحكم والدلالة كما ذكرها أهل العلم في تلك المصادر. وإذا جاء الحديث أمرا بقراءة سورة فهو توجيه من النبي صلى الله عليه وسلم وليس وصفا لما قرأ</div></div>
     <div class="filters"><div><div class="filter-label">القسم</div>${chipsHTML(NB_TABS, ui.nbSec, "nsec")}</div></div>
     <div class="count">${cnt(n, "had")}</div>
