@@ -27,7 +27,8 @@ service cloud.firestore {
     match /segs/{id} {
       allow read: if true;
       allow write: if isEditor()
-        && request.resource.data.keys().hasOnly(['st', 'r', 'at', 'src', 'by'])
+        && request.resource.data.keys().hasOnly(['st', 'r', 'at', 'src', 'by', 'u'])
+        && (!('u' in request.resource.data) || request.resource.data.u == request.auth.token.email)
         && request.resource.data.st in ['ok', 'edit', 'del', 'new', 'pend']
         && request.resource.data.r is list && request.resource.data.r.size() == 4;
       allow delete: if isEditor();

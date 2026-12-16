@@ -205,6 +205,8 @@ a.mine-tg { color: var(--primary); }
 .ed-strip b { font-weight: 700; } .ed-strip .t { opacity: .75; font-size: 12px; }
 .ed-strip .dot { width: 7px; height: 7px; border-radius: 50%; background: #9be3b3; box-shadow: 0 0 0 3px rgba(155,227,179,.3); }
 .rv-last { font-size: 14px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 9%, transparent); margin: 8px 0 4px; }
+.who { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 99px; color: #fff; vertical-align: 1px; }
+.who.ed-h { background: #a5803f; } .who.ed-k { background: #1f6b52; } .who.ed-x { background: var(--line); color: var(--muted); font-weight: 500; }
 .rv-dec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .rv-dec time { font-size: 12px; color: var(--muted); }
 .rv-kind { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; margin: 0 0 12px; border: 2px solid; }
@@ -949,6 +951,7 @@ const HQ_PROP = {"50.67":64,"130.147":141,"183.188":186,"189.194":193,"293.309":
 const harDone = h => Object.values(SEGS).some(d => d.r && d.r[0] === h.full[0] && d.r[3] === h.full[1]);
 function applySeg(key, d) {
   if (!d.at) d.at = new Date();
+  if (d.u === undefined && window.cloudState && window.cloudState.user && d.st) d.u = (window.cloudState.user.email || "").toLowerCase();
   SEGS[key] = d;
   let it = ITEMS.get(key);
   if (d.st === "del") {
@@ -970,6 +973,9 @@ function applySeg(key, d) {
 }
 // آخر مراجعة للمقاطع: أحدث قرار محفوظ ووقته
 let SEG_LAST = null;
+// من سوّى القرار: اسم ولون لكل مشرف
+const EDITORS = { "abuhakeem444@gmail.com": ["حكيم", "ed-h"], "khaledwy1169@gmail.com": ["خالد", "ed-k"] };
+const whoTag = u => { const e = EDITORS[(u || "").toLowerCase()]; return e ? `<span class="who ${e[1]}">${e[0]}</span>` : `<span class="who ed-x">قبل التمييز</span>`; };
 const ST_VERB = { ok: "اعتماد", edit: "تصحيح", del: "حذف", new: "إضافة", pend: "إضافة" };
 function relTimeAR(d) {
   const m = Math.round((Date.now() - d) / 6e4);
@@ -984,7 +990,8 @@ function showSegUpd() {
   if (!SEG_LAST || !(window.cloudState && window.cloudState.editor)) { el.hidden = true; return; }  // للمشرفين فقط
   const t = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(SEG_LAST.at);
   el.hidden = false;
-  el.innerHTML = `<span class="dot"></span>آخر ${ST_VERB[SEG_LAST.st] || "تحديث"}: <b>${relTimeAR(SEG_LAST.at)}</b> <span class="t">${t}</span> · المراجَع: ${AR(SEG_LAST.n)}`;
+  const who = EDITORS[((SEGS[SEG_LAST.id] || {}).u || "").toLowerCase()];
+  el.innerHTML = `<span class="dot"></span>آخر ${ST_VERB[SEG_LAST.st] || "تحديث"}${who ? " من " + who[0] : ""}: <b>${relTimeAR(SEG_LAST.at)}</b> <span class="t">${t}</span> · المراجَع: ${AR(SEG_LAST.n)}`;
 }
 window.addEventListener("cloud", showSegUpd);
 setInterval(showSegUpd, 60000);
@@ -1875,7 +1882,7 @@ function viewReview(arg) {
   const done = Object.entries(SEGS).filter(([, d]) => d.st !== "pend").sort((x, y) => (atOf(y[1]) || 0) - (atOf(x[1]) || 0));
   const tFmt = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد معتمد" };
-  const lastBox = SEG_LAST ? `<div class="rv-last">آخر عملية: <b>${ST_VERB[SEG_LAST.st] || "تحديث"}</b> ${(() => { const it = ITEMS.get(SEG_LAST.id); const d = SEGS[SEG_LAST.id]; return it ? "«" + esc(it.r.map(r => rangeLabel(r[0], r[1])).join(" | ")) + "»" : d && d.r ? "«" + esc(rangeLabel(d.r[0], d.r[3])) + "»" : ""; })()} · ${relTimeAR(SEG_LAST.at)}</div>` : "";
+  const lastBox = SEG_LAST ? `<div class="rv-last">آخر عملية: ${whoTag((SEGS[SEG_LAST.id] || {}).u)} <b>${ST_VERB[SEG_LAST.st] || "تحديث"}</b> ${(() => { const it = ITEMS.get(SEG_LAST.id); const d = SEGS[SEG_LAST.id]; return it ? "«" + esc(it.r.map(r => rangeLabel(r[0], r[1])).join(" | ")) + "»" : d && d.r ? "«" + esc(rangeLabel(d.r[0], d.r[3])) + "»" : ""; })()} · ${relTimeAR(SEG_LAST.at)}</div>` : "";
   wrap(`${lastBox}<div class="page-head"><h1>مراجعة المقاطع</h1><p>افتح المقطع، وشوفه في المصحف، واعتمد المقترح أو عدّل الحدود بنفسك. ما تعتمده يظهر في الموقع مباشرة.</p></div>
     <h2 class="rv-h">اقتراحات الزوار ${props.length ? `(${AR(props.length)})` : ""}</h2>
     ${ui.props ? (props.length ? `<div class="rv-list">${props.map(x => `<a class="rv-row pq" href="#/review/q${x.id}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>من: ${esc(x.name || "بدون اسم")} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>` : `<div class="empty">ما فيه اقتراحات جديدة.</div>`) : `<p class="rv-tip">جارٍ التحميل…</p>`}
@@ -1898,7 +1905,7 @@ function viewReview(arg) {
       <span class="rv-prop">المقترح: ${fmt(x.prop)} <small>(${AR(faces(x.prop[0], x.prop[1]))} / ${AR(faces(x.prop[2], x.prop[3]))})</small></span></a>` : ""; }).join("")}</div>` : `<div class="empty">ما فيه مقاطع تنتظر.</div>`}
     <a class="btn btn-secondary" href="#/review/new" style="width:100%;margin:16px 0">إضافة مقطع جديد</a>
     <p class="rv-tip">ولتعديل أي مقطع آخر: افتحه من صفحة «المقاطع» واضغط «تعديل».</p>
-    ${done.length ? `<h2 class="rv-h">قراراتك (${AR(done.length)})</h2><div class="rv-list">${done.map(([k, d]) => { const t = atOf(d); return `<a class="rv-row" href="#/review/${k}"><div class="rv-dec"><b>${k[0] === "s" ? "أُخفي من قائمة الحرمين" : esc(stName[d.st] || d.st)}</b>${t ? `<time title="${esc(tFmt.format(t))}">${relTimeAR(t)} · ${tFmt.format(t)}</time>` : ""}</div><span>${d.r ? (k[0] === "s" ? esc(rangeLabel(d.r[0], d.r[3])) : fmt(d.r)) : esc(k)}</span></a>`; }).join("")}</div>` : ""}`);
+    ${done.length ? `<h2 class="rv-h">قراراتك (${AR(done.length)})</h2><div class="rv-list">${done.map(([k, d]) => { const t = atOf(d); return `<a class="rv-row" href="#/review/${k}"><div class="rv-dec"><b>${whoTag(d.u)} ${k[0] === "s" ? "أُخفي من قائمة الحرمين" : esc(stName[d.st] || d.st)}</b>${t ? `<time title="${esc(tFmt.format(t))}">${relTimeAR(t)} · ${tFmt.format(t)}</time>` : ""}</div><span>${d.r ? (k[0] === "s" ? esc(rangeLabel(d.r[0], d.r[3])) : fmt(d.r)) : esc(k)}</span></a>`; }).join("")}</div>` : ""}`);
 }
 
 /* أداة اختيار حدود الركعتين: قوائم السورة والآية، وشريط فوق المصحف، والضغط على كلمة */
@@ -2318,7 +2325,7 @@ try {
     markSuggestion: (id, read) => F.updateDoc(F.doc(db, "suggestions", id), { read }),
     deleteSuggestion: id => F.deleteDoc(F.doc(db, "suggestions", id)),
     async deleteAllSuggestions() { const snap = await F.getDocs(F.collection(db, "suggestions")); await Promise.all(snap.docs.map(d => F.deleteDoc(d.ref))); return snap.size; },
-    saveSeg: (id, d) => F.setDoc(F.doc(db, "segs", id), { st: d.st, r: d.r, at: F.serverTimestamp(), ...(d.src ? { src: d.src, by: d.by || "" } : {}) }),
+    saveSeg: (id, d) => F.setDoc(F.doc(db, "segs", id), { st: d.st, r: d.r, at: F.serverTimestamp(), u: ((auth.currentUser && auth.currentUser.email) || "").toLowerCase(), ...(d.src ? { src: d.src, by: d.by || "" } : {}) }),
     propose: d => F.addDoc(F.collection(db, "proposals"), { r: d.r, name: (d.name || "").slice(0, 100), show: !!d.show, note: (d.note || "").slice(0, 500),
       uid: st.user.uid, email: (auth.currentUser && auth.currentUser.email) || "", createdAt: F.serverTimestamp() }),
     async listProposals() {
