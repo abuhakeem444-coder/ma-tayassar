@@ -25,10 +25,24 @@ service cloud.firestore {
     match /segs/{id} {
       allow read: if true;
       allow write: if isEditor()
-        && request.resource.data.keys().hasOnly(['st', 'r', 'at'])
+        && request.resource.data.keys().hasOnly(['st', 'r', 'at', 'src', 'by'])
         && request.resource.data.st in ['ok', 'edit', 'del', 'new', 'pend']
         && request.resource.data.r is list && request.resource.data.r.size() == 4;
       allow delete: if isEditor();
+    }
+
+    // مقاطع يقترحها المسجّلون: يرسلها صاحبها، ويقرؤها المشرفون ويحذفونها
+    match /proposals/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['r', 'name', 'show', 'note', 'uid', 'email', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.r is list && request.resource.data.r.size() == 4
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.show is bool
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isEditor();
     }
 
     // الاقتراحات: أي زائر يرسل، ولا أحد يقرأ إلا من لوحة Firebase

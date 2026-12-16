@@ -199,6 +199,9 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
 .rv-list { display: grid; gap: 10px; }
 .rv-row { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; }
 .rv-row span { font-size: 14px; color: var(--muted); } .rv-row .rv-prop { color: var(--accent); }
+.rv-row.pq, .rv-prop.pq { border-color: #3b6ea5; }
+.pq-note { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--soft); font-size: 14px; white-space: pre-wrap; }
+.pp-form { margin-top: 16px; }
 .rv-more summary { cursor: pointer; color: var(--primary); font-weight: 700; margin: 4px 0 10px; }
 .rv-tip { font-size: 13px; color: var(--muted); margin: 6px 0; }
 .rv-info { display: grid; gap: 10px; margin: 8px 0 14px; }
@@ -715,7 +718,7 @@ section.quick.intro > h1 { animation: none; }
     <a class="brand" href="#/"><svg width="34" height="34"><use href="#logo"/></svg><span class="tl tl-logo" role="img" aria-label="ما تيسّر" style="--tlh:38px"></span></a>
     <p>نص المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>، والخط من خطوط مجمع الملك فهد لطباعة المصحف الشريف.</p>
     <button class="share-site" id="shareSite"><svg class="icon"><use href="#i-share"/></svg>شارك الموقع</button>
-    <p class="foot-links"><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a></p>
+    <p class="foot-links"><a href="#/propose">اقترح مقطعًا</a><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a></p>
   </div>
 </footer>
 
@@ -920,6 +923,7 @@ function applySeg(key, d) {
   else if (!CARDS.includes(it)) CARDS.push(it);
   shapeCard(it, a1, b1, a2, b2);
   harMatch(it);
+  if (d.src === "imam") { it.src = "imam"; it.by = d.by || ""; }
 }
 window.appSegs = list => {
   list.forEach(d => applySeg(d.id, d));
@@ -1048,6 +1052,7 @@ function cardHTML(it, ctx) {
   return `<article class="qcard q-${it.src || "site"}">
     ${srcBadge(it.src || "site")}
     <div class="qcard-head"><h3>${esc(it.title)}</h3></div>
+    ${it.by ? `<div class="imams">اقترحه: ${esc(it.by)}</div>` : ""}
     <div class="tags"><span class="tag len">${LEN_NAME[it.cls]}</span>${it.reads ? `<span class="tag">يوافق تلاوة في الحرمين · ${times(it.reads)}</span>` : ""}</div>
     ${it.reads ? imamLine(it) : ""}
     ${rk("الركعة الأولى", it.r[0], it.p[0])}
@@ -1621,7 +1626,7 @@ function updateAcctBtn() {
   if (!u && d) d.remove();
   b.setAttribute("aria-label", u ? "حسابك (مسجَّل الدخول)" : "تسجيل الدخول");
 }
-window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); if (pg === "admin") viewAdmin(); if (pg === "review" && !(ui.rv && ui.rv.dirty)) viewReview(location.hash.split("/")[2]); });
+window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); if (pg === "admin") viewAdmin(); if (pg === "review" && !(ui.rv && ui.rv.dirty)) viewReview(location.hash.split("/")[2]); if (pg === "propose") viewPropose(); });
 function viewAccount() {
   const st = window.cloudState || {}, u = st.user, c = cloud();
   let body;
@@ -1630,6 +1635,7 @@ function viewAccount() {
       <div class="who">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${icon("i-user")}</span>`}<div><b>${esc(u.name || "مرحبًا بك")}</b><span>${esc(u.email || "")}</span></div></div>
       <p>محفوظاتك وإعداداتك محفوظة في حسابك، وتظهر لك على أي جهاز تسجّل الدخول منه.</p>
       <a class="btn btn-secondary" href="#/favs">${icon("i-bookmark")} محفوظاتك</a>
+      <a class="btn btn-secondary" href="#/propose">اقترح مقطعًا</a>
       ${st.editor ? `<a class="btn btn-primary" href="#/review">مراجعة المقاطع</a>` : ""}
       ${st.admin ? `<a class="btn btn-secondary" href="#/admin">الاقتراحات (لوحة الإدارة)</a>` : ""}
       <button class="btn btn-secondary" id="aOut">تسجيل الخروج</button>
@@ -1681,7 +1687,8 @@ function viewAccount() {
 function viewSuggest() {
   const u = window.cloudState && window.cloudState.user;
   app.innerHTML = `<div class="wrap" style="max-width:560px">
-    <div class="page-head"><h1>أرسل اقتراحًا</h1><p>مقطع تقترحه، أو خطأ لاحظته، أو فكرة تحسّن الموقع. نقرأ كل اقتراح.</p></div>
+    <div class="page-head"><h1>أرسل اقتراحًا</h1><p>خطأ لاحظته، أو فكرة تحسّن الموقع. نقرأ كل اقتراح.</p></div>
+    <a class="btn btn-secondary" href="#/propose" style="width:100%;margin-bottom:16px">تقترح مقطعًا للصلاة؟ اختره من المصحف هنا</a>
     <form class="acct" id="sForm">
       <label class="field">اقتراحك<textarea id="sText" maxlength="2000" required placeholder="اكتب اقتراحك هنا"></textarea></label>
       <label class="field">اسمك (اختياري)<input id="sName" maxlength="100" value="${esc(u && u.name || "")}"></label>
@@ -1748,10 +1755,14 @@ function viewReview(arg) {
   ui.rv = null;
   const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
   const added = Object.entries(SEGS).filter(([, d]) => d.st === "pend");
+  if (!ui.props && !ui.propsLoading) { ui.propsLoading = true; c.listProposals().then(l => { ui.props = l; ui.propsLoading = false; if (location.hash === "#/review") viewReview(); }).catch(() => { ui.props = []; ui.propsLoading = false; }); }
+  const props = ui.props || [];
   const pend = REVIEW.filter(x => !SEGS[x.key]);
   const done = Object.entries(SEGS).filter(([, d]) => d.st !== "pend");
   const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد معتمد" };
   wrap(`<div class="page-head"><h1>مراجعة المقاطع</h1><p>افتح المقطع، وشوفه في المصحف، واعتمد المقترح أو عدّل الحدود بنفسك. ما تعتمده يظهر في الموقع مباشرة.</p></div>
+    <h2 class="rv-h">اقتراحات الزوار ${props.length ? `(${AR(props.length)})` : ""}</h2>
+    ${ui.props ? (props.length ? `<div class="rv-list">${props.map(x => `<a class="rv-row pq" href="#/review/q${x.id}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>من: ${esc(x.name || "بدون اسم")} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>` : `<div class="empty">ما فيه اقتراحات جديدة.</div>`) : `<p class="rv-tip">جارٍ التحميل…</p>`}
     ${added.length ? `<h2 class="rv-h">مقاطع جديدة تنتظر الاعتماد (${AR(added.length)})</h2><div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div>` : ""}
     ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<h2 class="rv-h">من تلاوات الحرمين: تحتاج تقسيمًا على ركعتين (${AR(q.length)})</h2>
       <p class="rv-tip">مقاطع قرأها أئمة الحرمين كاملة. افتح المقطع وحدد موضع بداية الركعة الثانية، ثم اعتمده فيظهر في المقاطع المقترحة.</p>
@@ -1764,79 +1775,162 @@ function viewReview(arg) {
     <p class="rv-tip">ولتعديل أي مقطع آخر: افتحه من صفحة «المقاطع» واضغط «تعديل».</p>
     ${done.length ? `<h2 class="rv-h">قراراتك (${AR(done.length)})</h2><div class="rv-list">${done.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(stName[d.st] || d.st)}</b><span>${d.r ? fmt(d.r) : esc(k)}</span></a>`).join("")}</div>` : ""}`);
 }
-function viewReviewEdit(key) {
-  const pendD = SEGS[key] && SEGS[key].st === "pend" ? SEGS[key] : null;
-  const harQ = key[0] === "h" ? HAR_Q.find(h => h.key === key) : null;
-  const isNew = key === "new" || !!pendD || !!harQ;
-  const it = isNew ? null : ITEMS.get(key);
-  const rq = REVIEW.find(x => x.key === key);
-  if (!isNew && !it) { app.innerHTML = `<div class="wrap"><div class="empty">المقطع غير موجود. <a href="#/review">رجوع</a></div></div>`; return; }
-  const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
-  if (!ui.rv || ui.rv.key !== key) {
-    const start = harQ ? (() => { const [a, b] = harQ.full; const m = a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
-    ui.rv = { key, r: start, act: harQ ? 2 : 1, dirty: false, touched: !harQ };
-  }
-  const v = ui.rv, [a1, b1, a2, b2] = v.r;
-  const p1 = faces(a1, b1), p2 = faces(a2, b2);
-  const warn = [];
-  if (!(a1 <= b1 && b1 < a2 && a2 <= b2)) warn.push("ترتيب الحدود غير صحيح، أو فيه تنكيس.");
+
+/* أداة اختيار حدود الركعتين: قوائم السورة والآية، وشريط فوق المصحف، والضغط على كلمة */
+function segWarn(r) {
+  const [a1, b1, a2, b2] = r, w = [];
+  if (!(a1 <= b1 && b1 < a2 && a2 <= b2)) w.push("ترتيب الحدود غير صحيح، أو فيه تنكيس.");
   else {
-    if (a2 !== b1 + 1) warn.push("بين الركعتين آيات متروكة.");
-    if (p1 < p2 && !(isWholeSura(a1, b1) && isWholeSura(a2, b2))) warn.push("الركعة الأولى أقصر من الثانية.");
+    if (a2 !== b1 + 1) w.push("بين الركعتين آيات متروكة.");
+    if (faces(a1, b1) < faces(a2, b2) && !(isWholeSura(a1, b1) && isWholeSura(a2, b2))) w.push("الركعة الأولى أقصر من الثانية.");
   }
+  return w;
+}
+function segPicker(v) {
+  const [a1, b1, a2, b2] = v.r, p1 = faces(a1, b1), p2 = faces(a2, b2), warn = segWarn(v.r);
   const PT = ["بداية الأولى", "نهاية الأولى", "بداية الثانية", "نهاية الثانية"];
   const suraOpts = sel => S.map((x, i) => `<option value="${i + 1}" ${i + 1 === sel ? "selected" : ""}>${AR(i + 1)}. ${x[0]}</option>`).join("");
   const pt = i => { const x = v.r[i], sn = suraNo(x);
     return `<div class="rv-pt${v.act === i ? " on" : ""}" data-pt="${i}"><button class="rv-pick" data-act="${i}">${PT[i]}</button>
       <div class="rv-ctl"><select data-su="${i}" aria-label="السورة">${suraOpts(sn)}</select>
       <button class="icon-btn" data-st="${i}" data-d="-1" aria-label="آية قبل">−</button><input type="number" inputmode="numeric" data-ay="${i}" value="${ayaNo(x)}" min="1" max="${S[sn - 1][1]}" aria-label="الآية"><button class="icon-btn" data-st="${i}" data-d="1" aria-label="آية بعد">+</button></div></div>`; };
-  const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
-  const same = cur && v.r.every((x, i) => x === cur[i]);
-  app.innerHTML = `<div class="wrap" style="max-width:760px">
-    <div class="reader-head"><a class="back" href="#/review">${icon("i-prev")} المراجعة</a><h1>${harQ ? esc(harQ.title) : pendD ? "مقطع جديد ينتظر الاعتماد" : isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
-    ${harQ ? `<div class="rv-info"><div class="rv-prop"><small>من تلاوات الحرمين</small><b>${esc(harQ.title)} · ${amount(harQ.total)}</b><span>قرأها: ${harQ.im.slice(0, 4).map(i => esc(IMAMS[i])).join("، ")}${harQ.im.length > 4 ? "، وغيرهم" : ""} · ${times(harQ.reads)}</span><span>${v.touched ? "" : "<b>حدد موضع بداية الركعة الثانية</b>: اختر «بداية ٢» ثم اضغط على أول كلمة منها في المصحف."}</span></div></div>` : ""}
-    ${cur ? `<div class="rv-info"><div><small>الحالي</small><b>${fmt(cur)}</b><span>${AR(it.orig && SEGS[key] ? faces(cur[0], cur[1]) : it.p[0])} / ${AR(it.orig && SEGS[key] ? faces(cur[2], cur[3]) : it.p[1])} وجه</span></div>
-      ${rq ? `<div class="rv-prop"><small>المقترح</small><b>${fmt(rq.prop)}</b><span>${esc(rq.why)}</span></div>` : ""}</div>` : ""}
-    <div class="rv-edit">
-      <div class="rv-sum"><div class="rk1">الأولى: <b>${rangeLabel(a1, b1)}</b> · ${AR(p1)} وجه</div><div class="rk2">الثانية: <b>${rangeLabel(a2, b2)}</b> · ${AR(p2)} وجه</div>
-        ${warn.length ? `<div class="rv-warn">${warn.map(esc).join("<br>")}</div>` : `<div class="rv-ok">الأولى أطول، والترتيب سليم.</div>`}</div>
-      <div class="rv-pts">${[0, 1, 2, 3].map(pt).join("")}</div>
-      <label class="rv-link"><input type="checkbox" id="rvLink" ${v.link !== false ? "checked" : ""}> نهاية الأولى قبل بداية الثانية مباشرة</label>
-      <p class="rv-tip">أو من المصحف تحت: اختر الحد من الشريط، ثم اضغط على أي كلمة ليصير الحد عند آيتها.</p>
-      <div class="rv-actions">
-        <button class="btn btn-primary" id="rvSave" ${warn.some(w => /ترتيب/.test(w)) || !v.touched ? "disabled" : ""}>${harQ ? "اعتمد التقسيم وأضفه للمقاطع" : pendD ? "اعتمد المقطع ونشره" : isNew ? "أضف المقطع للمراجعة" : same ? "اعتمد كما هو" : "اعتمد هذا التقسيم"}</button>
-        ${rq ? `<button class="btn btn-secondary" id="rvProp">رجّع المقترح</button>` : ""}
-        ${cur && !same ? `<button class="btn btn-secondary" id="rvCur">رجّع الحالي</button>` : ""}
-        ${!isNew || pendD ? `<button class="pr-extra" id="rvDel">احذف المقطع</button>` : ""}
-        ${harQ ? `<button class="pr-extra" id="rvSkip">لا يصلح للتقسيم، أخفه</button>` : ""}
-      </div>
-    </div>
-    <div class="rv-bar"><div class="rv-acts">${["بداية ١", "نهاية ١", "بداية ٢", "نهاية ٢"].map((l, i) => `<button data-act="${i}" aria-pressed="${v.act === i}">${l}</button>`).join("")}</div>
+  return {
+    warn, bad: warn.some(w => /ترتيب/.test(w)),
+    sum: `<div class="rv-sum"><div class="rk1">الأولى: <b>${rangeLabel(a1, b1)}</b> · ${AR(p1)} وجه</div><div class="rk2">الثانية: <b>${rangeLabel(a2, b2)}</b> · ${AR(p2)} وجه</div>
+      ${warn.length ? `<div class="rv-warn">${warn.map(esc).join("<br>")}</div>` : `<div class="rv-ok">الأولى أطول، والترتيب سليم.</div>`}</div>`,
+    pts: `<div class="rv-pts">${[0, 1, 2, 3].map(pt).join("")}</div>
+      <label class="rv-link"><input type="checkbox" id="rvLink" ${v.link !== false ? "checked" : ""}> نهاية الأولى قبل بداية الثانية مباشرة</label>`,
+    bar: `<div class="rv-bar"><div class="rv-acts">${["بداية ١", "نهاية ١", "بداية ٢", "نهاية ٢"].map((l, i) => `<button data-act="${i}" aria-pressed="${v.act === i}">${l}</button>`).join("")}</div>
       <div class="rv-len"><span>الأولى ${AR(p1)} وجه</span><span>الثانية ${AR(p2)} وجه</span>${warn.length ? `<span class="rv-warn">⚠︎</span>` : ""}</div></div>
-    <div id="mushaf" class="rv-mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div></div>`;
+      <div id="mushaf" class="rv-mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div>`,
+  };
+}
+function bindSegPicker(v, redraw) {
   const set = (i, x) => {
     x = Math.max(0, Math.min(WP.length - 2, x));
     v.r[i] = x; v.dirty = true; v.touched = true;
     if (v.link !== false) { if (i === 1) v.r[2] = x + 1; if (i === 2) v.r[1] = x - 1; }
-    const y = scrollY; viewReviewEdit(key); scrollTo(0, y);
+    // ما بعد الحد المعدّل لا يسبقه
+    for (let j = i + 1; j < 4; j++) if (v.r[j] < v.r[j - 1] + (j === 2 ? 1 : 0)) v.r[j] = Math.min(WP.length - 2, v.r[j - 1] + (j === 2 ? 1 : 0));
+    setTimeout(() => { const y = scrollY; redraw(); scrollTo(0, y); }, 0);
   };
   app.querySelectorAll("[data-act]").forEach(b => b.onclick = () => { v.act = +b.dataset.act; app.querySelectorAll(".rv-pt").forEach(e => e.classList.toggle("on", +e.dataset.pt === v.act)); app.querySelectorAll(".rv-acts [data-act]").forEach(e => e.setAttribute("aria-pressed", +e.dataset.act === v.act)); });
   app.querySelectorAll("[data-st]").forEach(b => b.onclick = () => set(+b.dataset.st, v.r[+b.dataset.st] + +b.dataset.d));
-  app.querySelectorAll("[data-su]").forEach(e => e.onchange = () => set(+e.dataset.su, SSTART[+e.value - 1] + (+e.dataset.su % 2 ? S[+e.value - 1][1] - 1 : 0)));
+  app.querySelectorAll("[data-su]").forEach(e => e.onchange = () => {
+    const i = +e.dataset.su, sn = +e.value, a = SSTART[sn - 1], n = S[sn - 1][1];
+    if (i === 0) { // سورة جديدة للبداية: السورة كاملة مقسومة نصفين، ثم يعدّل
+      const m = a + Math.max(1, Math.round(n * 0.55));
+      v.r = [a, m - 1, Math.min(m, a + n - 1), a + n - 1]; v.dirty = true; v.touched = true;
+      if (v.r[2] > v.r[3] || v.r[1] < v.r[0]) v.r = [a, a, a + n - 1, a + n - 1];
+      const y = scrollY; redraw(); scrollTo(0, y); return;
+    }
+    set(i, a + (i % 2 ? n - 1 : 0));
+  });
   app.querySelectorAll("[data-ay]").forEach(e => e.onchange = () => { const i = +e.dataset.ay, sn = suraNo(v.r[i]); set(i, SSTART[sn - 1] + Math.max(1, Math.min(S[sn - 1][1], +e.value || 1)) - 1); });
-  document.getElementById("rvLink").onchange = e => { v.link = e.target.checked; };
+  const lk = document.getElementById("rvLink"); if (lk) lk.onchange = e => { v.link = e.target.checked; };
+  const [a1, b1, a2, b2] = v.r;
+  const NA = WP.length - 1, pg1 = Math.max(1, mPageOf(Math.min(a1, b2)) - 1), pg2 = Math.min(604, mPageOf(Math.max(a1, b2)) + 1);
+  renderMushaf({ type: "card", r: [[a1, b1], [a2, b2]], view: [MP[pg1 - 1], (pg2 < MP.length ? MP[pg2] : NA) - 1], noScroll: true,
+    onReady: box => box.querySelectorAll(".w[data-a]").forEach(w => w.onclick = () => set(v.act, +w.dataset.a)) });
+}
+
+/* ---------- اقترح مقطعًا (للمسجّلين) ---------- */
+function viewPropose() {
+  const st = window.cloudState || {}, c = window.cloud, u = st.user;
+  if (!c || !u) {
+    app.innerHTML = `<div class="wrap" style="max-width:560px"><div class="page-head"><h1>اقترح مقطعًا</h1><p>اختر من المصحف مقطعًا تراه مناسبًا للصلاة، وقسّمه على ركعتين. نراجعه، وإذا اعتمدناه ظهر في الموقع.</p></div>
+      <div class="acct"><p>${!c ? (st.failed ? "تعذّر الاتصال." : "جارٍ التحميل…") : "سجّل دخولك أولًا لتقترح مقطعًا."}</p>${c ? `<a class="btn btn-primary" href="#/account">تسجيل الدخول</a>` : ""}</div></div>`;
+    return;
+  }
+  if (!ui.pp) ui.pp = { r: [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)], act: 0, touched: false, name: u.name || "", show: true, note: "" };
+  const v = ui.pp, sp = segPicker(v);
+  app.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="page-head"><h1>اقترح مقطعًا</h1><p>حدد بداية الركعة الأولى ونهايتها، ثم بداية الثانية ونهايتها. تقدر تختار من القوائم، أو من المصحف تحت: اختر الحد من الشريط، ثم اضغط على أي كلمة.</p></div>
+    <div class="rv-edit">${sp.sum}${sp.pts}</div>
+    ${sp.bar}
+    <form class="acct pp-form" id="ppForm">
+      <label class="field">ملاحظة (اختياري)<textarea id="ppNote" maxlength="500" placeholder="مثلًا: لماذا يناسب هذا المقطع، أو في أي صلاة">${esc(v.note)}</textarea></label>
+      <label class="field">اسمك، ومسجدك إن أحببت<input id="ppName" maxlength="100" value="${esc(v.name)}" placeholder="الإمام فلان – مسجد كذا"></label>
+      <label class="rv-link"><input type="checkbox" id="ppShow" ${v.show ? "checked" : ""}> اذكر اسمي مع المقطع إذا نُشر</label>
+      <button class="btn btn-primary" id="ppSend" type="submit" ${sp.bad ? "disabled" : ""}>أرسل المقطع للمراجعة</button>
+    </form></div>`;
+  const keep = () => { v.note = document.getElementById("ppNote").value; v.name = document.getElementById("ppName").value; v.show = document.getElementById("ppShow").checked; };
+  ["ppNote", "ppName", "ppShow"].forEach(id => document.getElementById(id).oninput = keep);
+  bindSegPicker(v, () => { keep(); viewPropose(); });
+  document.getElementById("ppForm").onsubmit = async e => {
+    e.preventDefault(); keep();
+    const b = document.getElementById("ppSend");
+    if (segWarn(v.r).some(w => /ترتيب/.test(w))) return;
+    b.disabled = true; b.textContent = "جارٍ الإرسال…";
+    try {
+      await c.propose({ r: v.r.slice(), name: v.name.trim(), show: v.show, note: v.note.trim() });
+      ui.pp = null;
+      app.innerHTML = `<div class="wrap" style="max-width:560px"><div class="acct"><h2>وصلنا اقتراحك</h2><p>جزاك الله خيرًا. نراجع المقطع، وإذا اعتمدناه ظهر في الموقع${v.show && v.name.trim() ? " باسمك" : ""}.</p><a class="btn btn-primary" href="#/propose">اقترح مقطعًا آخر</a><a class="btn btn-secondary" href="#/">العودة للرئيسية</a></div></div>`;
+    } catch (err) { toast(c.msg(err)); b.disabled = false; b.textContent = "أرسل المقطع للمراجعة"; }
+  };
+}
+function viewReviewEdit(key) {
+  const pendD = SEGS[key] && SEGS[key].st === "pend" ? SEGS[key] : null;
+  const harQ = key[0] === "h" ? HAR_Q.find(h => h.key === key) : null;
+  const propQ = key[0] === "q" ? (ui.props || []).find(x => "q" + x.id === key) : null;
+  if (key[0] === "q" && !propQ) { location.hash = "#/review"; return; }
+  const isNew = key === "new" || !!pendD || !!harQ || !!propQ;
+  const it = isNew ? null : ITEMS.get(key);
+  const rq = REVIEW.find(x => x.key === key);
+  if (!isNew && !it) { app.innerHTML = `<div class="wrap"><div class="empty">المقطع غير موجود. <a href="#/review">رجوع</a></div></div>`; return; }
+  const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
+  if (!ui.rv || ui.rv.key !== key) {
+    const start = propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
+    ui.rv = { key, r: start, act: harQ ? 2 : 1, dirty: false, touched: !harQ };
+  }
+  const v = ui.rv, sp = segPicker(v);
+  const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
+  const same = cur && v.r.every((x, i) => x === cur[i]);
+  const fmtD = d => d ? new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { dateStyle: "medium" }).format(d) : "";
+  app.innerHTML = `<div class="wrap" style="max-width:760px">
+    <div class="reader-head"><a class="back" href="#/review">${icon("i-prev")} المراجعة</a><h1>${propQ ? "اقتراح من زائر" : harQ ? esc(harQ.title) : pendD ? "مقطع جديد ينتظر الاعتماد" : isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
+    ${propQ ? `<div class="rv-info"><div class="rv-prop pq"><small>اقتراح شخص من زوار الموقع، وليس من اختيار الموقع</small><b>${fmt(propQ.r)}</b>
+      <span>من: ${esc(propQ.name || "بدون اسم")}${propQ.email ? ` · ${esc(propQ.email)}` : ""} · ${fmtD(propQ.date)}</span>
+      <span>${propQ.show && propQ.name ? "يريد ذكر اسمه مع المقطع" : "لا يريد ذكر اسمه"}</span>${propQ.note ? `<p class="pq-note">${esc(propQ.note)}</p>` : ""}</div></div>` : ""}
+    ${harQ ? `<div class="rv-info"><div class="rv-prop"><small>من تلاوات الحرمين</small><b>${esc(harQ.title)} · ${amount(harQ.total)}</b><span>قرأها: ${harQ.im.slice(0, 4).map(i => esc(IMAMS[i])).join("، ")}${harQ.im.length > 4 ? "، وغيرهم" : ""} · ${times(harQ.reads)}</span><span>${v.touched ? "" : "<b>حدد موضع بداية الركعة الثانية</b>: اختر «بداية ٢» ثم اضغط على أول كلمة منها في المصحف."}</span></div></div>` : ""}
+    ${cur ? `<div class="rv-info"><div><small>الحالي</small><b>${fmt(cur)}</b><span>${AR(faces(cur[0], cur[1]))} / ${AR(faces(cur[2], cur[3]))} وجه</span></div>
+      ${rq ? `<div class="rv-prop"><small>المقترح</small><b>${fmt(rq.prop)}</b><span>${esc(rq.why)}</span></div>` : ""}</div>` : ""}
+    <div class="rv-edit">${sp.sum}${sp.pts}
+      <div class="rv-actions">
+        <button class="btn btn-primary" id="rvSave" ${sp.bad || !v.touched ? "disabled" : ""}>${propQ ? "اعتمده وانشره" : harQ ? "اعتمد التقسيم وأضفه للمقاطع" : pendD ? "اعتمد المقطع ونشره" : isNew ? "أضف المقطع للمراجعة" : same ? "اعتمد كما هو" : "اعتمد هذا التقسيم"}</button>
+        ${rq ? `<button class="btn btn-secondary" id="rvProp">رجّع المقترح</button>` : ""}
+        ${cur && !same ? `<button class="btn btn-secondary" id="rvCur">رجّع الحالي</button>` : ""}
+        ${!isNew || pendD ? `<button class="pr-extra" id="rvDel">احذف المقطع</button>` : ""}
+        ${harQ ? `<button class="pr-extra" id="rvSkip">لا يصلح للتقسيم، أخفه</button>` : ""}
+        ${propQ ? `<button class="pr-extra" id="rvRej">ارفض الاقتراح</button>` : ""}
+      </div>
+    </div>
+    ${sp.bar}</div>`;
+  bindSegPicker(v, () => viewReviewEdit(key));
   const pb = document.getElementById("rvProp"); if (pb) pb.onclick = () => { v.r = rq.prop.slice(); v.dirty = true; viewReviewEdit(key); };
   const cb = document.getElementById("rvCur"); if (cb) cb.onclick = () => { v.r = cur.slice(); v.dirty = true; viewReviewEdit(key); };
+  const done = msg => { v.dirty = false; ui.rv = null; toast(msg); location.hash = "#/review"; };
   const save = async (d, msg) => {
-    try { await window.cloud.saveSeg(d.id, d); applySeg(d.id, d); sortCards(); v.dirty = false; ui.rv = null; toast(msg); location.hash = "#/review"; }
+    try { await window.cloud.saveSeg(d.id, d); applySeg(d.id, d); sortCards(); done(msg); }
     catch (e) { toast(window.cloud.msg(e)); }
   };
-  document.getElementById("rvSave").onclick = () => {
+  document.getElementById("rvSave").onclick = async () => {
     const r = v.r.slice();
+    if (propQ) {
+      const d = { id: `p${propQ.id}`, st: "new", r, src: "imam", by: propQ.show && propQ.name ? propQ.name.slice(0, 100) : "" };
+      try { await window.cloud.saveSeg(d.id, d); applySeg(d.id, d); sortCards(); await window.cloud.deleteProposal(propQ.id); ui.props = ui.props.filter(x => x !== propQ); done("نُشر المقطع باسم «اقتراحات الأئمة»"); }
+      catch (e) { toast(window.cloud.msg(e)); }
+      return;
+    }
     if (pendD) return save({ id: key, st: "new", r }, "اعتُمد المقطع وظهر في الموقع");
     if (harQ) return save({ id: `n${r.join(".")}`, st: "new", r }, "أُضيف المقطع للمقاطع المقترحة");
     if (isNew) return save({ id: `n${r.join(".")}`, st: "pend", r }, "أُضيف المقطع، وينتظر الاعتماد");
     save({ id: key, st: same ? "ok" : "edit", r }, same ? "اعتُمد المقطع" : "اعتُمد التقسيم الجديد");
+  };
+  const rj = document.getElementById("rvRej");
+  if (rj) rj.onclick = async () => {
+    if (rj.dataset.sure !== "1") { rj.dataset.sure = "1"; rj.textContent = "اضغط مرة ثانية لرفضه وحذفه"; return; }
+    try { await window.cloud.deleteProposal(propQ.id); ui.props = ui.props.filter(x => x !== propQ); done("رُفض الاقتراح"); } catch (e) { toast(window.cloud.msg(e)); }
   };
   const sk = document.getElementById("rvSkip");
   if (sk) sk.onclick = () => save({ id: `s${harQ.full[0]}.${harQ.full[1]}`, st: "del", r: [harQ.full[0], harQ.full[0], harQ.full[1], harQ.full[1]] }, "أُخفي من القائمة");
@@ -1845,13 +1939,6 @@ function viewReviewEdit(key) {
     if (db.dataset.sure !== "1") { db.dataset.sure = "1"; db.textContent = "اضغط مرة ثانية للحذف"; return; }
     save({ id: key, st: "del", r: cur || v.r.slice() }, "حُذف المقطع");
   };
-  // المصحف: نطاق الركعتين مع صفحة قبله وبعده
-  const NA = WP.length - 1, pg1 = Math.max(1, mPageOf(Math.min(a1, b2)) - 1), pg2 = Math.min(604, mPageOf(Math.max(a1, b2)) + 1);
-  const pv = { type: "card", r: [[a1, b1], [a2, b2]], view: [MP[pg1 - 1], (pg2 < MP.length ? MP[pg2] : NA) - 1], noScroll: true,
-    onReady: box => {
-      box.querySelectorAll(".w[data-a]").forEach(w => w.onclick = () => set(v.act, +w.dataset.a));
-    } };
-  renderMushaf(pv);
 }
 function viewPrivacy() {
   app.innerHTML = `<div class="wrap prose" style="max-width:680px">
@@ -1893,6 +1980,7 @@ function route() {
     case "privacy": viewPrivacy(); break;
     case "admin": viewAdmin(); break;
     case "review": viewReview(arg); break;
+    case "propose": viewPropose(); break;
     case "search": viewSearch(arg); break;
     case "read": viewRead(decodeURIComponent(arg || "")); break;
     default: viewHome();
@@ -2051,7 +2139,14 @@ try {
     markSuggestion: (id, read) => F.updateDoc(F.doc(db, "suggestions", id), { read }),
     deleteSuggestion: id => F.deleteDoc(F.doc(db, "suggestions", id)),
     async deleteAllSuggestions() { const snap = await F.getDocs(F.collection(db, "suggestions")); await Promise.all(snap.docs.map(d => F.deleteDoc(d.ref))); return snap.size; },
-    saveSeg: (id, d) => F.setDoc(F.doc(db, "segs", id), { st: d.st, r: d.r, at: F.serverTimestamp() }),
+    saveSeg: (id, d) => F.setDoc(F.doc(db, "segs", id), { st: d.st, r: d.r, at: F.serverTimestamp(), ...(d.src ? { src: d.src, by: d.by || "" } : {}) }),
+    propose: d => F.addDoc(F.collection(db, "proposals"), { r: d.r, name: (d.name || "").slice(0, 100), show: !!d.show, note: (d.note || "").slice(0, 500),
+      uid: st.user.uid, email: (auth.currentUser && auth.currentUser.email) || "", createdAt: F.serverTimestamp() }),
+    async listProposals() {
+      const snap = await F.getDocs(F.query(F.collection(db, "proposals"), F.orderBy("createdAt", "desc"), F.limit(200)));
+      return snap.docs.map(x => { const v = x.data(); return { id: x.id, ...v, date: v.createdAt && v.createdAt.toDate ? v.createdAt.toDate() : null }; });
+    },
+    deleteProposal: id => F.deleteDoc(F.doc(db, "proposals", id)),
     suggest: d => F.addDoc(F.collection(db, "suggestions"), {
       text: d.text.slice(0, 2000), name: (d.name || "").slice(0, 100), contact: (d.contact || "").slice(0, 200),
       uid: st.user ? st.user.uid : null, page: location.hash.slice(0, 200), createdAt: F.serverTimestamp()
