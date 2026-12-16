@@ -195,6 +195,18 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
   padding: 12px var(--s2); font-size: 14px; color: var(--text); margin: 0 0 var(--s3);
 }
 .notice .icon { color: var(--accent); margin-top: 2px; }
+.read-note { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--accent); margin: 4px 0 2px; }
+.read-note .icon { width: 14px; height: 14px; }
+.mk-read { margin-inline-start: 0; }
+.mine-tg { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); margin: 4px 2px 0; text-decoration: none; }
+a.mine-tg { color: var(--primary); }
+.juz-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.juz-cell { font: inherit; font-size: 16px; padding: 10px 0; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+.juz-cell[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.log-day h3 { font-size: 14px; color: var(--muted); margin: 16px 0 6px; font-weight: 600; }
+.log-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 8px; }
+.log-row a { flex: 1; display: grid; gap: 2px; color: var(--text); text-decoration: none; }
+.log-row span { font-size: 13px; color: var(--muted); }
 .rv-h { font-size: 18px; margin: 24px 0 10px; }
 .rv-list { display: grid; gap: 10px; }
 .rv-row { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; }
@@ -774,7 +786,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} if (SYNC_KEYS.includes(k) && window.cloudPush) window.cloudPush(k, v); },
 };
-const SYNC_KEYS = ["maqari_favs", "maqari_theme", "maqari_qsize", "maqari_pick"];
+const SYNC_KEYS = ["maqari_favs", "maqari_theme", "maqari_qsize", "maqari_pick", "maqari_log", "maqari_juzz"];
 
 function rangeLabel(a, b) {
   const s1 = suraNo(a), s2 = suraNo(b);
@@ -972,6 +984,29 @@ const OCC = [].map(([t, cats, a, b, p]) => {
   ITEMS.set(it.key, it); return it;
 });
 
+/* ---------- سجل قراءاتي وأجزائي المتقنة (للمسجّلين) ---------- */
+let rlog = store.get("maqari_log", []);    // [مفتاح المقطع, الصلاة, الوقت]
+let juzz = store.get("maqari_juzz", []);   // الأجزاء التي يتقنها
+const signedIn = () => !!(window.cloudState && window.cloudState.user);
+const LOG_PR = ["الفجر", "المغرب", "العشاء", "الجمعة", "صلاة أخرى"];
+const lastRead = k => rlog.find(e => e[0] === k);
+function agoAR(t) {
+  const d = Math.floor((Date.now() - t) / 864e5);
+  return d < 1 ? "اليوم" : d === 1 ? "أمس" : d === 2 ? "قبل يومين" : d <= 10 ? `قبل ${AR(d)} أيام` : `قبل ${AR(d)} يومًا`;
+}
+const readNote = it => { const e = signedIn() && lastRead(it.key); return e ? `<div class="read-note">${icon("i-star")}قرأته في ${LOG_PR[e[1]] === "صلاة أخرى" ? "صلاة" : LOG_PR[e[1]]} ${agoAR(e[2])}</div>` : ""; };
+const inMyJuz = c => juzz.includes(juzOf(c.r[0][0])) && juzz.includes(juzOf(c.r[c.r.length - 1][1]));
+function markRead(k) {
+  if (!signedIn()) { toast("سجّل دخولك لتحفظ قراءاتك"); location.hash = "#/account"; return; }
+  const def = ui.q && ui.q.pr >= 0 && ui.q.pr <= 3 ? ui.q.pr : -1;
+  openSheet("قرأته في", LOG_PR.map((l, i) => ({ v: i, l })), def, v => {
+    rlog = [[k, +v, Date.now()], ...rlog].slice(0, 500);
+    store.set("maqari_log", rlog);
+    toast("حُفظ في سجل قراءاتك");
+    const y = scrollY; route(); scrollTo(0, y);
+  });
+}
+
 /* ---------- المفضلة ---------- */
 let favs = store.get("maqari_favs", []);
 const isFav = k => favs.includes(k);
@@ -1024,6 +1059,7 @@ function srcLinks(list) {
 function cardHTML(it, ctx) {
   const favBtn = `<button class="icon-btn" data-fav="${it.key}" aria-pressed="false" aria-label="حفظ">${icon("i-bookmark")}</button>`;
   const shareBtn = `<button class="icon-btn" data-share="${it.key}" aria-label="مشاركة">${icon("i-share")}</button>`;
+  const readMk = it.type === "nab" || it.type === "occ" ? "" : `<button class="btn btn-secondary btn-sm mk-read" data-mkread="${it.key}">${lastRead(it.key) && signedIn() ? "قرأته مرة أخرى" : "قرأته"}</button>`;
   const open = `<a class="btn btn-secondary btn-sm" href="#/read/${it.key}" data-open="${it.key}" data-ctx="${ctx}">عرض الآيات</a>`;
   if (it.type === "har") {
     const prs = it.prayers.map(i => `<span class="tag har">${PRAYERS[i]}</span>`).join("");
@@ -1032,7 +1068,8 @@ function cardHTML(it, ctx) {
       <div class="tags">${prs}<span class="tag len">${LEN_NAME[it.cls]}</span>${it.reads > 1 ? `<span class="tag">قُرئت ${times(it.reads)}</span>` : ""}</div>
       <div class="rk-full"><h3 class="rk-range">${it.title}</h3><span class="rk-amt">${amount(it.total)}</span></div>
       ${imamLine(it)}
-      <div class="qcard-foot">${open}${favBtn}${shareBtn}</div></article>`;
+      ${readNote(it)}
+      <div class="qcard-foot">${open}${readMk}${favBtn}${shareBtn}</div></article>`;
   }
   if (it.type === "nab") {
     const t = TIER[it.tier];
@@ -1067,7 +1104,8 @@ function cardHTML(it, ctx) {
     ${rk("الركعة الأولى", it.r[0], it.p[0])}
     <div class="ornament">${star()}</div>
     ${rk("الركعة الثانية", it.r[1], it.p[1])}
-    <div class="qcard-foot">${open}${window.cloudState && window.cloudState.editor ? `<a class="btn btn-secondary btn-sm" href="#/review/${it.key}">تعديل</a>` : ""}${favBtn}${shareBtn}</div></article>`;
+    ${readNote(it)}
+    <div class="qcard-foot">${open}${readMk}${window.cloudState && window.cloudState.editor ? `<a class="btn btn-secondary btn-sm" href="#/review/${it.key}">تعديل</a>` : ""}${favBtn}${shareBtn}</div></article>`;
 }
 
 /* سياق التنقل بين المقاطع داخل القائمة الحالية */
@@ -1098,6 +1136,7 @@ function bind(root) {
   enhanceSelects(root);
   root.querySelectorAll("[data-fav]").forEach(b => { setFavBtn(b, b.dataset.fav); b.onclick = () => toggleFav(b.dataset.fav); });
   root.querySelectorAll("[data-share]").forEach(b => b.onclick = () => share(b.dataset.share));
+  root.querySelectorAll("[data-mkread]").forEach(b => b.onclick = () => markRead(b.dataset.mkread));
   root.querySelectorAll("[data-imore]").forEach(b => b.onclick = () => { b.previousElementSibling.hidden = false; b.remove(); });
   root.querySelectorAll("[data-more]").forEach(b => {
     const q = b.previousElementSibling;
@@ -1144,12 +1183,22 @@ const PR_HINT = ["طويلة", "قصيرة", "متوسطة", "سورتان"];
 const PR_LEN = ["l", "s", "m"];
 const JUMUAH_PAIRS = [[87, 88], [62, 63]];
 function quickPool(q) {
+  let p = quickPool0(q);
+  if (signedIn()) {
+    if (q.mine && juzz.length) p = p.filter(inMyJuz);
+    const recent = new Set(rlog.filter(e => Date.now() - e[2] < 30 * 864e5).map(e => e[0]));
+    const fresh = p.filter(c => !recent.has(c.key));
+    if (fresh.length) p = fresh;   // نبعد ما قرأه في آخر ٣٠ يومًا ما دام في غيره
+  }
+  return p;
+}
+function quickPool0(q) {
   if (q.pr === 3) return CARDS.filter(c => c.isSura && JUMUAH_PAIRS.some(([x, y]) => suraNo(c.r[0][0]) === x && suraNo(c.r[1][0]) === y));
   const len = q.len !== "any" ? q.len : q.pr >= 0 ? PR_LEN[q.pr] : null;
   return CARDS.filter(c => (!len || c.cls === len) && (!q.juz || c.juz === q.juz));
 }
 function viewHome() {
-  if (!ui.q) ui.q = { pr: defaultPrayer(), len: "any", juz: 0, key: null };
+  if (!ui.q) ui.q = { pr: defaultPrayer(), len: "any", juz: 0, key: null, mine: true };
   const q = ui.q, pool = quickPool(q);
   if (!q.key || !pool.some(c => c.key === q.key)) q.key = pool.length ? weightedPick(pool).key : null;
   const it = q.key && ITEMS.get(q.key);
@@ -1167,9 +1216,10 @@ function viewHome() {
       : `<button class="pr-btn" data-pr="${i}" aria-pressed="${q.pr === i}">${TL(PR_TL[i], PRAYERS[i], "40px")}<small>${PR_HINT[i]}</small></button>`).join("")}</div>
     ${(() => { const x = isFriday() ? -1 : 3; return `<button class="pr-extra" data-pr="${x}" aria-pressed="${q.pr === x}">${x < 0 ? "كل الفروض" : "قراءة الجمعة"}</button>`; })()}
     ${fbarHTML(qdefs, "").replace('class="fbar"', 'class="fbar fbar-home"')}
+    ${signedIn() ? (juzz.length ? `<label class="mine-tg"><input type="checkbox" id="qMine" ${q.mine ? "checked" : ""}> من أجزائي المتقنة فقط (${AR(juzz.length)})</label>` : `<a class="mine-tg" href="#/mine">حدّد أجزاءك المتقنة لتأتيك الاقتراحات منها</a>`) : ""}
     <div class="sugg-head"><h2>مقترح لك</h2>${it ? `<button class="sugg-again" id="qNext" ${pool.length < 2 ? "disabled" : ""}>${REFRESH}اقتراح آخر</button>` : ""}</div>
-    ${it ? cardHTML(it, "q") + `<div class="sugg-actions"><a class="btn btn-primary" href="#/read/${it.key}" id="qRead">اقرأها</a></div>`
-      : `<div class="empty">لا توجد قراءة بهذا الاختيار. جرّب «أي مقدار» أو جزءًا آخر.</div>`}
+    ${it ? cardHTML(it, "q") + `<div class="sugg-actions"><a class="btn btn-primary" href="#/read/${it.key}" id="qRead">اقرأها</a>${signedIn() ? `<button class="btn btn-secondary" data-mkread="${it.key}">قرأته</button>` : ""}</div>`
+      : `<div class="empty">لا توجد قراءة بهذا الاختيار. جرّب «أي مقدار»${signedIn() && q.mine && juzz.length ? "، أو ألغِ «من أجزائي المتقنة»" : " أو جزءًا آخر"}.</div>`}
   </section>
   <section class="section">
     <h2 class="section-title">${TL("browse", "أو تصفّح", "46px")}</h2>
@@ -1183,6 +1233,7 @@ function viewHome() {
   const redraw = () => { const y = scrollY; ui.homeRedraw = true; viewHome(); scrollTo(0, y); };
   app.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { q.pr = Number(b.dataset.pr); q.key = null; redraw(); });
   bindFbar(app, qdefs, redraw);
+  const qm = document.getElementById("qMine"); if (qm) qm.onchange = () => { q.mine = qm.checked; q.key = null; redraw(); };
   const nx = document.getElementById("qNext");
   if (nx) nx.onclick = () => { q.key = weightedPick(pool, q.key).key; redraw(); };
   const rd = document.getElementById("qRead");
@@ -1629,6 +1680,7 @@ let mFitT; addEventListener("resize", () => { clearTimeout(mFitT); mFitT = setTi
 window.appApplyRemote = data => {
   for (const k of SYNC_KEYS) if (data[k] !== undefined) { try { localStorage.setItem(k, JSON.stringify(data[k])); } catch {} }
   favs = store.get("maqari_favs", []);
+  rlog = store.get("maqari_log", []); juzz = store.get("maqari_juzz", []);
   qsize = store.get("maqari_qsize", 30); document.documentElement.style.setProperty("--qsize", qsize + "px");
   ui.pick = store.get("maqari_pick", ui.pick);
   applyTheme(store.get("maqari_theme", "light") === "dark");
@@ -1642,7 +1694,7 @@ function updateAcctBtn() {
   if (!u && d) d.remove();
   b.setAttribute("aria-label", u ? "حسابك (مسجَّل الدخول)" : "تسجيل الدخول");
 }
-window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); if (pg === "admin") viewAdmin(); if (pg === "review" && !(ui.rv && ui.rv.dirty)) viewReview(location.hash.split("/")[2]); if (pg === "propose") viewPropose(); });
+window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); if (pg === "admin") viewAdmin(); if (pg === "review" && !(ui.rv && ui.rv.dirty)) viewReview(location.hash.split("/")[2]); if (pg === "propose") viewPropose(); if (pg === "mine") viewMine(); });
 function viewAccount() {
   const st = window.cloudState || {}, u = st.user, c = cloud();
   let body;
@@ -1651,6 +1703,7 @@ function viewAccount() {
       <div class="who">${u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="av">${icon("i-user")}</span>`}<div><b>${esc(u.name || "مرحبًا بك")}</b><span>${esc(u.email || "")}</span></div></div>
       <p>محفوظاتك وإعداداتك محفوظة في حسابك، وتظهر لك على أي جهاز تسجّل الدخول منه.</p>
       <a class="btn btn-secondary" href="#/favs">${icon("i-bookmark")} محفوظاتك</a>
+      <a class="btn btn-secondary" href="#/mine">قراءاتي وأجزائي المتقنة</a>
       <a class="btn btn-secondary" href="#/propose">اقترح مقطعًا</a>
       ${st.editor ? `<a class="btn btn-primary" href="#/review">مراجعة المقاطع</a>` : ""}
       ${st.admin ? `<a class="btn btn-secondary" href="#/admin">الاقتراحات (لوحة الإدارة)</a>` : ""}
@@ -1957,6 +2010,37 @@ function viewReviewEdit(key) {
     save({ id: key, st: "del", r: cur || v.r.slice() }, "حُذف المقطع");
   };
 }
+
+function viewMine() {
+  if (!signedIn()) {
+    app.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>قراءاتي</h1><p>سجلّ بما قرأته في الصلوات، وأجزاؤك المتقنة. نستعملها لنقترح عليك ما لم تقرأه قريبًا، ومن محفوظك.</p></div>
+      <div class="acct"><p>${window.cloud ? "سجّل دخولك لتبدأ." : "جارٍ التحميل…"}</p>${window.cloud ? `<a class="btn btn-primary" href="#/account">تسجيل الدخول</a>` : ""}</div></div>`;
+    return;
+  }
+  const byDay = {};
+  rlog.forEach((e, i) => { const it = ITEMS.get(e[0]); if (!it) return; const d = new Date(e[2]).toDateString(); (byDay[d] = byDay[d] || []).push([e, it, i]); });
+  const month = rlog.filter(e => Date.now() - e[2] < 30 * 864e5);
+  const suras = new Set(); month.forEach(e => { const it = ITEMS.get(e[0]); if (it) it.r.forEach(([a, b]) => { for (let s = suraNo(a); s <= suraNo(b); s++) suras.add(s); }); });
+  const fmtD = t => new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "long", day: "numeric", month: "long" }).format(t);
+  app.innerHTML = `<div class="wrap" style="max-width:640px">
+    <div class="page-head"><h1>قراءاتي</h1><p>نستعمل سجلّك لنقترح عليك في الرئيسية ما لم تقرأه في آخر ٣٠ يومًا، ومن أجزائك المتقنة إن حددتها.</p></div>
+    <h2 class="rv-h">أجزائي المتقنة ${juzz.length ? `(${AR(juzz.length)})` : ""}</h2>
+    <p class="rv-tip">اضغط على الأجزاء التي تتقنها، وتأتيك الاقتراحات منها.</p>
+    <div class="juz-grid">${Array.from({ length: 30 }, (_, i) => `<button class="juz-cell" data-jz="${i + 1}" aria-pressed="${juzz.includes(i + 1)}">${AR(i + 1)}</button>`).join("")}</div>
+    <h2 class="rv-h">سجل قراءاتي</h2>
+    ${rlog.length ? `<p class="rv-tip">في آخر ٣٠ يومًا: ${cnt(month.length, "maq")} من ${suras.size === 1 ? "سورة واحدة" : suras.size === 2 ? "سورتين" : AR(suras.size) + (suras.size <= 10 ? " سور" : " سورة")}.</p>` : ""}
+    ${rlog.length ? Object.values(byDay).map(list => `<div class="log-day"><h3>${fmtD(list[0][0][2])}</h3>${list.map(([e, it, i]) => `<div class="log-row">
+      <a href="#/read/${it.key}"><b>${esc(it.type === "har" ? it.title : it.r.map(r => rangeLabel(r[0], r[1])).join(" | "))}</b><span>${LOG_PR[e[1]]}</span></a>
+      <button class="icon-btn" data-unlog="${i}" aria-label="احذف من السجل">✕</button></div>`).join("")}</div>`).join("")
+      : `<div class="empty">ما سجّلت شيئًا بعد. اضغط «قرأته» على أي مقطع بعد الصلاة.</div>`}
+  </div>`;
+  app.querySelectorAll("[data-jz]").forEach(b => b.onclick = () => {
+    const j = +b.dataset.jz; juzz = juzz.includes(j) ? juzz.filter(x => x !== j) : [...juzz, j].sort((a, c) => a - c);
+    store.set("maqari_juzz", juzz); if (ui.q) ui.q.key = null;
+    b.setAttribute("aria-pressed", juzz.includes(j)); app.querySelector(".rv-h").textContent = `أجزائي المتقنة ${juzz.length ? `(${AR(juzz.length)})` : ""}`;
+  });
+  app.querySelectorAll("[data-unlog]").forEach(b => b.onclick = () => { rlog.splice(+b.dataset.unlog, 1); store.set("maqari_log", rlog); viewMine(); });
+}
 function viewPrivacy() {
   app.innerHTML = `<div class="wrap prose" style="max-width:680px">
     <div class="page-head"><h1>الخصوصية</h1></div>
@@ -1998,6 +2082,7 @@ function route() {
     case "admin": viewAdmin(); break;
     case "review": viewReview(arg); break;
     case "propose": viewPropose(); break;
+    case "mine": viewMine(); break;
     case "search": viewSearch(arg); break;
     case "read": viewRead(decodeURIComponent(arg || "")); break;
     default: viewHome();
@@ -2094,7 +2179,7 @@ try {
   const [{ initializeApp }, A, F] = await Promise.all([import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js")]);
   const app = initializeApp(cfg), auth = A.getAuth(app), db = F.getFirestore(app);
   auth.languageCode = "ar";
-  const FIELD = { maqari_favs: "favs", maqari_theme: "theme", maqari_qsize: "qsize", maqari_pick: "pick" };
+  const FIELD = { maqari_favs: "favs", maqari_theme: "theme", maqari_qsize: "qsize", maqari_pick: "pick", maqari_log: "log", maqari_juzz: "juzz" };
   const local = k => { try { const v = localStorage.getItem(k); return v === null ? undefined : JSON.parse(v); } catch { return undefined; } };
   const EMAIL_KEY = "maqari_signin_email";
   const MSG = {
@@ -2110,9 +2195,11 @@ try {
     "permission-denied": "لم يُسمح بالعملية",
   };
   let pushT, pending = {};
+  const encLog = v => (v || []).map(e => Array.isArray(e) ? e.join("|") : e);
+  const decLog = v => (v || []).map(e => typeof e === "string" ? (x => [x[0], +x[1], +x[2]])(e.split("|")) : e).filter(e => Array.isArray(e) && e.length === 3);
   window.cloudPush = (k, v) => {
     if (!st.user || !FIELD[k]) return;
-    pending[FIELD[k]] = v; clearTimeout(pushT);
+    pending[FIELD[k]] = k === "maqari_log" ? encLog(v) : v; clearTimeout(pushT);
     pushT = setTimeout(() => { const d = pending; pending = {}; F.setDoc(F.doc(db, "users", st.user.uid), { ...d, updatedAt: F.serverTimestamp() }, { merge: true }).catch(() => {}); }, 800);
   };
   async function syncIn(uid) {
@@ -2120,8 +2207,10 @@ try {
     const out = {}, put = {};
     for (const [k, f] of Object.entries(FIELD)) {
       const l = local(k);
-      let v = f === "favs" ? [...(remote.favs || []), ...((l || []).filter(x => !(remote.favs || []).includes(x)))] : (remote[f] !== undefined ? remote[f] : l);
-      if (v !== undefined) { out[k] = v; put[f] = v; }
+      let v = f === "favs" ? [...(remote.favs || []), ...((l || []).filter(x => !(remote.favs || []).includes(x)))]
+        : f === "log" ? (() => { const m = new Map(); [...decLog(remote.log), ...decLog(l)].forEach(e => Array.isArray(e) && m.set(e[0] + "|" + e[2], e)); return [...m.values()].sort((a, b) => b[2] - a[2]).slice(0, 500); })()
+        : (remote[f] !== undefined ? remote[f] : l);
+      if (v !== undefined) { out[k] = v; put[f] = f === "log" ? encLog(v) : v; }
     }
     await F.setDoc(ref, { ...put, updatedAt: F.serverTimestamp() }, { merge: true });
     window.appApplyRemote && window.appApplyRemote(out);

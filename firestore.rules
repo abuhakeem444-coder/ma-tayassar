@@ -17,8 +17,10 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['favs', 'theme', 'qsize', 'pick', 'updatedAt'])
-        && (!('favs' in request.resource.data) || (request.resource.data.favs is list && request.resource.data.favs.size() <= 3000));
+        && request.resource.data.keys().hasOnly(['favs', 'theme', 'qsize', 'pick', 'log', 'juzz', 'updatedAt'])
+        && (!('favs' in request.resource.data) || (request.resource.data.favs is list && request.resource.data.favs.size() <= 3000))
+        && (!('log' in request.resource.data) || (request.resource.data.log is list && request.resource.data.log.size() <= 600))
+        && (!('juzz' in request.resource.data) || (request.resource.data.juzz is list && request.resource.data.juzz.size() <= 30));
     }
 
     // قرارات مراجعة المقاطع: يقرؤها الجميع، ولا يكتبها إلا حساب الإدارة
