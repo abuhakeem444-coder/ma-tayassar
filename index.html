@@ -225,6 +225,7 @@ a.mine-tg { color: var(--primary); }
 .rv-bar .rv-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .rv-bar .rv-acts button { font: inherit; font-size: 12.5px; padding: 7px 2px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
 .rv-bar .rv-acts button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.rv-bar .rv-go { width: 100%; padding: 9px; }
 .rv-bar .rv-len { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
 .rv-sum { display: grid; gap: 4px; font-size: 15px; margin-bottom: 8px; }
 .rv-sum .rk1 { border-inline-start: 4px solid var(--rk1); padding-inline-start: 8px; } .rv-sum .rk2 { border-inline-start: 4px solid var(--rk2); padding-inline-start: 8px; }
@@ -1872,7 +1873,7 @@ function segPicker(v) {
     pts: `<div class="rv-pts">${[0, 1, 2, 3].map(pt).join("")}</div>
       <label class="rv-link"><input type="checkbox" id="rvLink" ${v.link !== false ? "checked" : ""}> نهاية الأولى قبل بداية الثانية مباشرة</label>`,
     bar: `<div class="rv-bar"><div class="rv-acts">${["بداية ١", "نهاية ١", "بداية ٢", "نهاية ٢"].map((l, i) => `<button data-act="${i}" aria-pressed="${v.act === i}">${l}</button>`).join("")}</div>
-      <div class="rv-len"><span>الأولى ${AR(p1)} وجه</span><span>الثانية ${AR(p2)} وجه</span>${warn.length ? `<span class="rv-warn">⚠︎</span>` : ""}</div></div>
+      <div class="rv-len"><span>الأولى ${AR(p1)} وجه</span><span>الثانية ${AR(p2)} وجه</span>${warn.length ? `<span class="rv-warn">⚠︎</span>` : ""}</div><!--go--></div>
       <div id="mushaf" class="rv-mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div>`,
   };
 }
@@ -1977,8 +1978,9 @@ function viewReviewEdit(key) {
         ${propQ ? `<button class="pr-extra" id="rvRej">ارفض الاقتراح</button>` : ""}
       </div>
     </div>
-    ${sp.bar}</div>`;
+    ${sp.bar.replace("<!--go-->", `<button class="btn btn-primary rv-go" id="rvSave2" ${sp.bad || !v.touched ? "disabled" : ""}>${propQ ? "اعتمده وانشره" : harQ ? "اعتمد التقسيم" : "اعتمد"}</button>`)}</div>`;
   bindSegPicker(v, () => viewReviewEdit(key));
+  const s2 = document.getElementById("rvSave2"); if (s2) s2.onclick = () => document.getElementById("rvSave").click();
   const pb = document.getElementById("rvProp"); if (pb) pb.onclick = () => { v.r = rq.prop.slice(); v.dirty = true; viewReviewEdit(key); };
   const cb = document.getElementById("rvCur"); if (cb) cb.onclick = () => { v.r = cur.slice(); v.dirty = true; viewReviewEdit(key); };
   const done = msg => { v.dirty = false; ui.rv = null; toast(msg); location.hash = "#/review"; };
