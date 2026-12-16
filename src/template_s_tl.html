@@ -1782,7 +1782,7 @@ function segPicker(v) {
       <div id="mushaf" class="rv-mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div>`,
   };
 }
-function bindSegPicker(v, redraw) {
+function bindSegPicker(v, redraw, ctx = true) {
   const set = (i, x) => {
     x = Math.max(0, Math.min(WP.length - 2, x));
     v.r[i] = x; v.dirty = true; v.touched = true;
@@ -1806,7 +1806,8 @@ function bindSegPicker(v, redraw) {
   app.querySelectorAll("[data-ay]").forEach(e => e.onchange = () => { const i = +e.dataset.ay, sn = suraNo(v.r[i]); set(i, SSTART[sn - 1] + Math.max(1, Math.min(S[sn - 1][1], +e.value || 1)) - 1); });
   const lk = document.getElementById("rvLink"); if (lk) lk.onchange = e => { v.link = e.target.checked; };
   const [a1, b1, a2, b2] = v.r;
-  const NA = WP.length - 1, pg1 = Math.max(1, mPageOf(Math.min(a1, b2)) - 1), pg2 = Math.min(604, mPageOf(Math.max(a1, b2)) + 1);
+  const pad = ctx ? 1 : 0;  // المراجعة تعرض صفحة قبل المقطع وبعده لتوسيع الحدود
+  const NA = WP.length - 1, pg1 = Math.max(1, mPageOf(Math.min(a1, b2)) - pad), pg2 = Math.min(604, mPageOf(Math.max(a1, b2)) + pad);
   renderMushaf({ type: "card", r: [[a1, b1], [a2, b2]], view: [MP[pg1 - 1], (pg2 < MP.length ? MP[pg2] : NA) - 1], noScroll: true,
     onReady: box => box.querySelectorAll(".w[data-a]").forEach(w => w.onclick = () => set(v.act, +w.dataset.a)) });
 }
@@ -1827,13 +1828,13 @@ function viewPropose() {
     ${sp.bar}
     <form class="acct pp-form" id="ppForm">
       <label class="field">ملاحظة (اختياري)<textarea id="ppNote" maxlength="500" placeholder="مثلًا: لماذا يناسب هذا المقطع، أو في أي صلاة">${esc(v.note)}</textarea></label>
-      <label class="field">اسمك، ومسجدك إن أحببت<input id="ppName" maxlength="100" value="${esc(v.name)}" placeholder="الإمام فلان – مسجد كذا"></label>
+      <label class="field">اسمك، ومسجدك ومدينتك إن أحببت<input id="ppName" maxlength="100" value="${esc(v.name)}" placeholder="الإمام فلان – مسجد كذا – بريدة"></label>
       <label class="rv-link"><input type="checkbox" id="ppShow" ${v.show ? "checked" : ""}> اذكر اسمي مع المقطع إذا نُشر</label>
       <button class="btn btn-primary" id="ppSend" type="submit" ${sp.bad ? "disabled" : ""}>أرسل المقطع للمراجعة</button>
     </form></div>`;
   const keep = () => { v.note = document.getElementById("ppNote").value; v.name = document.getElementById("ppName").value; v.show = document.getElementById("ppShow").checked; };
   ["ppNote", "ppName", "ppShow"].forEach(id => document.getElementById(id).oninput = keep);
-  bindSegPicker(v, () => { keep(); viewPropose(); });
+  bindSegPicker(v, () => { keep(); viewPropose(); }, false);
   document.getElementById("ppForm").onsubmit = async e => {
     e.preventDefault(); keep();
     const b = document.getElementById("ppSend");
