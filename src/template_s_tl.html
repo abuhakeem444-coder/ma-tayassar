@@ -191,6 +191,13 @@ a.mine-tg { color: var(--primary); }
 .rv-row.pq, .rv-prop.pq { border-color: #3b6ea5; }
 .pq-note { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--soft); font-size: 14px; white-space: pre-wrap; }
 .pp-form { margin-top: 16px; }
+.rv-kind { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; margin: 0 0 12px; border: 2px solid; }
+.rv-kind b { font-size: 16px; } .rv-kind span { font-size: 14px; }
+.rv-kind.k-har { border-color: #1f6b52; background: color-mix(in srgb, #1f6b52 10%, transparent); }
+.rv-kind.k-site { border-color: #a5803f; background: color-mix(in srgb, #a5803f 10%, transparent); }
+.rv-unlock { justify-self: start; font: inherit; font-size: 13px; background: none; border: 0; color: var(--primary); text-decoration: underline; cursor: pointer; padding: 0; }
+.rv-pt.locked { opacity: .75; } .rv-lockv { font-size: 14px; padding: 6px 4px; }
+.rv-acts button:disabled { opacity: .5; }
 .rv-prog { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 4px 0 8px; }
 .rv-prog span { display: block; height: 100%; background: var(--primary); }
 .rv-more summary { cursor: pointer; color: var(--primary); font-weight: 700; margin: 4px 0 10px; }
@@ -1819,7 +1826,7 @@ function viewReview(arg) {
     ${added.length ? `<h2 class="rv-h">مقاطع جديدة تنتظر الاعتماد (${AR(added.length)})</h2><div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div>` : ""}
     ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<h2 class="rv-h">لإكمال القرآن: من تلاوات الحرمين (${AR(q.length)})</h2>
       <p class="rv-tip">مواضع من القرآن ليس لها مقاطع بعد، ولكل موضع تلاوة قرأها أئمة الحرمين كاملة، بدايتها ونهايتها من اختيارهم، ومعها تقسيم مقترح على ركعتين. افتح المقطع، وراجع التقسيم في المصحف، ثم اعتمده أو عدّله، فيظهر في المقاطع المقترحة.</p>
-      <details class="rv-more"><summary>عرض القائمة</summary><div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>` : ""; })()}
+      <details class="rv-more"><summary>عرض القائمة</summary><div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>🟢 من الحرمين · ${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>` : ""; })()}
     ${(() => {
       const rk = new Set(REVIEW.map(x => x.key));
       const all = CARDS.filter(c => c.orig && !SEGS[c.key] && !rk.has(c.key));
@@ -1827,7 +1834,7 @@ function viewReview(arg) {
       return `<h2 class="rv-h">مراجعة كل المقاطع المختارة (${AR(done)} من ${AR(tot)})</h2>
       <div class="rv-prog"><span style="width:${tot ? Math.round(done / tot * 100) : 0}%"></span></div>
       <p class="rv-tip">كل مقاطع الموقع الحالية، مرتبة على المصحف. افتح المقطع وشوفه في المصحف، ثم «اعتمد كما هو» أو عدّله أو احذفه. ما تعتمده ينتقل لقراراتك.</p>
-      ${all.length ? `<details class="rv-more"><summary>عرض القائمة (${AR(all.length)})</summary><div class="rv-list">${all.map(c => `<a class="rv-row" href="#/review/${c.key}"><b>${esc(rangeLabel(c.r[0][0], c.r[0][1]))} | ${esc(rangeLabel(c.r[1][0], c.r[1][1]))}</b><span>الأولى ${AR(c.p[0])} · الثانية ${AR(c.p[1])} وجه${c.reads ? " · يوافق تلاوة في الحرمين" : ""}</span></a>`).join("")}</div></details>` : `<div class="empty">راجعتم كل المقاطع.</div>`}`;
+      ${all.length ? `<details class="rv-more"><summary>عرض القائمة (${AR(all.length)})</summary><div class="rv-list">${all.map(c => `<a class="rv-row" href="#/review/${c.key}"><b>${esc(rangeLabel(c.r[0][0], c.r[0][1]))} | ${esc(rangeLabel(c.r[1][0], c.r[1][1]))}</b><span>${c.har ? "🟢 من الحرمين" : "🟤 مختار"} · الأولى ${AR(c.p[0])} · الثانية ${AR(c.p[1])} وجه</span></a>`).join("")}</div></details>` : `<div class="empty">راجعتم كل المقاطع.</div>`}`;
     })()}
     <h2 class="rv-h">تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</h2>
     ${pend.length ? `<div class="rv-list">${pend.map(x => { const it = ITEMS.get(x.key); return it ? `<a class="rv-row" href="#/review/${x.key}">
@@ -1852,7 +1859,9 @@ function segPicker(v) {
   const [a1, b1, a2, b2] = v.r, p1 = faces(a1, b1), p2 = faces(a2, b2), warn = segWarn(v.r);
   const PT = ["بداية الأولى", "نهاية الأولى", "بداية الثانية", "نهاية الثانية"];
   const suraOpts = sel => S.map((x, i) => `<option value="${i + 1}" ${i + 1 === sel ? "selected" : ""}>${AR(i + 1)}. ${x[0]}</option>`).join("");
+  const lockd = i => v.lock && (i === 0 || i === 3);
   const pt = i => { const x = v.r[i], sn = suraNo(x);
+    if (lockd(i)) return `<div class="rv-pt locked"><span class="rv-pick">${PT[i]} 🔒</span><div class="rv-lockv">${esc(suraName(sn))} ${AR(ayaNo(x))}</div></div>`;
     return `<div class="rv-pt${v.act === i ? " on" : ""}" data-pt="${i}"><button class="rv-pick" data-act="${i}">${PT[i]}</button>
       <div class="rv-ctl"><select data-su="${i}" aria-label="السورة">${suraOpts(sn)}</select>
       <button class="icon-btn" data-st="${i}" data-d="-1" aria-label="آية قبل">−</button><input type="number" inputmode="numeric" data-ay="${i}" value="${ayaNo(x)}" min="1" max="${S[sn - 1][1]}" aria-label="الآية"><button class="icon-btn" data-st="${i}" data-d="1" aria-label="آية بعد">+</button></div></div>`; };
@@ -1862,7 +1871,7 @@ function segPicker(v) {
       ${warn.length ? `<div class="rv-warn">${warn.map(esc).join("<br>")}</div>` : `<div class="rv-ok">الأولى أطول، والترتيب سليم.</div>`}</div>`,
     pts: `<div class="rv-pts">${[0, 1, 2, 3].map(pt).join("")}</div>
       <label class="rv-link"><input type="checkbox" id="rvLink" ${v.link !== false ? "checked" : ""}> نهاية الأولى قبل بداية الثانية مباشرة</label>`,
-    bar: `<div class="rv-bar"><div class="rv-acts">${["بداية ١", "نهاية ١", "بداية ٢", "نهاية ٢"].map((l, i) => `<button data-act="${i}" aria-pressed="${v.act === i}">${l}</button>`).join("")}</div>
+    bar: `<div class="rv-bar"><div class="rv-acts">${["بداية ١", "نهاية ١", "بداية ٢", "نهاية ٢"].map((l, i) => `<button data-act="${i}" aria-pressed="${v.act === i}" ${lockd(i) ? "disabled" : ""}>${lockd(i) ? "🔒 " : ""}${l}</button>`).join("")}</div>
       <div class="rv-len"><span>الأولى ${AR(p1)} وجه</span><span>الثانية ${AR(p2)} وجه</span>${warn.length ? `<span class="rv-warn">⚠︎</span>` : ""}</div><!--go--></div>
       <div id="mushaf" class="rv-mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div>`,
   };
@@ -1894,7 +1903,7 @@ function bindSegPicker(v, redraw, ctx = true) {
   const pad = ctx ? 1 : 0;  // المراجعة تعرض صفحة قبل المقطع وبعده لتوسيع الحدود
   const NA = WP.length - 1, pg1 = Math.max(1, mPageOf(Math.min(a1, b2)) - pad), pg2 = Math.min(604, mPageOf(Math.max(a1, b2)) + pad);
   renderMushaf({ type: "card", r: [[a1, b1], [a2, b2]], view: [MP[pg1 - 1], (pg2 < MP.length ? MP[pg2] : NA) - 1], noScroll: true,
-    onReady: box => box.querySelectorAll(".w[data-a]").forEach(w => w.onclick = () => set(v.act, +w.dataset.a)) });
+    onReady: box => box.querySelectorAll(".w[data-a]").forEach(w => w.onclick = () => { if (!(v.lock && (v.act === 0 || v.act === 3))) set(v.act, +w.dataset.a); }) });
 }
 
 /* ---------- اقترح مقطعًا (للمسجّلين) ---------- */
@@ -1944,9 +1953,14 @@ function viewReviewEdit(key) {
   const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
   if (!ui.rv || ui.rv.key !== key) {
     const start = propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = HQ_PROP[a + "." + b] || a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
-    ui.rv = { key, r: start, act: harQ ? 2 : 1, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
+    ui.rv = { key, r: start, act: harQ || (it && it.har) ? 2 : 1, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
   }
+  const fromHar = !!harQ || !!(it && it.har);
+  if (ui.rv.lock === undefined) ui.rv.lock = fromHar;
   const v = ui.rv, sp = segPicker(v);
+  const kind = propQ ? "" : fromHar
+    ? `<div class="rv-kind k-har"><b>🟢 من تلاوات الحرمين</b><span>البداية والنهاية من قراءة إمام الحرم، ومقفلة. عدّل موضع الفصل بين الركعتين فقط.</span><button class="rv-unlock" id="rvUnlock">${v.lock ? "فك القفل" : "اقفل البداية والنهاية"}</button></div>`
+    : `<div class="rv-kind k-site"><b>🟤 مقطع مختار، ليس من الحرمين</b><span>تقدر تزيد أو تنقص آيات من البداية والنهاية، وتعدّل موضع الفصل.</span></div>`;
   const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
   const same = cur && v.r.every((x, i) => x === cur[i]);
   const fmtD = d => d ? new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { dateStyle: "medium" }).format(d) : "";
@@ -1958,6 +1972,7 @@ function viewReviewEdit(key) {
     ${harQ ? `<div class="rv-info"><div class="rv-prop"><small>من تلاوات الحرمين</small><b>${esc(harQ.title)} · ${amount(harQ.total)}</b><span>قرأها: ${harQ.im.slice(0, 4).map(i => esc(IMAMS[i])).join("، ")}${harQ.im.length > 4 ? "، وغيرهم" : ""} · ${times(harQ.reads)}</span><span>${HQ_PROP[harQ.full[0] + "." + harQ.full[1]] ? `<b>التقسيم المقترح:</b> الركعة الثانية من «${esc(rangeLabel(HQ_PROP[harQ.full[0] + "." + harQ.full[1]], harQ.full[1]))}». راجعه في المصحف تحت، واعتمده أو غيّر موضع الفصل.` : v.touched ? "" : "<b>حدد موضع بداية الركعة الثانية</b>: اختر «بداية ٢» ثم اضغط على أول كلمة منها في المصحف."}</span></div></div>` : ""}
     ${cur ? `<div class="rv-info"><div><small>الحالي</small><b>${fmt(cur)}</b><span>${AR(faces(cur[0], cur[1]))} / ${AR(faces(cur[2], cur[3]))} وجه</span></div>
       ${rq ? `<div class="rv-prop"><small>المقترح</small><b>${fmt(rq.prop)}</b><span>${esc(rq.why)}</span></div>` : ""}</div>` : ""}
+    ${kind}
     <div class="rv-edit">${sp.sum}${sp.pts}
       <div class="rv-actions">
         <button class="btn btn-primary" id="rvSave" ${sp.bad || !v.touched ? "disabled" : ""}>${propQ ? "اعتمده وانشره" : harQ ? "اعتمد التقسيم وأضفه للمقاطع" : pendD ? "اعتمد المقطع ونشره" : isNew ? "أضف المقطع للمراجعة" : same ? "اعتمد كما هو" : "اعتمد هذا التقسيم"}</button>
@@ -1970,6 +1985,7 @@ function viewReviewEdit(key) {
     </div>
     ${sp.bar.replace("<!--go-->", `<button class="btn btn-primary rv-go" id="rvSave2" ${sp.bad || !v.touched ? "disabled" : ""}>${propQ ? "اعتمده وانشره" : harQ ? "اعتمد التقسيم" : "اعتمد"}</button>`)}</div>`;
   bindSegPicker(v, () => viewReviewEdit(key));
+  const ul = document.getElementById("rvUnlock"); if (ul) ul.onclick = () => { v.lock = !v.lock; if (v.lock && (v.act === 0 || v.act === 3)) v.act = 2; viewReviewEdit(key); };
   const s2 = document.getElementById("rvSave2"); if (s2) s2.onclick = () => document.getElementById("rvSave").click();
   const pb = document.getElementById("rvProp"); if (pb) pb.onclick = () => { v.r = rq.prop.slice(); v.dirty = true; viewReviewEdit(key); };
   const cb = document.getElementById("rvCur"); if (cb) cb.onclick = () => { v.r = cur.slice(); v.dirty = true; viewReviewEdit(key); };
