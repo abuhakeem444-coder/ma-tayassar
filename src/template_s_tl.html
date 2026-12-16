@@ -191,6 +191,8 @@ a.mine-tg { color: var(--primary); }
 .rv-row.pq, .rv-prop.pq { border-color: #3b6ea5; }
 .pq-note { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--soft); font-size: 14px; white-space: pre-wrap; }
 .pp-form { margin-top: 16px; }
+.rv-prog { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 4px 0 8px; }
+.rv-prog span { display: block; height: 100%; background: var(--primary); }
 .rv-more summary { cursor: pointer; color: var(--primary); font-weight: 700; margin: 4px 0 10px; }
 .rv-tip { font-size: 13px; color: var(--muted); margin: 6px 0; }
 .rv-info { display: grid; gap: 10px; margin: 8px 0 14px; }
@@ -1818,6 +1820,15 @@ function viewReview(arg) {
     ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<h2 class="rv-h">لإكمال القرآن: من تلاوات الحرمين (${AR(q.length)})</h2>
       <p class="rv-tip">مواضع من القرآن ليس لها مقاطع بعد، ولكل موضع تلاوة قرأها أئمة الحرمين كاملة، بدايتها ونهايتها من اختيارهم، ومعها تقسيم مقترح على ركعتين. افتح المقطع، وراجع التقسيم في المصحف، ثم اعتمده أو عدّله، فيظهر في المقاطع المقترحة.</p>
       <details class="rv-more"><summary>عرض القائمة</summary><div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>` : ""; })()}
+    ${(() => {
+      const rk = new Set(REVIEW.map(x => x.key));
+      const all = CARDS.filter(c => c.orig && !SEGS[c.key] && !rk.has(c.key));
+      const done = CARDS.filter(c => c.orig && SEGS[c.key]).length, tot = all.length + done;
+      return `<h2 class="rv-h">مراجعة كل المقاطع المختارة (${AR(done)} من ${AR(tot)})</h2>
+      <div class="rv-prog"><span style="width:${tot ? Math.round(done / tot * 100) : 0}%"></span></div>
+      <p class="rv-tip">كل مقاطع الموقع الحالية، مرتبة على المصحف. افتح المقطع وشوفه في المصحف، ثم «اعتمد كما هو» أو عدّله أو احذفه. ما تعتمده ينتقل لقراراتك.</p>
+      ${all.length ? `<details class="rv-more"><summary>عرض القائمة (${AR(all.length)})</summary><div class="rv-list">${all.map(c => `<a class="rv-row" href="#/review/${c.key}"><b>${esc(rangeLabel(c.r[0][0], c.r[0][1]))} | ${esc(rangeLabel(c.r[1][0], c.r[1][1]))}</b><span>الأولى ${AR(c.p[0])} · الثانية ${AR(c.p[1])} وجه${c.reads ? " · يوافق تلاوة في الحرمين" : ""}</span></a>`).join("")}</div></details>` : `<div class="empty">راجعتم كل المقاطع.</div>`}`;
+    })()}
     <h2 class="rv-h">تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</h2>
     ${pend.length ? `<div class="rv-list">${pend.map(x => { const it = ITEMS.get(x.key); return it ? `<a class="rv-row" href="#/review/${x.key}">
       <b>${esc(it.title)}</b><span>الحالي: ${fmt([it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]])} <small>(${AR(it.p[0])} / ${AR(it.p[1])})</small></span>
@@ -1962,7 +1973,14 @@ function viewReviewEdit(key) {
   const s2 = document.getElementById("rvSave2"); if (s2) s2.onclick = () => document.getElementById("rvSave").click();
   const pb = document.getElementById("rvProp"); if (pb) pb.onclick = () => { v.r = rq.prop.slice(); v.dirty = true; viewReviewEdit(key); };
   const cb = document.getElementById("rvCur"); if (cb) cb.onclick = () => { v.r = cur.slice(); v.dirty = true; viewReviewEdit(key); };
-  const done = msg => { v.dirty = false; ui.rv = null; toast(msg); location.hash = "#/review"; };
+  const done = msg => {
+    v.dirty = false; ui.rv = null; toast(msg);
+    // في مراجعة الكل أو قائمة الحرمين: ننتقل للتالي مباشرة
+    const rk = new Set(REVIEW.map(x => x.key));
+    const nextCard = !isNew && it && it.orig ? CARDS.find(c => c.orig && !SEGS[c.key] && !rk.has(c.key) && c.r[0][0] > it.r[0][0]) : null;
+    const nextHar = harQ ? HAR_Q.find(h => !harDone(h) && h.full[0] > harQ.full[0]) : null;
+    location.hash = nextCard ? "#/review/" + nextCard.key : nextHar ? "#/review/" + nextHar.key : "#/review";
+  };
   const save = async (d, msg) => {
     try { await window.cloud.saveSeg(d.id, d); applySeg(d.id, d); sortCards(); done(msg); }
     catch (e) { toast(window.cloud.msg(e)); }
