@@ -329,7 +329,7 @@ body.dark .hero-arch { opacity: .08; }
 .rk-full .rk-range { font-size: 19px; }
 .split-note { font-size: 12px; color: var(--muted); margin-top: -6px; }
 .tag.har { background: var(--primary); color: var(--on-primary); }
-/* مصدر المقطع: يميّز اختيار الموقع عن تلاوات الحرمين عن اقتراحات الأئمة */
+/* مصدر المقطع: يميّز المقاطع المختارة عن تلاوات الحرمين عن اقتراحات الأئمة */
 .qcard.q-site { border-top: 5px solid #b8955a; } .qcard.q-har { border-top: 5px solid #1f6b52; } .qcard.q-imam { border-top: 5px solid #3b6ea5; }
 .src-b { display: inline-flex; width: fit-content; justify-self: start; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; margin: -4px 0 12px; padding: 5px 14px; border-radius: 999px; color: #fff; }
 .src-b svg { width: 15px; height: 15px; }
@@ -1182,7 +1182,7 @@ function viewHome() {
 
 const LEN_CHIPS = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة" }, { v: "m", l: "متوسطة" }, { v: "l", l: "طويلة" }];
 // للورقة: المقدار التقريبي للركعتين معًا
-const SRC = { site: ["s-site", "من اختيار الموقع"], har: ["s-har", "من تلاوات الحرمين"], imam: ["s-imam", "من اقتراحات الأئمة"] };
+const SRC = { site: ["s-site", "مقاطع مختارة"], har: ["s-har", "من تلاوات الحرمين"], imam: ["s-imam", "من اقتراحات الأئمة"] };
 const SRC_IC = { site: "i-mihrab", har: "i-kaaba", imam: "i-scroll" };
 const srcBadge = k => `<div class="src-b ${SRC[k][0]}">${icon(SRC_IC[k])}${SRC[k][1]}</div>`;
 const LEN_SHEET = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة", n: "أقل من وجه" }, { v: "m", l: "متوسطة", n: "وجه إلى وجه ونصف" }, { v: "l", l: "طويلة", n: "قرابة وجهين فأكثر" }];
@@ -1190,7 +1190,7 @@ const LEN_SHEET = [{ v: "all", l: "الكل" }, { v: "s", l: "قصيرة", n: "�
 function viewSalah() {
   const items = CARDS.filter(c => ui.salahLen === "all" || c.cls === ui.salahLen);
   app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>${TL("segs", "المقاطع المقترحة", "56px")}</h1><p>مقاطع من اختيار الموقع، موزعة على ركعتين ويُراعى فيها المعنى، ومرتبة بحسب ترتيب المصحف. وإن وافق المقطع تلاوة في الحرمين ذكرنا من قرأه.</p></div>
+    <div class="page-head"><h1>${TL("segs", "المقاطع المقترحة", "56px")}</h1><p>مقاطع مختارة، موزعة على ركعتين ويُراعى فيها المعنى، ومرتبة بحسب ترتيب المصحف. وإن وافق المقطع تلاوة في الحرمين ذكرنا من قرأه.</p></div>
     <div class="filters"><div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.salahLen, "len")}</div></div>
     <div class="count">${cnt(items.length, "maq")}</div>
     ${listHTML(items, "لا توجد مقاطع.", ui.salahLimit)}
@@ -1890,7 +1890,7 @@ function viewReviewEdit(key) {
   const fmtD = d => d ? new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { dateStyle: "medium" }).format(d) : "";
   app.innerHTML = `<div class="wrap" style="max-width:760px">
     <div class="reader-head"><a class="back" href="#/review">${icon("i-prev")} المراجعة</a><h1>${propQ ? "اقتراح من زائر" : harQ ? esc(harQ.title) : pendD ? "مقطع جديد ينتظر الاعتماد" : isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
-    ${propQ ? `<div class="rv-info"><div class="rv-prop pq"><small>اقتراح شخص من زوار الموقع، وليس من اختيار الموقع</small><b>${fmt(propQ.r)}</b>
+    ${propQ ? `<div class="rv-info"><div class="rv-prop pq"><small>اقتراح شخص من زوار الموقع</small><b>${fmt(propQ.r)}</b>
       <span>من: ${esc(propQ.name || "بدون اسم")}${propQ.email ? ` · ${esc(propQ.email)}` : ""} · ${fmtD(propQ.date)}</span>
       <span>${propQ.show && propQ.name ? "يريد ذكر اسمه مع المقطع" : "لا يريد ذكر اسمه"}</span>${propQ.note ? `<p class="pq-note">${esc(propQ.note)}</p>` : ""}</div></div>` : ""}
     ${harQ ? `<div class="rv-info"><div class="rv-prop"><small>من تلاوات الحرمين</small><b>${esc(harQ.title)} · ${amount(harQ.total)}</b><span>قرأها: ${harQ.im.slice(0, 4).map(i => esc(IMAMS[i])).join("، ")}${harQ.im.length > 4 ? "، وغيرهم" : ""} · ${times(harQ.reads)}</span><span>${v.touched ? "" : "<b>حدد موضع بداية الركعة الثانية</b>: اختر «بداية ٢» ثم اضغط على أول كلمة منها في المصحف."}</span></div></div>` : ""}
