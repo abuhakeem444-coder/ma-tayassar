@@ -905,6 +905,8 @@ const HAR_Q = (() => {
     });
   return out.sort((x, y) => x.full[0] - y.full[0]);
 })();
+// موضع بداية الركعة الثانية المقترح لكل تلاوة في القائمة، اخترناه على تمام المعنى، وينتظر مراجعة المشرف
+const HQ_PROP = {"50.67":64,"130.147":141,"183.188":186,"189.194":193,"293.309":306,"306.312":310,"448.460":456,"482.492":488,"550.562":556,"557.571":567,"572.579":577,"662.668":666,"669.675":674,"674.682":680,"695.708":703,"719.734":728,"735.749":745,"777.788":784,"847.861":859,"906.915":912,"916.928":924,"954.963":961,"1080.1094":1091,"1125.1139":1132,"1140.1152":1147,"1149.1157":1156,"1272.1285":1279,"1284.1289":1288,"1324.1334":1331,"1369.1377":1376,"1374.1383":1381,"1416.1427":1424,"1473.1488":1481,"1485.1496":1495,"1497.1507":1504,"1541.1555":1549,"1556.1567":1566,"1707.1720":1714,"1802.1826":1817,"1886.1900":1898,"1901.1913":1910,"1936.1942":1941,"1977.1989":1984,"2011.2019":2016,"2020.2028":2026,"2051.2058":2057,"2462.2482":2475,"2503.2512":2508,"2560.2574":2569,"2583.2594":2590,"2695.2716":2705,"2809.2816":2813,"2983.2999":2995,"3107.3158":3139,"3139.3158":3152,"3280.3293":3289,"3308.3326":3319,"3367.3374":3372,"3375.3384":3380,"3403.3408":3406,"3449.3468":3462,"3462.3468":3466,"3520.3532":3528,"3639.3659":3651,"3674.3683":3678,"3788.3848":3827,"3996.4016":4010,"4058.4067":4064,"4110.4123":4117,"4145.4152":4150,"4153.4163":4160,"4196.4210":4201,"4339.4346":4344,"4370.4397":4387,"4484.4492":4490,"4493.4499":4496,"4522.4528":4526,"4529.4537":4535,"4630.4651":4641,"4810.4815":4814,"4886.4900":4896,"5005.5052":5035,"5053.5074":5066,"5095.5103":5100,"5111.5125":5117,"5126.5135":5134,"5209.5216":5213,"5217.5228":5224,"5323.5374":5360,"5447.5474":5466,"5475.5494":5494};
 const harDone = h => Object.values(SEGS).some(d => d.r && d.r[0] === h.full[0] && d.r[3] === h.full[1]);
 function applySeg(key, d) {
   SEGS[key] = d;
@@ -1814,7 +1816,7 @@ function viewReview(arg) {
     ${ui.props ? (props.length ? `<div class="rv-list">${props.map(x => `<a class="rv-row pq" href="#/review/q${x.id}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>من: ${esc(x.name || "بدون اسم")} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>` : `<div class="empty">ما فيه اقتراحات جديدة.</div>`) : `<p class="rv-tip">جارٍ التحميل…</p>`}
     ${added.length ? `<h2 class="rv-h">مقاطع جديدة تنتظر الاعتماد (${AR(added.length)})</h2><div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div>` : ""}
     ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<h2 class="rv-h">لإكمال القرآن: من تلاوات الحرمين (${AR(q.length)})</h2>
-      <p class="rv-tip">مواضع من القرآن ليس لها مقاطع بعد، ولكل موضع تلاوة قرأها أئمة الحرمين كاملة، بدايتها ونهايتها من اختيارهم. افتح المقطع وحدد موضع بداية الركعة الثانية، ثم اعتمده فيظهر في المقاطع المقترحة.</p>
+      <p class="rv-tip">مواضع من القرآن ليس لها مقاطع بعد، ولكل موضع تلاوة قرأها أئمة الحرمين كاملة، بدايتها ونهايتها من اختيارهم، ومعها تقسيم مقترح على ركعتين. افتح المقطع، وراجع التقسيم في المصحف، ثم اعتمده أو عدّله، فيظهر في المقاطع المقترحة.</p>
       <details class="rv-more"><summary>عرض القائمة</summary><div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>` : ""; })()}
     <h2 class="rv-h">تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</h2>
     ${pend.length ? `<div class="rv-list">${pend.map(x => { const it = ITEMS.get(x.key); return it ? `<a class="rv-row" href="#/review/${x.key}">
@@ -1930,8 +1932,8 @@ function viewReviewEdit(key) {
   if (!isNew && !it) { app.innerHTML = `<div class="wrap"><div class="empty">المقطع غير موجود. <a href="#/review">رجوع</a></div></div>`; return; }
   const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
   if (!ui.rv || ui.rv.key !== key) {
-    const start = propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
-    ui.rv = { key, r: start, act: harQ ? 2 : 1, dirty: false, touched: !harQ };
+    const start = propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = HQ_PROP[a + "." + b] || a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
+    ui.rv = { key, r: start, act: harQ ? 2 : 1, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
   }
   const v = ui.rv, sp = segPicker(v);
   const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
@@ -1942,7 +1944,7 @@ function viewReviewEdit(key) {
     ${propQ ? `<div class="rv-info"><div class="rv-prop pq"><small>اقتراح شخص من زوار الموقع</small><b>${fmt(propQ.r)}</b>
       <span>من: ${esc(propQ.name || "بدون اسم")}${propQ.email ? ` · ${esc(propQ.email)}` : ""} · ${fmtD(propQ.date)}</span>
       <span>${propQ.show && propQ.name ? "يريد ذكر اسمه مع المقطع" : "لا يريد ذكر اسمه"}</span>${propQ.note ? `<p class="pq-note">${esc(propQ.note)}</p>` : ""}</div></div>` : ""}
-    ${harQ ? `<div class="rv-info"><div class="rv-prop"><small>من تلاوات الحرمين</small><b>${esc(harQ.title)} · ${amount(harQ.total)}</b><span>قرأها: ${harQ.im.slice(0, 4).map(i => esc(IMAMS[i])).join("، ")}${harQ.im.length > 4 ? "، وغيرهم" : ""} · ${times(harQ.reads)}</span><span>${v.touched ? "" : "<b>حدد موضع بداية الركعة الثانية</b>: اختر «بداية ٢» ثم اضغط على أول كلمة منها في المصحف."}</span></div></div>` : ""}
+    ${harQ ? `<div class="rv-info"><div class="rv-prop"><small>من تلاوات الحرمين</small><b>${esc(harQ.title)} · ${amount(harQ.total)}</b><span>قرأها: ${harQ.im.slice(0, 4).map(i => esc(IMAMS[i])).join("، ")}${harQ.im.length > 4 ? "، وغيرهم" : ""} · ${times(harQ.reads)}</span><span>${HQ_PROP[harQ.full[0] + "." + harQ.full[1]] ? `<b>التقسيم المقترح:</b> الركعة الثانية من «${esc(rangeLabel(HQ_PROP[harQ.full[0] + "." + harQ.full[1]], harQ.full[1]))}». راجعه في المصحف تحت، واعتمده أو غيّر موضع الفصل.` : v.touched ? "" : "<b>حدد موضع بداية الركعة الثانية</b>: اختر «بداية ٢» ثم اضغط على أول كلمة منها في المصحف."}</span></div></div>` : ""}
     ${cur ? `<div class="rv-info"><div><small>الحالي</small><b>${fmt(cur)}</b><span>${AR(faces(cur[0], cur[1]))} / ${AR(faces(cur[2], cur[3]))} وجه</span></div>
       ${rq ? `<div class="rv-prop"><small>المقترح</small><b>${fmt(rq.prop)}</b><span>${esc(rq.why)}</span></div>` : ""}</div>` : ""}
     <div class="rv-edit">${sp.sum}${sp.pts}
