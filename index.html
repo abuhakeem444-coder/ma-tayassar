@@ -1857,7 +1857,7 @@ function viewPropose() {
     </form></div>`;
   const keep = () => { v.note = document.getElementById("ppNote").value; v.name = document.getElementById("ppName").value; v.show = document.getElementById("ppShow").checked; };
   ["ppNote", "ppName", "ppShow"].forEach(id => document.getElementById(id).oninput = keep);
-  bindSegPicker(v, () => { keep(); viewPropose(); }, false);
+  bindSegPicker(v, () => { keep(); viewPropose(); });
   document.getElementById("ppForm").onsubmit = async e => {
     e.preventDefault(); keep();
     const b = document.getElementById("ppSend");
