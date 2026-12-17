@@ -1703,7 +1703,7 @@ async function renderMushaf(it) {
     const focusBar = two && !it.view ? `<div class="m-focus"><div class="seg" role="group" aria-label="إظهار"><button data-mf="0" aria-pressed="true">الكل</button><button data-mf="1" aria-pressed="false">الأولى</button><button data-mf="2" aria-pressed="false">الثانية</button></div></div>` : "";
     box.innerHTML = `${focusBar}<div class="m-sum"><h3 id="mTot">المقدار في مصحف المدينة: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}</h3>
       ${rows}<div class="m-scale">${bar}</div><div class="m-scale-ticks">${ticks}</div>
-      <small>${two ? "المظلَّل بالذهبي: الركعة الأولى، وبالأزرق: الركعة الثانية. والرقم على الهامش بداية كل ركعة، والخط الأزرق في السطر موضع بدء الثانية. " : ""}الوجه خمسة عشر سطرًا، فنصف الوجه نحو سبعة أسطر ونصف.</small></div>${html}`;
+      <small>${two ? "المظلَّل بالأخضر: الركعة الأولى، وبالأزرق: الركعة الثانية. والرقم على الهامش بداية كل ركعة، والخط الأزرق في السطر موضع بدء الثانية. " : ""}الوجه خمسة عشر سطرًا، فنصف الوجه نحو سبعة أسطر ونصف.</small></div>${html}`;
     fitMushaf(box);
     const totLine = k => k ? `الركعة ${k === 1 ? "الأولى" : "الثانية"}: ${linesWord(cnt[k - 1])}${halfNote(cnt[k - 1]) ? ` <small>(${halfNote(cnt[k - 1])})</small>` : ""}`
       : `المقدار في مصحف المدينة: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}`;
