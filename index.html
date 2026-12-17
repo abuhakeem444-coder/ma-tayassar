@@ -199,6 +199,11 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
 .har-split .hs-t { font-weight: 700; width: 100%; } .har-split .hs-r { display: inline-flex; align-items: center; gap: 6px; }
 .har-split i { width: 10px; height: 10px; border-radius: 3px; } .har-split i.r1 { background: var(--rk1); } .har-split i.r2 { background: var(--rk2); }
 .har-split .hs-go { margin-inline-start: auto; color: var(--primary); font-weight: 700; }
+.clog { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.clog-i { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; position: relative; }
+.clog-i p { margin: 0; font-size: 15px; line-height: 1.8; } .clog-i time { font-size: 12.5px; color: var(--muted); }
+.clog-new { justify-self: start; font-size: 11.5px; font-weight: 700; padding: 1px 9px; border-radius: 99px; background: var(--primary); color: var(--on-primary); }
+.rv-clog { display: inline-block; font-size: 14px; color: var(--primary); margin: 6px 2px 0; }
 .read-note { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--accent); margin: 4px 0 2px; }
 .read-note .icon { width: 14px; height: 14px; }
 .mk-read { margin-inline-start: 0; }
@@ -925,6 +930,32 @@ const harMatch = c => {
   if (h && !c.removed) h.split = c;   // التلاوة لها نسخة مقسومة على ركعتين
 };
 CARDS.forEach(harMatch);
+
+
+/* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
+// كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
+const CHANGELOG = [
+  ["2026-12-17T17:45", "صفحة «سجل تعديلات الموقع» للمشرفين، فيها كل تعديل على الموقع ووقته", "#/changelog"],
+  ["2026-12-17T17:33", "صفحة الأجزاء تفتح على «المقاطع المقترحة» أولًا، وبطاقة تلاوة الحرمين تدل على نسختها المقسومة إن اعتُمدت", "#/juz/26"],
+  ["2026-12-17T16:53", "تصحيح شرح ألوان المصحف: الركعة الأولى بالأخضر، والثانية بالأزرق", "#/salah"],
+  ["2026-12-16T23:52", "في المراجعة: اسم صاحب كل قرار (حكيم أو خالد)، والقرارات السابقة لخالد", "#/review"],
+  ["2026-12-16T23:43", "في «قراراتك»: وقت كل قرار، والأحدث أولًا", "#/review"],
+  ["2026-12-16T23:35", "شريط أعلى الصفحات للمشرفين فقط: آخر اعتماد ووقته وصاحبه", ""],
+  ["2026-12-16T19:43", "رسالة شكر لخالد تظهر له مرة واحدة", ""],
+  ["2026-12-16T16:33", "في المراجعة: بيان مصدر المقطع (الحرمين أو مختار)، وقفل بداية تلاوات الحرمين ونهايتها", "#/review"],
+  ["2026-12-16T15:59", "مراجعة كل المقاطع المختارة مع شريط تقدم، والانتقال للمقطع التالي بعد الاعتماد", "#/review"],
+  ["2026-12-16T15:50", "٩١ تلاوة من الحرمين لإكمال القرآن، ومعها تقسيم مقترح ينتظر المراجعة", "#/review"],
+  ["2026-12-16T08:59", "زر «اعتمد» ثابت في الشريط فوق المصحف في صفحة المراجعة", "#/review"],
+];
+function viewChangelog() {
+  const st = window.cloudState || {};
+  if (!st.editor) { app.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>سجل تعديلات الموقع</h1></div><div class="acct"><p>${window.cloud ? "هذه الصفحة للمشرفين فقط." : "جارٍ التحميل…"}</p>${window.cloud && !st.user ? `<a class="btn btn-primary" href="#/account">تسجيل الدخول</a>` : ""}</div></div>`; return; }
+  const fmt = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" });
+  app.innerHTML = `<div class="wrap" style="max-width:640px">
+    <div class="page-head"><h1>سجل تعديلات الموقع</h1><p>كل ما يتغير في الموقع، الأحدث أولًا. اضغط على التعديل لتفتح مكانه.</p></div>
+    <ol class="clog">${CHANGELOG.map(([t, d, h], i) => { const dt = new Date(t + ":00+03:00");
+      return `<li><${h ? `a href="${h}"` : "div"} class="clog-i">${i === 0 ? `<span class="clog-new">جديد</span>` : ""}<p>${esc(d)}</p><time>${relTimeAR(dt)} · ${fmt.format(dt)}</time></${h ? "a" : "div"}></li>`; }).join("")}</ol></div>`;
+}
 
 /* ---------- رسالة شكر تظهر مرة واحدة لمشرف بعينه ---------- */
 const THANKS = { "khaledwy1169@gmail.com": { id: "kh1", title: "يا مدير المبرمجين", body: "جزاك الله خير الجزاء على ما بذلت في مراجعة المقاطع وتدقيقها، وجعله في ميزان حسناتك، ونفع به الأئمة والمأمومين.", sign: "أخوك حكيم" } };
@@ -1779,7 +1810,7 @@ function updateAcctBtn() {
   if (!u && d) d.remove();
   b.setAttribute("aria-label", u ? "حسابك (مسجَّل الدخول)" : "تسجيل الدخول");
 }
-window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); if (pg === "admin") viewAdmin(); if (pg === "review" && !(ui.rv && ui.rv.dirty)) viewReview(location.hash.split("/")[2]); if (pg === "propose") viewPropose(); if (pg === "mine") viewMine(); });
+window.addEventListener("cloud", () => { updateAcctBtn(); const pg = location.hash.split("/")[1]; if (pg === "account") viewAccount(); if (pg === "admin") viewAdmin(); if (pg === "review" && !(ui.rv && ui.rv.dirty)) viewReview(location.hash.split("/")[2]); if (pg === "propose") viewPropose(); if (pg === "mine") viewMine(); if (pg === "changelog") viewChangelog(); });
 function viewAccount() {
   const st = window.cloudState || {}, u = st.user, c = cloud();
   let body;
@@ -1790,7 +1821,7 @@ function viewAccount() {
       <a class="btn btn-secondary" href="#/favs">${icon("i-bookmark")} محفوظاتك</a>
       <a class="btn btn-secondary" href="#/mine">قراءاتي وأجزائي المتقنة</a>
       <a class="btn btn-secondary" href="#/propose">اقترح مقطعًا</a>
-      ${st.editor ? `<a class="btn btn-primary" href="#/review">مراجعة المقاطع</a>` : ""}
+      ${st.editor ? `<a class="btn btn-primary" href="#/review">مراجعة المقاطع</a><a class="btn btn-secondary" href="#/changelog">سجل تعديلات الموقع</a>` : ""}
       ${st.admin ? `<a class="btn btn-secondary" href="#/admin">الاقتراحات (لوحة الإدارة)</a>` : ""}
       <button class="btn btn-secondary" id="aOut">تسجيل الخروج</button>
     </div>
@@ -1917,7 +1948,7 @@ function viewReview(arg) {
   const tFmt = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد معتمد" };
   const lastBox = SEG_LAST ? `<div class="rv-last">آخر عملية: ${whoTag((SEGS[SEG_LAST.id] || {}).u)} <b>${ST_VERB[SEG_LAST.st] || "تحديث"}</b> ${(() => { const it = ITEMS.get(SEG_LAST.id); const d = SEGS[SEG_LAST.id]; return it ? "«" + esc(it.r.map(r => rangeLabel(r[0], r[1])).join(" | ")) + "»" : d && d.r ? "«" + esc(rangeLabel(d.r[0], d.r[3])) + "»" : ""; })()} · ${relTimeAR(SEG_LAST.at)}</div>` : "";
-  wrap(`${lastBox}<div class="page-head"><h1>مراجعة المقاطع</h1><p>افتح المقطع، وشوفه في المصحف، واعتمد المقترح أو عدّل الحدود بنفسك. ما تعتمده يظهر في الموقع مباشرة.</p></div>
+  wrap(`${lastBox}<a class="rv-clog" href="#/changelog">سجل تعديلات الموقع ←</a><div class="page-head"><h1>مراجعة المقاطع</h1><p>افتح المقطع، وشوفه في المصحف، واعتمد المقترح أو عدّل الحدود بنفسك. ما تعتمده يظهر في الموقع مباشرة.</p></div>
     <h2 class="rv-h">اقتراحات الزوار ${props.length ? `(${AR(props.length)})` : ""}</h2>
     ${ui.props ? (props.length ? `<div class="rv-list">${props.map(x => `<a class="rv-row pq" href="#/review/q${x.id}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>من: ${esc(x.name || "بدون اسم")} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>` : `<div class="empty">ما فيه اقتراحات جديدة.</div>`) : `<p class="rv-tip">جارٍ التحميل…</p>`}
     ${added.length ? `<h2 class="rv-h">مقاطع جديدة تنتظر الاعتماد (${AR(added.length)})</h2><div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div>` : ""}
@@ -2197,6 +2228,7 @@ function route() {
     case "review": viewReview(arg); break;
     case "propose": viewPropose(); break;
     case "mine": viewMine(); break;
+    case "changelog": viewChangelog(); break;
     case "search": viewSearch(arg); break;
     case "read": viewRead(decodeURIComponent(arg || "")); break;
     default: viewHome();
