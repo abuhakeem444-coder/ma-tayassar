@@ -248,6 +248,7 @@ a.mine-tg { color: var(--primary); }
 .rv-unlock { justify-self: start; font: inherit; font-size: 13px; background: none; border: 0; color: var(--primary); text-decoration: underline; cursor: pointer; padding: 0; }
 .rv-pt.locked { opacity: .75; } .rv-lockv { font-size: 14px; padding: 6px 4px; }
 .rv-acts button:disabled { opacity: .5; }
+.rv-juzs { display: grid; gap: 4px; } .rv-juzs summary span { color: var(--muted); font-weight: 500; }
 .rv-prog { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 4px 0 8px; }
 .rv-prog span { display: block; height: 100%; background: var(--primary); }
 .rv-more summary { cursor: pointer; color: var(--primary); font-weight: 700; margin: 4px 0 10px; }
@@ -845,7 +846,7 @@ function amount(p) {
   return `نحو ${fw}${r ? " و" + QW[r] : ""}`;
 }
 /* العدد والمعدود: ١ مقطع، ٢ مقطعان، ٣–١٠ مقاطع، ١١ فأكثر مقطعًا */
-const WORDS = { aya: ["آية واحدة", "آيتان", "آيات", "آية"], maq: ["مقطع واحد", "مقطعان", "مقاطع", "مقطعًا"], had: ["حديث واحد", "حديثان", "أحاديث", "حديثًا"], riw: ["رواية واحدة", "روايتان", "روايات", "رواية"] };
+const WORDS = { aya: ["آية واحدة", "آيتان", "آيات", "آية"], maq: ["مقطع واحد", "مقطعان", "مقاطع", "مقطعًا"], had: ["حديث واحد", "حديثان", "أحاديث", "حديثًا"], riw: ["رواية واحدة", "روايتان", "روايات", "رواية"], tel: ["تلاوة واحدة", "تلاوتان", "تلاوات", "تلاوة"] };
 function cnt(n, k) { const w = WORDS[k]; if (n === 1) return w[0]; if (n === 2) return w[1]; const m = n % 100; return `${AR(n)} ${m >= 3 && m <= 10 ? w[2] : w[3]}`; }
 const pagesLabel = pg => pg[0] === pg[1] ? `ص ${AR(pg[0])}` : `ص ${AR(pg[0])}–${AR(pg[1])}`;
 
@@ -935,6 +936,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-17T17:55", "تبويب «تلاوات الحرمين» في صفحة الأجزاء يعرض المقسومة فقط، وكل التلاوات التي لم تُقسّم صارت في صفحة المراجعة مقسّمة على الأجزاء", "#/review"],
   ["2026-12-17T17:45", "صفحة «سجل تعديلات الموقع» للمشرفين، فيها كل تعديل على الموقع ووقته", "#/changelog"],
   ["2026-12-17T17:33", "صفحة الأجزاء تفتح على «المقاطع المقترحة» أولًا، وبطاقة تلاوة الحرمين تدل على نسختها المقسومة إن اعتُمدت", "#/juz/26"],
   ["2026-12-17T16:53", "تصحيح شرح ألوان المصحف: الركعة الأولى بالأخضر، والثانية بالأزرق", "#/salah"],
@@ -1010,6 +1012,9 @@ const HAR_Q = (() => {
 })();
 // موضع بداية الركعة الثانية المقترح لكل تلاوة في القائمة، اخترناه على تمام المعنى، وينتظر مراجعة المشرف
 const HQ_PROP = {"50.67":64,"130.147":141,"183.188":186,"189.194":193,"293.309":306,"306.312":310,"448.460":456,"482.492":488,"550.562":556,"557.571":567,"572.579":577,"662.668":666,"669.675":674,"674.682":680,"695.708":703,"719.734":728,"735.749":745,"777.788":784,"847.861":859,"906.915":912,"916.928":924,"954.963":961,"1080.1094":1091,"1125.1139":1132,"1140.1152":1147,"1149.1157":1156,"1272.1285":1279,"1284.1289":1288,"1324.1334":1331,"1369.1377":1376,"1374.1383":1381,"1416.1427":1424,"1473.1488":1481,"1485.1496":1495,"1497.1507":1504,"1541.1555":1549,"1556.1567":1566,"1707.1720":1714,"1802.1826":1817,"1886.1900":1898,"1901.1913":1910,"1936.1942":1941,"1977.1989":1984,"2011.2019":2016,"2020.2028":2026,"2051.2058":2057,"2462.2482":2475,"2503.2512":2508,"2560.2574":2569,"2583.2594":2590,"2695.2716":2705,"2809.2816":2813,"2983.2999":2995,"3107.3158":3139,"3139.3158":3152,"3280.3293":3289,"3308.3326":3319,"3367.3374":3372,"3375.3384":3380,"3403.3408":3406,"3449.3468":3462,"3462.3468":3466,"3520.3532":3528,"3639.3659":3651,"3674.3683":3678,"3788.3848":3827,"3996.4016":4010,"4058.4067":4064,"4110.4123":4117,"4145.4152":4150,"4153.4163":4160,"4196.4210":4201,"4339.4346":4344,"4370.4397":4387,"4484.4492":4490,"4493.4499":4496,"4522.4528":4526,"4529.4537":4535,"4630.4651":4641,"4810.4815":4814,"4886.4900":4896,"5005.5052":5035,"5053.5074":5066,"5095.5103":5100,"5111.5125":5117,"5126.5135":5134,"5209.5216":5213,"5217.5228":5224,"5323.5374":5360,"5447.5474":5466,"5475.5494":5494};
+// كل تلاوة من الحرمين تصلح للتقسيم ولم تُقسّم بعد
+const harSplittable = h => h.total >= 0.5 && h.full[1] - h.full[0] >= 4;
+const harTodo = () => HAR.filter(h => harSplittable(h) && !(h.split && !h.split.removed) && !harDone(h));
 const harDone = h => Object.values(SEGS).some(d => d.r && d.r[0] === h.full[0] && d.r[3] === h.full[1]);
 function applySeg(key, d) {
   // قرار حفظه المستخدم الآن (بلا وقت من الخادم): وقته الآن وصاحبه هو. القرارات المحمّلة تبقى كما حُفظت
@@ -1392,7 +1397,7 @@ const JUZ_CATS = [
   { v: "sun", l: "السنة", ic: "i-scroll", len: false },
 ];
 function juzItems(sel, cat) {
-  if (cat === "har") return HAR.filter(c => c.juz === sel && (ui.juzIm < 0 || c.im.includes(ui.juzIm)));
+  if (cat === "har") return HAR.filter(c => c.juz === sel && c.split && !c.split.removed && (ui.juzIm < 0 || c.im.includes(ui.juzIm)));
   if (cat === "seg") return CARDS.filter(c => c.juz === sel);
   if (cat === "sun") return NB.filter(n => n.r.length && juzSpan(n).has(sel));
   return OCC.filter(o => juzSpan(o).has(sel));
@@ -1405,7 +1410,8 @@ function viewJuz(sel) {
     const all = juzItems(sel, cat.v);
     let items = cat.len && ui.juzLen !== "all" ? all.filter(c => c.cls === ui.juzLen) : all;
     if (cat.v === "har" && ui.juzSort === "top") items = byTop(items, ui.juzIm);
-    const note = cat.v === "sun" ? `<p class="section-sub">قراءة النبي ﷺ توقيف وسماع، فلا تُصنّف بالمقدار.</p>`
+    const harLeft = cat.v === "har" ? HAR.filter(c => c.juz === sel && !(c.split && !c.split.removed)).length : 0;
+    const note = cat.v === "har" ? `<p class="section-sub">تلاوات من الحرمين قسّمها المشرفون على ركعتين. وبقي في هذا الجزء ${cnt(harLeft, "tel")} لم تُقسّم بعد، تجدها كاملة في صفحة <a href="#/haramain">الحرمين</a>.</p>` : cat.v === "sun" ? `<p class="section-sub">قراءة النبي ﷺ توقيف وسماع، فلا تُصنّف بالمقدار.</p>`
       : "";
     list = `<div class="juz-list" id="juzList">
       <h2>الجزء ${AR(sel)}</h2>
@@ -1938,6 +1944,11 @@ function viewReview(arg) {
   }
   if (arg) return viewReviewEdit(decodeURIComponent(arg));
   ui.rv = null;
+  setTimeout(() => app.querySelectorAll("[data-hj]").forEach(d => d.addEventListener("toggle", () => {
+    const box = d.querySelector(".rv-list"); if (!d.open || box.childElementCount) return;
+    box.innerHTML = harTodo().filter(h => h.juz === +d.dataset.hj).sort((x, y) => y.reads - x.reads)
+      .map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>🟢 من الحرمين · ${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("");
+  })), 0);
   const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
   const added = Object.entries(SEGS).filter(([, d]) => d.st === "pend");
   if (!ui.props && !ui.propsLoading) { ui.propsLoading = true; c.listProposals().then(l => { ui.props = l; ui.propsLoading = false; if (location.hash === "#/review") viewReview(); }).catch(() => { ui.props = []; ui.propsLoading = false; }); }
@@ -1963,6 +1974,13 @@ function viewReview(arg) {
       <div class="rv-prog"><span style="width:${tot ? Math.round(done / tot * 100) : 0}%"></span></div>
       <p class="rv-tip">كل مقاطع الموقع الحالية، مرتبة على المصحف. افتح المقطع وشوفه في المصحف، ثم «اعتمد كما هو» أو عدّله أو احذفه. ما تعتمده ينتقل لقراراتك.</p>
       ${all.length ? `<details class="rv-more"><summary>عرض القائمة (${AR(all.length)})</summary><div class="rv-list">${all.map(c => `<a class="rv-row" href="#/review/${c.key}"><b>${esc(rangeLabel(c.r[0][0], c.r[0][1]))} | ${esc(rangeLabel(c.r[1][0], c.r[1][1]))}</b><span>${c.har ? "🟢 من الحرمين" : "🟤 مختار"} · الأولى ${AR(c.p[0])} · الثانية ${AR(c.p[1])} وجه</span></a>`).join("")}</div></details>` : `<div class="empty">راجعتم كل المقاطع.</div>`}`;
+    })()}
+    ${(() => {
+      const todo = harTodo(); if (!todo.length) return "";
+      const byJ = {}; todo.forEach(h => (byJ[h.juz] = byJ[h.juz] || []).push(h));
+      return `<h2 class="rv-h">كل تلاوات الحرمين التي لم تُقسّم (${AR(todo.length)})</h2>
+      <p class="rv-tip">مقسّمة على الأجزاء، والأكثر قراءة أولًا. كل تلاوة تقسّمونها تظهر في تبويب الحرمين بصفحة الأجزاء، وفي المقاطع المقترحة.</p>
+      <div class="rv-juzs">${Object.keys(byJ).map(j => `<details class="rv-more" data-hj="${j}"><summary>الجزء ${AR(+j)} <span>(${AR(byJ[j].length)})</span></summary><div class="rv-list"></div></details>`).join("")}</div>`;
     })()}
     <h2 class="rv-h">تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</h2>
     ${pend.length ? `<div class="rv-list">${pend.map(x => { const it = ITEMS.get(x.key); return it ? `<a class="rv-row" href="#/review/${x.key}">
@@ -2071,7 +2089,7 @@ function viewPropose() {
 }
 function viewReviewEdit(key) {
   const pendD = SEGS[key] && SEGS[key].st === "pend" ? SEGS[key] : null;
-  const harQ = key[0] === "h" ? HAR_Q.find(h => h.key === key) : null;
+  const harQ = key[0] === "h" ? (HAR_Q.find(h => h.key === key) || (ITEMS.get(key) && ITEMS.get(key).type === "har" ? ITEMS.get(key) : null)) : null;
   const propQ = key[0] === "q" ? (ui.props || []).find(x => "q" + x.id === key) : null;
   if (key[0] === "q" && !propQ) { location.hash = "#/review"; return; }
   const isNew = key === "new" || !!pendD || !!harQ || !!propQ;
@@ -2122,7 +2140,8 @@ function viewReviewEdit(key) {
     // في مراجعة الكل أو قائمة الحرمين: ننتقل للتالي مباشرة
     const rk = new Set(REVIEW.map(x => x.key));
     const nextCard = !isNew && it && it.orig ? CARDS.find(c => c.orig && !SEGS[c.key] && !rk.has(c.key) && c.r[0][0] > it.r[0][0]) : null;
-    const nextHar = harQ ? HAR_Q.find(h => !harDone(h) && h.full[0] > harQ.full[0]) : null;
+    const nextHar = !harQ ? null : HAR_Q.includes(harQ) ? HAR_Q.find(h => !harDone(h) && h.full[0] > harQ.full[0])
+      : harTodo().filter(h => h.juz === harQ.juz && h !== harQ).sort((x, y) => y.reads - x.reads)[0];   // التالي في نفس الجزء، الأكثر قراءة
     location.hash = nextCard ? "#/review/" + nextCard.key : nextHar ? "#/review/" + nextHar.key : "#/review";
   };
   const save = async (d, msg) => {
