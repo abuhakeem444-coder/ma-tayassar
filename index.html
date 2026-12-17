@@ -235,6 +235,7 @@ a.mine-tg { color: var(--primary); }
 .log-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 8px; }
 .log-row a { flex: 1; display: grid; gap: 2px; color: var(--text); text-decoration: none; }
 .log-row span { font-size: 13px; color: var(--muted); }
+.rv-sub { font-size: 16px; margin: 14px 2px 6px; color: var(--muted); }
 .rv-h { font-size: 18px; margin: 24px 0 10px; }
 .rv-list { display: grid; gap: 10px; }
 .rv-row { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; }
@@ -955,6 +956,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-17T22:30", "قائمة مراجعة جديدة: ٢٠٣ مقاطع قصيرة للمغرب، سبعة لكل جزء من ١ إلى ٢٩، تنتظر اعتماد المشرفين قبل ظهورها", "#/review"],
   ["2026-12-17T21:30", "مراجعة تقاويم الدول على جداولها الرسمية: تصحيح المغرب وماليزيا وإندونيسيا والإمارات وعُمان، وتأكيد مصر وتركيا وسنغافورة، ووسم الكويت وقطر والأردن بالتقريبية لعدم العثور على جداولها الرسمية", "#/"],
   ["2026-12-17T20:40", "الساعة تدعم الدول الإسلامية: تركيا (ديانت) وسنغافورة (مُويس) بطريقتيهما الرسميتين بعد مقارنتهما بجداولهما، وإيران وباكستان وأفغانستان وبنغلاديش والهند وإندونيسيا وماليزيا وبروناي ونيجيريا والسنغال بطرق تقريبية، والعصر حنفي حيث يُعمل به", "#/"],
   ["2026-12-17T20:10", "الساعة صارت تدعم الدول العربية: خانة للدولة في اختيار المدينة، وكل دولة بطريقة حسابها وتوقيتها المحلي، وتظهر طريقة الحساب تحت القائمة", "#/"],
@@ -1040,6 +1042,9 @@ const HQ_PROP = {"50.67":64,"130.147":141,"183.188":186,"189.194":193,"293.309":
 const harSplittable = h => h.total >= 0.5 && h.full[1] - h.full[0] >= 4;
 const harTodo = () => HAR.filter(h => harSplittable(h) && !(h.split && !h.split.removed) && !harDone(h));
 const harDone = h => Object.values(SEGS).some(d => d.r && d.r[0] === h.full[0] && d.r[3] === h.full[1]);
+// مقاطع قصيرة مقترحة للمغرب: سبعة لكل جزء من ١ إلى ٢٩، روجعت على تمام المعنى والفصل بين الركعتين، وتنتظر اعتماد المشرفين
+const SHORT_Q = [[32,33,34,35],[46,49,50,52],[95,96,97,98],[115,116,117,118],[119,121,122,124],[125,127,128,129],[131,132,133,135],[171,173,174,177],[180,182,183,183],[196,198,199,201],[205,208,209,209],[210,213,214,216],[219,220,221,222],[256,258,259,259],[260,261,262,263],[267,269,270,270],[273,275,276,277],[297,299,300,301],[315,317,318,319],[321,322,323,324],[347,351,352,354],[385,387,388,389],[394,399,400,401],[429,431,432,433],[434,437,438,440],[448,450,451,452],[471,472,473,474],[477,478,479,480],[518,520,521,522],[543,545,546,547],[548,550,551,551],[552,553,554,555],[566,568,569,569],[570,571,572,573],[623,624,625,626],[655,658,659,661],[676,677,678,679],[701,703,704,705],[722,723,724,726],[735,737,738,739],[740,741,742,744],[745,747,748,749],[758,760,761,761],[765,766,767,768],[789,791,792,793],[800,802,803,806],[820,823,824,826],[830,833,834,835],[847,848,849,850],[910,912,913,915],[943,945,946,946],[948,951,952,953],[954,958,959,962],[979,981,982,983],[984,985,986,987],[993,995,996,996],[1091,1093,1094,1094],[1112,1113,1114,1115],[1128,1130,1131,1132],[1147,1151,1152,1155],[1179,1183,1184,1185],[1189,1192,1193,1194],[1195,1196,1197,1199],[1214,1217,1218,1219],[1250,1252,1253,1253],[1257,1258,1259,1261],[1264,1265,1266,1267],[1272,1274,1275,1275],[1290,1293,1294,1294],[1295,1297,1298,1300],[1345,1346,1347,1348],[1353,1355,1356,1356],[1357,1360,1361,1363],[1374,1375,1376,1377],[1387,1388,1389,1390],[1420,1423,1424,1424],[1467,1470,1471,1472],[1478,1480,1481,1483],[1485,1488,1489,1489],[1490,1494,1495,1496],[1572,1574,1575,1576],[1580,1582,1583,1585],[1586,1588,1589,1591],[1592,1593,1594,1595],[1714,1717,1718,1719],[1721,1723,1724,1724],[1732,1734,1735,1736],[1738,1740,1741,1742],[1744,1747,1748,1749],[1767,1769,1770,1770],[1773,1776,1777,1780],[1802,1806,1807,1810],[1910,1911,1912,1913],[1914,1918,1919,1923],[1975,1978,1979,1979],[1990,1992,1993,1993],[1996,1997,1998,2000],[2011,2012,2013,2014],[2037,2040,2041,2043],[2046,2048,2049,2050],[2069,2072,2073,2074],[2077,2080,2081,2083],[2098,2100,2101,2103],[2106,2109,2110,2110],[2193,2196,2197,2198],[2242,2245,2246,2247],[2300,2304,2305,2307],[2312,2316,2317,2321],[2326,2331,2332,2336],[2421,2426,2427,2429],[2446,2451,2452,2457],[2475,2478,2479,2482],[2498,2503,2504,2506],[2512,2515,2516,2519],[2523,2526,2527,2527],[2565,2570,2571,2572],[2602,2607,2608,2610],[2611,2612,2613,2616],[2619,2620,2621,2622],[2684,2688,2689,2691],[2723,2728,2729,2733],[2740,2744,2745,2749],[2784,2788,2789,2790],[2824,2825,2826,2828],[2831,2833,2834,2834],[2836,2840,2841,2841],[2875,2879,2880,2884],[2885,2886,2887,2888],[2889,2894,2895,2898],[2899,2901,2902,2903],[2907,2910,2911,2913],[2932,2937,2938,2940],[3123,3138,3139,3140],[3217,3219,3220,3222],[3245,3248,3249,3251],[3255,3258,3259,3260],[3303,3306,3307,3308],[3318,3323,3324,3324],[3335,3337,3338,3339],[3340,3345,3346,3348],[3395,3398,3399,3401],[3409,3413,3414,3415],[3419,3424,3425,3427],[3432,3433,3434,3435],[3441,3443,3444,3445],[3446,3449,3450,3453],[3499,3501,3502,3502],[3577,3580,3581,3581],[3588,3591,3592,3594],[3620,3624,3625,3626],[3639,3643,3644,3644],[3664,3667,3668,3669],[3700,3702,3703,3704],[3705,3713,3714,3716],[3737,3740,3741,3744],[3788,3799,3800,3808],[3926,3935,3936,3944],[3945,3957,3958,3969],[4010,4013,4014,4017],[4067,4073,4074,4075],[4076,4078,4079,4080],[4089,4092,4093,4094],[4098,4100,4101,4103],[4128,4130,4131,4132],[4183,4187,4188,4188],[4191,4195,4196,4197],[4247,4250,4251,4253],[4256,4259,4260,4261],[4287,4289,4290,4291],[4296,4299,4300,4302],[4315,4317,4318,4319],[4320,4322,4323,4324],[4391,4397,4398,4404],[4453,4463,4464,4472],[4504,4507,4508,4509],[4538,4541,4542,4544],[4551,4556,4557,4558],[4576,4579,4580,4582],[4612,4616,4617,4619],[4626,4627,4628,4629],[4665,4669,4670,4674],[4675,4688,4689,4697],[4721,4729,4730,4732],[4735,4750,4751,4754],[4769,4777,4778,4783],[4810,4815,4816,4825],[4901,4913,4914,4916],[4988,5004,5005,5018],[5090,5091,5092,5093],[5112,5114,5115,5116],[5136,5137,5138,5139],[5146,5148,5149,5149],[5172,5175,5176,5176],[5181,5184,5185,5187],[5205,5208,5209,5211],[5224,5227,5228,5228],[5252,5255,5256,5258],[5259,5264,5265,5270],[5304,5313,5314,5315],[5526,5542,5543,5550],[5570,5583,5584,5590],[5595,5601,5602,5608],[5613,5619,5620,5621]].map(r => ({ key: "k" + r.join("."), r, juz: juzOf(r[0]), har: HAR_AT.get(r[0] + "." + r[3]) || null }));
+const shortDone = q => !!SEGS["x" + q.r[0] + "." + q.r[3]] || Object.values(SEGS).some(d => d.st === "new" && d.r && Math.min(d.r[3], q.r[3]) - Math.max(d.r[0], q.r[0]) + 1 >= (q.r[3] - q.r[0] + 1) / 2);
 function applySeg(key, d) {
   // قرار حفظه المستخدم الآن (بلا وقت من الخادم): وقته الآن وصاحبه هو. القرارات المحمّلة تبقى كما حُفظت
   if (!d.at) { d.at = new Date(); d.u = ((window.cloudState && window.cloudState.user && window.cloudState.user.email) || "").toLowerCase(); }
@@ -2142,6 +2147,10 @@ function viewReview(arg) {
     ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<h2 class="rv-h">لإكمال القرآن: من تلاوات الحرمين (${AR(q.length)})</h2>
       <p class="rv-tip">مواضع من القرآن ليس لها مقاطع بعد، ولكل موضع تلاوة قرأها أئمة الحرمين كاملة، بدايتها ونهايتها من اختيارهم، ومعها تقسيم مقترح على ركعتين. افتح المقطع، وراجع التقسيم في المصحف، ثم اعتمده أو عدّله، فيظهر في المقاطع المقترحة.</p>
       <details class="rv-more"><summary>عرض القائمة</summary><div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>🟢 من الحرمين · ${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>` : ""; })()}
+    ${(() => { const q = SHORT_Q.filter(x => !shortDone(x)); if (!q.length) return ""; const by = {}; q.forEach(x => (by[x.juz] = by[x.juz] || []).push(x));
+      return `<h2 class="rv-h">مقاطع قصيرة للمغرب (${AR(q.length)} من ${AR(SHORT_Q.length)})</h2>
+      <p class="rv-tip">سبعة مقاطع قصيرة لكل جزء، لأن أغلب الأجزاء ليس فيها مقطع قصير. كل مقطع يبدأ ببداية معنى وينتهي بتمامه، والفصل بين الركعتين عند وقف تام، والأولى أطول من الثانية أو مثلها. افتحه وراجعه في المصحف، واعتمده أو عدّله، أو أخفه إن لم يصلح. ولا يظهر للناس إلا بعد اعتماده.</p>
+      <details class="rv-more"><summary>عرض القائمة حسب الأجزاء</summary>${Object.keys(by).map(j => `<h3 class="rv-sub">الجزء ${AR(j)} (${AR(by[j].length)})</h3><div class="rv-list">${by[j].map(x => `<a class="rv-row" href="#/review/${x.key}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>${x.har ? "🟢 من الحرمين" : "🟤 مختار"} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>`).join("")}</details>`; })()}
     ${(() => {
       const rk = new Set(REVIEW.map(x => x.key));
       const all = CARDS.filter(c => c.orig && !SEGS[c.key] && !rk.has(c.key));
@@ -2266,18 +2275,20 @@ function viewPropose() {
 function viewReviewEdit(key) {
   const pendD = SEGS[key] && SEGS[key].st === "pend" ? SEGS[key] : null;
   const harQ = key[0] === "h" ? (HAR_Q.find(h => h.key === key) || (ITEMS.get(key) && ITEMS.get(key).type === "har" ? ITEMS.get(key) : null)) : null;
+  const shQ = key[0] === "k" ? SHORT_Q.find(x => x.key === key) || null : null;
+  if (key[0] === "k" && !shQ) { location.hash = "#/review"; return; }
   const propQ = key[0] === "q" ? (ui.props || []).find(x => "q" + x.id === key) : null;
   if (key[0] === "q" && !propQ) { location.hash = "#/review"; return; }
-  const isNew = key === "new" || !!pendD || !!harQ || !!propQ;
+  const isNew = key === "new" || !!pendD || !!harQ || !!propQ || !!shQ;
   const it = isNew ? null : ITEMS.get(key);
   const rq = REVIEW.find(x => x.key === key);
   if (!isNew && !it) { app.innerHTML = `<div class="wrap"><div class="empty">المقطع غير موجود. <a href="#/review">رجوع</a></div></div>`; return; }
   const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
   if (!ui.rv || ui.rv.key !== key) {
-    const start = propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = HQ_PROP[a + "." + b] || a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
-    ui.rv = { key, r: start, act: harQ || (it && it.har) ? 2 : 1, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
+    const start = shQ ? shQ.r.slice() : propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = HQ_PROP[a + "." + b] || a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
+    ui.rv = { key, r: start, act: harQ || shQ || (it && it.har) ? 2 : 1, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
   }
-  const fromHar = !!harQ || !!(it && it.har);
+  const fromHar = !!harQ || !!(shQ && shQ.har) || !!(it && it.har);
   if (ui.rv.lock === undefined) ui.rv.lock = fromHar;
   const v = ui.rv, sp = segPicker(v);
   const kind = propQ ? "" : fromHar
@@ -2287,25 +2298,27 @@ function viewReviewEdit(key) {
   const same = cur && v.r.every((x, i) => x === cur[i]);
   const fmtD = d => d ? new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { dateStyle: "medium" }).format(d) : "";
   app.innerHTML = `<div class="wrap" style="max-width:760px">
-    <div class="reader-head"><a class="back" href="#/review">${icon("i-prev")} المراجعة</a><h1>${propQ ? "اقتراح من زائر" : harQ ? esc(harQ.title) : pendD ? "مقطع جديد ينتظر الاعتماد" : isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
+    <div class="reader-head"><a class="back" href="#/review">${icon("i-prev")} المراجعة</a><h1>${shQ ? "مقطع قصير مقترح للمغرب" : propQ ? "اقتراح من زائر" : harQ ? esc(harQ.title) : pendD ? "مقطع جديد ينتظر الاعتماد" : isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
     ${propQ ? `<div class="rv-info"><div class="rv-prop pq"><small>اقتراح شخص من زوار الموقع</small><b>${fmt(propQ.r)}</b>
       <span>من: ${esc(propQ.name || "بدون اسم")}${propQ.email ? ` · ${esc(propQ.email)}` : ""} · ${fmtD(propQ.date)}</span>
       <span>${propQ.show && propQ.name ? "يريد ذكر اسمه مع المقطع" : "لا يريد ذكر اسمه"}</span>${propQ.note ? `<p class="pq-note">${esc(propQ.note)}</p>` : ""}</div></div>` : ""}
+    ${shQ ? `<div class="rv-info"><div class="rv-prop"><small>مقطع قصير مقترح · الجزء ${AR(shQ.juz)}</small><b>${fmt(shQ.r)}</b><span>الأولى ${AR(faces(shQ.r[0], shQ.r[1]))} والثانية ${AR(faces(shQ.r[2], shQ.r[3]))} وجه${shQ.har ? ` · قرأه كاملًا: ${shQ.har.im.slice(0, 3).map(i => esc(IMAMS[i])).join("، ")}` : ""}</span><span>راجع المعنى عند البداية والنهاية وموضع الفصل، ثم اعتمده أو عدّله.</span></div></div>` : ""}
     ${harQ ? `<div class="rv-info"><div class="rv-prop"><small>من تلاوات الحرمين</small><b>${esc(harQ.title)} · ${amount(harQ.total)}</b><span>قرأها: ${harQ.im.slice(0, 4).map(i => esc(IMAMS[i])).join("، ")}${harQ.im.length > 4 ? "، وغيرهم" : ""} · ${times(harQ.reads)}</span><span>${HQ_PROP[harQ.full[0] + "." + harQ.full[1]] ? `<b>التقسيم المقترح:</b> الركعة الثانية من «${esc(rangeLabel(HQ_PROP[harQ.full[0] + "." + harQ.full[1]], harQ.full[1]))}». راجعه في المصحف تحت، واعتمده أو غيّر موضع الفصل.` : v.touched ? "" : "<b>حدد موضع بداية الركعة الثانية</b>: اختر «بداية ٢» ثم اضغط على أول كلمة منها في المصحف."}</span></div></div>` : ""}
     ${cur ? `<div class="rv-info"><div><small>الحالي</small><b>${fmt(cur)}</b><span>${AR(faces(cur[0], cur[1]))} / ${AR(faces(cur[2], cur[3]))} وجه</span></div>
       ${rq ? `<div class="rv-prop"><small>المقترح</small><b>${fmt(rq.prop)}</b><span>${esc(rq.why)}</span></div>` : ""}</div>` : ""}
     ${kind}
     <div class="rv-edit">${sp.sum}${sp.pts}
       <div class="rv-actions">
-        <button class="btn btn-primary" id="rvSave" ${sp.bad || !v.touched ? "disabled" : ""}>${propQ ? "اعتمده وانشره" : harQ ? "اعتمد التقسيم وأضفه للمقاطع" : pendD ? "اعتمد المقطع ونشره" : isNew ? "أضف المقطع للمراجعة" : same ? "اعتمد كما هو" : "اعتمد هذا التقسيم"}</button>
+        <button class="btn btn-primary" id="rvSave" ${sp.bad || !v.touched ? "disabled" : ""}>${shQ ? "اعتمده وأضفه للمقاطع" : propQ ? "اعتمده وانشره" : harQ ? "اعتمد التقسيم وأضفه للمقاطع" : pendD ? "اعتمد المقطع ونشره" : isNew ? "أضف المقطع للمراجعة" : same ? "اعتمد كما هو" : "اعتمد هذا التقسيم"}</button>
         ${rq ? `<button class="btn btn-secondary" id="rvProp">رجّع المقترح</button>` : ""}
         ${cur && !same ? `<button class="btn btn-secondary" id="rvCur">رجّع الحالي</button>` : ""}
         ${!isNew || pendD ? `<button class="pr-extra" id="rvDel">احذف المقطع</button>` : ""}
         ${harQ ? `<button class="pr-extra" id="rvSkip">لا يصلح للتقسيم، أخفه</button>` : ""}
+        ${shQ ? `<button class="pr-extra" id="rvSkipS">لا يصلح، أخفه</button>` : ""}
         ${propQ ? `<button class="pr-extra" id="rvRej">ارفض الاقتراح</button>` : ""}
       </div>
     </div>
-    ${sp.bar.replace("<!--go-->", `<button class="btn btn-primary rv-go" id="rvSave2" ${sp.bad || !v.touched ? "disabled" : ""}>${propQ ? "اعتمده وانشره" : harQ ? "اعتمد التقسيم" : "اعتمد"}</button>`)}</div>`;
+    ${sp.bar.replace("<!--go-->", `<button class="btn btn-primary rv-go" id="rvSave2" ${sp.bad || !v.touched ? "disabled" : ""}>${shQ ? "اعتمده" : propQ ? "اعتمده وانشره" : harQ ? "اعتمد التقسيم" : "اعتمد"}</button>`)}</div>`;
   bindSegPicker(v, () => viewReviewEdit(key));
   const ul = document.getElementById("rvUnlock"); if (ul) ul.onclick = () => { v.lock = !v.lock; if (v.lock && (v.act === 0 || v.act === 3)) v.act = 2; viewReviewEdit(key); };
   const s2 = document.getElementById("rvSave2"); if (s2) s2.onclick = () => document.getElementById("rvSave").click();
@@ -2318,6 +2331,8 @@ function viewReviewEdit(key) {
     const nextCard = !isNew && it && it.orig ? CARDS.find(c => c.orig && !SEGS[c.key] && !rk.has(c.key) && c.r[0][0] > it.r[0][0]) : null;
     const nextHar = !harQ ? null : HAR_Q.includes(harQ) ? HAR_Q.find(h => !harDone(h) && h.full[0] > harQ.full[0])
       : harTodo().filter(h => h.juz === harQ.juz && h !== harQ).sort((x, y) => y.reads - x.reads)[0];   // التالي في نفس الجزء، الأكثر قراءة
+    const nextSh = shQ ? SHORT_Q.find(x => !shortDone(x) && x.r[0] > shQ.r[0]) || SHORT_Q.find(x => !shortDone(x)) : null;
+    if (nextSh) { location.hash = "#/review/" + nextSh.key; return; }
     location.hash = nextCard ? "#/review/" + nextCard.key : nextHar ? "#/review/" + nextHar.key : "#/review";
   };
   const save = async (d, msg) => {
@@ -2333,7 +2348,7 @@ function viewReviewEdit(key) {
       return;
     }
     if (pendD) return save({ id: key, st: "new", r }, "اعتُمد المقطع وظهر في الموقع");
-    if (harQ) return save({ id: `n${r.join(".")}`, st: "new", r }, "أُضيف المقطع للمقاطع المقترحة");
+    if (harQ || shQ) return save({ id: `n${r.join(".")}`, st: "new", r }, "أُضيف المقطع للمقاطع المقترحة");
     if (isNew) return save({ id: `n${r.join(".")}`, st: "pend", r }, "أُضيف المقطع، وينتظر الاعتماد");
     save({ id: key, st: same ? "ok" : "edit", r }, same ? "اعتُمد المقطع" : "اعتُمد التقسيم الجديد");
   };
@@ -2342,6 +2357,8 @@ function viewReviewEdit(key) {
     if (rj.dataset.sure !== "1") { rj.dataset.sure = "1"; rj.textContent = "اضغط مرة ثانية لرفضه وحذفه"; return; }
     try { await window.cloud.deleteProposal(propQ.id); ui.props = ui.props.filter(x => x !== propQ); done("رُفض الاقتراح"); } catch (e) { toast(window.cloud.msg(e)); }
   };
+  const sks = document.getElementById("rvSkipS");
+  if (sks) sks.onclick = () => save({ id: `x${shQ.r[0]}.${shQ.r[3]}`, st: "del", r: [shQ.r[0], shQ.r[0], shQ.r[3], shQ.r[3]] }, "أُخفي من القائمة");
   const sk = document.getElementById("rvSkip");
   if (sk) sk.onclick = () => save({ id: `s${harQ.full[0]}.${harQ.full[1]}`, st: "del", r: [harQ.full[0], harQ.full[0], harQ.full[1], harQ.full[1]] }, "أُخفي من القائمة");
   const db = document.getElementById("rvDel");
