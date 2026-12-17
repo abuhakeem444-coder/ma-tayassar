@@ -183,6 +183,9 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
 .sheet .sheet-hint { margin: -8px 0 12px; font-size: 13px; color: var(--muted); }
 .sheet-opts { display: grid; gap: 8px; }
 .sheet-opts [hidden] { display: none; }
+.pk-l { display: block; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.pk-sel { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); }
+.sheet-opt small { color: var(--muted); font-size: 12px; margin-inline-start: 8px; }
 .sheet-search { width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); }
 .sheet-opt { display: flex; justify-content: space-between; align-items: center; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; text-align: start; }
 .sheet-opt small { color: var(--muted); font-size: 13px; }
@@ -952,6 +955,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-17T20:10", "الساعة صارت تدعم الدول العربية: خانة للدولة في اختيار المدينة، وكل دولة بطريقة حسابها وتوقيتها المحلي، وتظهر طريقة الحساب تحت القائمة", "#/"],
   ["2026-12-17T19:20", "خانة بحث في اختيار المدينة", "#/"],
   ["2026-12-17T19:30", "ساعة في أعلى الرئيسية: الوقت واسم المدينة (بريدة افتراضيًا) وكم بقي على الصلاة القادمة، وبالضغط تظهر أوقات الصلوات الخمس. يختار الزائر مدينته من مدن المملكة، والأوقات بتقويم أم القرى", "#/"],
   ["2026-12-17T17:55", "تبويب «تلاوات الحرمين» في صفحة الأجزاء يعرض المقسومة فقط، وكل التلاوات التي لم تُقسّم صارت في صفحة المراجعة مقسّمة على الأجزاء", "#/review"],
@@ -1336,48 +1340,89 @@ function quickPool0(q) {
   const len = q.len !== "any" ? q.len : q.pr >= 0 ? PR_LEN[q.pr] : null;
   return CARDS.filter(c => (!len || c.cls === len) && (!q.juz || c.juz === q.juz));
 }
-/* ===== ساعة الرئيسية وأوقات الصلاة (تقويم أم القرى، حساب داخل الموقع) ===== */
-const CITIES = [["الرياض",24.7136,46.6753],["جدة",21.4858,39.1925],["مكة المكرمة",21.3891,39.8579],["المدينة المنورة",24.5247,39.5692],["الدمام",26.4207,50.0888],["الخبر",26.2172,50.1971],["الظهران",26.2361,50.0393],["الأحساء",25.3648,49.5878],["القطيف",26.5565,49.9960],["الجبيل",27.0046,49.6460],["حفر الباطن",28.4328,45.9708],["بريدة",26.3260,43.9750],["عنيزة",26.0840,43.9940],["الرس",25.8694,43.4973],["المذنب",25.8600,44.2200],["الزلفي",26.2970,44.8150],["المجمعة",25.9040,45.3490],["شقراء",25.2440,45.2520],["الدوادمي",24.5070,44.3920],["الخرج",24.1550,47.3120],["القويعية",24.0700,45.2800],["عفيف",23.9060,42.9170],["وادي الدواسر",20.4950,44.7830],["السليل",20.4600,45.5800],["حائل",27.5114,41.7208],["تبوك",28.3835,36.5662],["سكاكا",29.9697,40.2064],["القريات",31.3317,37.3428],["عرعر",30.9753,41.0381],["رفحاء",29.6270,43.4950],["أبها",18.2164,42.5053],["خميس مشيط",18.3093,42.7292],["بيشة",19.9840,42.6030],["جازان",16.8892,42.5511],["نجران",17.4933,44.1277],["شرورة",17.4700,47.1200],["الباحة",20.0129,41.4677],["الطائف",21.2703,40.4158],["ينبع",24.0895,38.0618],["العلا",26.6085,37.9232],["الوجه",26.2325,36.4636],["ضباء",27.3500,35.6900],["القنفذة",19.1264,41.0789],["الليث",20.1500,40.2700],["رابغ",22.7986,39.0349]];
-const CITY_DEF = "بريدة", PT_NAMES = ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"];
-let ptCity = (() => { try { const c = localStorage.getItem("maqari_city"); return CITIES.some(x => x[0] === c) ? c : CITY_DEF; } catch (e) { return CITY_DEF; } })();
-const cityOf = n => CITIES.find(c => c[0] === n) || CITIES.find(c => c[0] === CITY_DEF);
-const SA_FMT = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Riyadh", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" });
-function saNow() { const o = {}; SA_FMT.formatToParts(new Date()).forEach(p => o[p.type] = +p.value); return { y: o.year, m: o.month, d: o.day, min: o.hour * 60 + o.minute + o.second / 60 }; }
+/* ===== ساعة الرئيسية وأوقات الصلاة: حساب داخل الموقع، وطريقة كل دولة حسب هيئتها ===== */
+// f: زاوية الفجر، ia: زاوية العشاء، im: دقائق العشاء بعد المغرب (imR في رمضان)، adj: احتياط بالدقائق (d ظهر، a عصر، m مغرب)، ok: الطريقة مؤكدة
+const COUNTRIES = [
+{ k: "SA", n: "السعودية", tz: "Asia/Riyadh", f: 18.5, im: 90, imR: 120, l: "تقويم أم القرى", ok: 1, c: [["الرياض",24.7136,46.6753],["جدة",21.4858,39.1925],["مكة المكرمة",21.3891,39.8579],["المدينة المنورة",24.5247,39.5692],["الدمام",26.4207,50.0888],["الخبر",26.2172,50.1971],["الظهران",26.2361,50.0393],["الأحساء",25.3648,49.5878],["القطيف",26.5565,49.9960],["الجبيل",27.0046,49.6460],["حفر الباطن",28.4328,45.9708],["بريدة",26.3260,43.9750],["عنيزة",26.0840,43.9940],["الرس",25.8694,43.4973],["المذنب",25.8600,44.2200],["الزلفي",26.2970,44.8150],["المجمعة",25.9040,45.3490],["شقراء",25.2440,45.2520],["الدوادمي",24.5070,44.3920],["الخرج",24.1550,47.3120],["القويعية",24.0700,45.2800],["عفيف",23.9060,42.9170],["وادي الدواسر",20.4950,44.7830],["السليل",20.4600,45.5800],["حائل",27.5114,41.7208],["تبوك",28.3835,36.5662],["سكاكا",29.9697,40.2064],["القريات",31.3317,37.3428],["عرعر",30.9753,41.0381],["رفحاء",29.6270,43.4950],["أبها",18.2164,42.5053],["خميس مشيط",18.3093,42.7292],["بيشة",19.9840,42.6030],["جازان",16.8892,42.5511],["نجران",17.4933,44.1277],["شرورة",17.4700,47.1200],["الباحة",20.0129,41.4677],["الطائف",21.2703,40.4158],["ينبع",24.0895,38.0618],["العلا",26.6085,37.9232],["الوجه",26.2325,36.4636],["ضباء",27.3500,35.6900],["القنفذة",19.1264,41.0789],["الليث",20.1500,40.2700],["رابغ",22.7986,39.0349]] },
+{ k: "EG", n: "مصر", tz: "Africa/Cairo", f: 19.5, ia: 17.5, l: "الهيئة المصرية العامة للمساحة", ok: 1, c: [["القاهرة",30.0444,31.2357],["الإسكندرية",31.2001,29.9187],["الجيزة",30.0131,31.2089],["الأقصر",25.6872,32.6396],["أسوان",24.0889,32.8998],["بورسعيد",31.2653,32.3019],["السويس",29.9668,32.5498],["المنصورة",31.0409,31.3785],["طنطا",30.7865,31.0004],["أسيوط",27.1783,31.1859],["الفيوم",29.3084,30.8428],["الإسماعيلية",30.5965,32.2715],["المنيا",28.1099,30.7503],["سوهاج",26.5569,31.6948],["دمياط",31.4165,31.8133],["الزقازيق",30.5877,31.5020],["شرم الشيخ",27.9158,34.3300],["الغردقة",27.2579,33.8116]] },
+{ k: "KW", n: "الكويت", tz: "Asia/Kuwait", f: 18, ia: 17.5, l: "وزارة الأوقاف الكويتية", ok: 1, c: [["مدينة الكويت",29.3759,47.9774],["حولي",29.3328,48.0286],["الفروانية",29.2775,47.9585],["الجهراء",29.3375,47.6581],["الأحمدي",29.0769,48.0838]] },
+{ k: "QA", n: "قطر", tz: "Asia/Qatar", f: 18, im: 90, l: "وزارة الأوقاف القطرية", ok: 1, c: [["الدوحة",25.2854,51.5310],["الريان",25.2919,51.4244],["الوكرة",25.1715,51.6034],["الخور",25.6804,51.4969],["أم صلال",25.4150,51.4040],["دخان",25.4286,50.7850]] },
+{ k: "JO", n: "الأردن", tz: "Asia/Amman", f: 18, ia: 18, l: "وزارة الأوقاف الأردنية", ok: 1, c: [["عمّان",31.9454,35.9284],["إربد",32.5556,35.8469],["الزرقاء",32.0728,36.0876],["العقبة",29.5321,35.0063],["السلط",32.0392,35.7272],["المفرق",32.3406,36.2080],["الكرك",31.1853,35.7048],["معان",30.1962,35.7340],["جرش",32.2747,35.8961],["مأدبا",31.7160,35.7939]] },
+{ k: "AE", n: "الإمارات", tz: "Asia/Dubai", f: 18.2, ia: 18.2, l: "طريقة دبي", c: [["أبوظبي",24.4539,54.3773],["دبي",25.2048,55.2708],["الشارقة",25.3463,55.4209],["عجمان",25.4052,55.5136],["العين",24.2075,55.7447],["رأس الخيمة",25.7895,55.9432],["الفجيرة",25.1288,56.3265],["أم القيوين",25.5647,55.5553]] },
+{ k: "BH", n: "البحرين", tz: "Asia/Bahrain", f: 18, im: 90, l: "طريقة الخليج", c: [["المنامة",26.2285,50.5860],["المحرق",26.2572,50.6119],["الرفاع",26.1300,50.5550],["مدينة عيسى",26.1736,50.5478],["سترة",26.1547,50.6208]] },
+{ k: "OM", n: "عُمان", tz: "Asia/Muscat", f: 18, ia: 18, adj: { d: 5, a: 5, m: 5 }, l: "طريقة وزارة الأوقاف العُمانية", c: [["مسقط",23.5880,58.3829],["صلالة",17.0151,54.0924],["صحار",24.3474,56.7094],["نزوى",22.9333,57.5333],["صور",22.5667,59.5289],["البريمي",24.2500,55.7933],["الرستاق",23.3908,57.4244],["عبري",23.2250,56.5156]] },
+{ k: "YE", n: "اليمن", tz: "Asia/Aden", f: 18, ia: 17, l: "طريقة معتمدة في اليمن", c: [["صنعاء",15.3694,44.1910],["عدن",12.7855,45.0187],["تعز",13.5795,44.0209],["الحديدة",14.7978,42.9545],["المكلا",14.5425,49.1242],["إب",13.9667,44.1833],["ذمار",14.5428,44.4053],["سيئون",15.9433,48.7872]] },
+{ k: "IQ", n: "العراق", tz: "Asia/Baghdad", f: 19.5, ia: 17.5, adj: { d: 7, a: 7, m: 4 }, l: "طريقة معتمدة في العراق", c: [["بغداد",33.3152,44.3661],["البصرة",30.5085,47.7835],["الموصل",36.3350,43.1189],["أربيل",36.1911,44.0092],["النجف",32.0000,44.3333],["كربلاء",32.6160,44.0249],["السليمانية",35.5613,45.4305],["كركوك",35.4681,44.3922],["الرمادي",33.4258,43.2992],["الناصرية",31.0439,46.2576],["الحلة",32.4637,44.4197]] },
+{ k: "SY", n: "سوريا", tz: "Asia/Damascus", f: 18.5, ia: 17.5, adj: { d: 5, a: 3, m: 7 }, l: "طريقة معتمدة في سوريا", c: [["دمشق",33.5138,36.2765],["حلب",36.2021,37.1343],["حمص",34.7324,36.7137],["حماة",35.1318,36.7578],["اللاذقية",35.5317,35.7900],["طرطوس",34.8890,35.8866],["دير الزور",35.3359,40.1408],["الرقة",35.9528,39.0079],["إدلب",35.9306,36.6339],["درعا",32.6189,36.1021],["الحسكة",36.5024,40.7477]] },
+{ k: "LB", n: "لبنان", tz: "Asia/Beirut", f: 19.5, ia: 17.5, l: "طريقة معتمدة في لبنان", c: [["بيروت",33.8938,35.5018],["طرابلس",34.4367,35.8497],["صيدا",33.5631,35.3689],["صور",33.2705,35.2038],["زحلة",33.8497,35.9023],["بعلبك",34.0047,36.2110],["النبطية",33.3772,35.4836]] },
+{ k: "PS", n: "فلسطين", tz: "Asia/Hebron", f: 18, ia: 18, l: "طريقة معتمدة في فلسطين", c: [["القدس",31.7683,35.2137],["غزة",31.5017,34.4668],["رام الله",31.9038,35.2034],["الخليل",31.5326,35.0998],["نابلس",32.2211,35.2544],["بيت لحم",31.7054,35.2024],["جنين",32.4600,35.3000],["طولكرم",32.3104,35.0286],["خان يونس",31.3462,34.3060],["رفح",31.2968,34.2435],["أريحا",31.8667,35.4500]] },
+{ k: "SD", n: "السودان", tz: "Africa/Khartoum", f: 18, ia: 18, l: "طريقة معتمدة في السودان", c: [["الخرطوم",15.5007,32.5599],["أم درمان",15.6445,32.4777],["بورتسودان",19.6158,37.2164],["كسلا",15.4500,36.4000],["الأبيض",13.1833,30.2167],["ود مدني",14.4012,33.5199],["نيالا",12.0489,24.8807],["القضارف",14.0348,35.3833],["عطبرة",17.7000,33.9833]] },
+{ k: "LY", n: "ليبيا", tz: "Africa/Tripoli", f: 18, ia: 18, l: "طريقة معتمدة في ليبيا", c: [["طرابلس",32.8872,13.1913],["بنغازي",32.1167,20.0667],["مصراتة",32.3754,15.0925],["سبها",27.0377,14.4283],["البيضاء",32.7627,21.7551],["طبرق",32.0836,23.9764],["سرت",31.2089,16.5887],["الزاوية",32.7571,12.7276]] },
+{ k: "TN", n: "تونس", tz: "Africa/Tunis", f: 18, ia: 18, adj: { d: 7, m: 2 }, l: "طريقة معتمدة في تونس", c: [["تونس",36.8065,10.1815],["صفاقس",34.7406,10.7603],["سوسة",35.8256,10.6369],["القيروان",35.6781,10.0963],["بنزرت",37.2744,9.8739],["قابس",33.8815,10.0982],["القصرين",35.1676,8.8365],["توزر",33.9197,8.1335],["مدنين",33.3549,10.5055]] },
+{ k: "DZ", n: "الجزائر", tz: "Africa/Algiers", f: 18, ia: 17, adj: { m: 3 }, l: "طريقة وزارة الشؤون الدينية الجزائرية", c: [["الجزائر",36.7538,3.0588],["وهران",35.6971,-0.6308],["قسنطينة",36.3650,6.6147],["عنابة",36.9000,7.7667],["سطيف",36.1898,5.4108],["بجاية",36.7509,5.0567],["تلمسان",34.8828,-1.3167],["بسكرة",34.8500,5.7333],["ورقلة",31.9539,5.3250],["غرداية",32.4909,3.6736],["باتنة",35.5559,6.1741],["البليدة",36.4700,2.8300]] },
+{ k: "MA", n: "المغرب", tz: "Africa/Casablanca", f: 19, ia: 17, adj: { d: 5, m: 2 }, l: "طريقة وزارة الأوقاف المغربية", c: [["الرباط",34.0209,-6.8416],["الدار البيضاء",33.5731,-7.5898],["فاس",34.0331,-5.0003],["مراكش",31.6295,-7.9811],["طنجة",35.7595,-5.8340],["أكادير",30.4278,-9.5981],["مكناس",33.8935,-5.5473],["وجدة",34.6814,-1.9086],["تطوان",35.5785,-5.3684],["القنيطرة",34.2610,-6.5802],["العيون",27.1536,-13.2033],["الداخلة",23.6848,-15.9580]] },
+{ k: "MR", n: "موريتانيا", tz: "Africa/Nouakchott", f: 18, ia: 17, l: "رابطة العالم الإسلامي", c: [["نواكشوط",18.0735,-15.9582],["نواذيبو",20.9310,-17.0347],["روصو",16.5144,-15.8050],["كيفه",16.6200,-11.4000],["أطار",20.5170,-13.0500]] },
+{ k: "SO", n: "الصومال", tz: "Africa/Mogadishu", f: 18, ia: 17, l: "رابطة العالم الإسلامي", c: [["مقديشو",2.0469,45.3182],["هرجيسا",9.5600,44.0650],["بوصاصو",11.2842,49.1816],["كسمايو",-0.3582,42.5454],["بيدوا",3.1167,43.6500],["جالكعيو",6.7697,47.4308]] },
+{ k: "DJ", n: "جيبوتي", tz: "Africa/Djibouti", f: 18, ia: 17, l: "رابطة العالم الإسلامي", c: [["جيبوتي",11.5721,43.1456],["علي صبيح",11.1550,42.7125],["تاجورة",11.7889,42.8844]] },
+{ k: "KM", n: "جزر القمر", tz: "Indian/Comoro", f: 18, ia: 17, l: "رابطة العالم الإسلامي", c: [["موروني",-11.7022,43.2551],["موتسامودو",-11.3333,43.3333]] }
+];
+const CTRY = Object.fromEntries(COUNTRIES.map(c => [c.k, c]));
+const LOC_DEF = { k: "SA", c: "بريدة" }, PT_NAMES = ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"];
+const locValid = l => l && CTRY[l.k] && CTRY[l.k].c.some(x => x[0] === l.c);
+let ptLoc = (() => {
+  try {
+    const v = (localStorage.getItem("maqari_loc") || "").split("|"), l = { k: v[0], c: v[1] };
+    if (locValid(l)) return l;
+    const old = localStorage.getItem("maqari_city"); if (old && locValid({ k: "SA", c: old })) return { k: "SA", c: old };
+  } catch (e) {}
+  return LOC_DEF;
+})();
+const TZF = {};
+function nowIn(tz) {
+  const f = TZF[tz] || (TZF[tz] = new Intl.DateTimeFormat("en-GB", { timeZone: tz, year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }));
+  const o = {}, now = Date.now(); f.formatToParts(new Date(now)).forEach(p => o[p.type] = +p.value);
+  const off = (Date.UTC(o.year, o.month - 1, o.day, o.hour, o.minute, o.second) - Math.floor(now / 1000) * 1000) / 3600000;
+  return { y: o.year, m: o.month, d: o.day, min: o.hour * 60 + o.minute + o.second / 60, off: Math.round(off * 4) / 4 };
+}
 function isRamadan(y, m, d) {
   try { return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month: "numeric", timeZone: "Asia/Riyadh" }).format(new Date(Date.UTC(y, m - 1, d, 9))) === "9"; } catch (e) { return false; }
 }
-// حساب الأوقات بالدقائق من منتصف الليل: الفجر ١٨٫٥°، والعشاء بعد المغرب بـ٩٠ دقيقة (١٢٠ في رمضان)، والعصر بظل المثل
-function ptTimes(y, m, d, lat, lon, ram) {
-  const R = Math.PI / 180, fh = h => ((h % 24) + 24) % 24, fa = a => ((a % 360) + 360) % 360;
+// الأوقات بالدقائق من منتصف الليل [الفجر، الشروق، الظهر، العصر، المغرب، العشاء]
+function ptTimes(y, m, d, lat, lon, M, off, ram) {
+  const R = Math.PI / 180, fh = h => ((h % 24) + 24) % 24, fa = a => ((a % 360) + 360) % 360, adj = M.adj || {};
   const jd = Date.UTC(y, m - 1, d) / 86400000 + 2440587.5 - lon / 360, D = jd - 2451545.0;
   const g = fa(357.529 + 0.98560028 * D), q = fa(280.459 + 0.98564736 * D);
   const L = fa(q + 1.915 * Math.sin(g * R) + 0.020 * Math.sin(2 * g * R)), e = 23.439 - 0.00000036 * D;
   const dec = Math.asin(Math.sin(e * R) * Math.sin(L * R)) / R;
   const RA = fh(Math.atan2(Math.cos(e * R) * Math.sin(L * R), Math.cos(L * R)) / R / 15), eqt = q / 15 - RA;
-  const mid = fh(12 - eqt), off = 3 - lon / 15;
+  const mid = fh(12 - eqt), o = off - lon / 15;
   const ang = a => { const x = (-Math.sin(a * R) - Math.sin(dec * R) * Math.sin(lat * R)) / (Math.cos(dec * R) * Math.cos(lat * R)); return Math.acos(Math.max(-1, Math.min(1, x))) / R / 15; };
   const asr = -Math.atan(1 / (1 + Math.tan(Math.abs(lat - dec) * R))) / R;
-  const mg = mid + ang(0.833);
-  return [mid - ang(18.5), mid - ang(0.833), mid, mid + ang(asr), mg, mg + (ram ? 2 : 1.5)].map(h => Math.round((h + off) * 60));
+  const mg = mid + ang(0.833), im = ram && M.imR ? M.imR : M.im;
+  const isha = im ? mg + im / 60 : mid + ang(M.ia);
+  return [mid - ang(M.f), mid - ang(0.833), mid + (adj.d || 0) / 60, mid + ang(asr) + (adj.a || 0) / 60, mg + (adj.m || 0) / 60, isha + (adj.m || 0) / 60].map(h => Math.round((h + o) * 60));
 }
 function ptState() {
-  const n = saNow(), c = cityOf(ptCity), t = ptTimes(n.y, n.m, n.d, c[1], c[2], isRamadan(n.y, n.m, n.d));
+  const C = CTRY[ptLoc.k], ct = C.c.find(x => x[0] === ptLoc.c), n = nowIn(C.tz), ram = C.k === "SA";
+  const day = (y, m, d) => ptTimes(y, m, d, ct[1], ct[2], C, n.off, ram && isRamadan(y, m, d));
+  const t = day(n.y, n.m, n.d);
   let k = [0, 2, 3, 4, 5].find(i => t[i] > n.min), when;
-  if (k === undefined) { const nx = new Date(Date.UTC(n.y, n.m - 1, n.d + 1)), y = nx.getUTCFullYear(), m = nx.getUTCMonth() + 1, d = nx.getUTCDate(); k = 0; when = ptTimes(y, m, d, c[1], c[2], isRamadan(y, m, d))[0] + 1440; } else when = t[k];
-  return { n, c, t, k, left: when - n.min, fri: new Date(Date.UTC(n.y, n.m - 1, n.d)).getUTCDay() === 5 };
+  if (k === undefined) { const nx = new Date(Date.UTC(n.y, n.m - 1, n.d + 1)); k = 0; when = day(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate())[0] + 1440; } else when = t[k];
+  return { n, C, ct, t, k, left: when - n.min, fri: new Date(Date.UTC(n.y, n.m - 1, n.d)).getUTCDay() === 5 };
 }
 const ptName = (i, fri) => i === 2 && fri ? "الجمعة" : PT_NAMES[i];
-const ptClock = min => { const m = Math.floor(min) % 1440, h = Math.floor(m / 60), h12 = h % 12 || 12; return `${AR(h12)}:${AR(String(m % 60).padStart(2, "0"))} ${h < 12 ? "ص" : "م"}`; };
+const ptClock = min => { const m = ((Math.floor(min) % 1440) + 1440) % 1440, h = Math.floor(m / 60), h12 = h % 12 || 12; return `${AR(h12)}:${AR(String(m % 60).padStart(2, "0"))} ${h < 12 ? "ص" : "م"}`; };
 function ptLeft(x) {
   const m = Math.max(1, Math.ceil(x)), h = Math.floor(m / 60), mi = m % 60;
   const part = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? `${AR(n)} ${few}` : `${AR(n)} ${many}`;
   return "بعد " + [h ? part(h, "ساعة", "ساعتان", "ساعات", "ساعة") : "", mi ? part(mi, "دقيقة", "دقيقتان", "دقائق", "دقيقة") : ""].filter(Boolean).join(" و");
 }
 const ptTimesHTML = s => [0, 2, 3, 4, 5].map(i => `<div class="pt-t${i === s.k ? " on" : ""}"><span>${ptName(i, s.fri)}</span><b>${ptClock(s.t[i])}</b></div>`).join("");
+const ptCityLabel = s => s.ct[0] + (s.C.k === "SA" ? "" : "، " + s.C.n);
 function ptHTML() {
   const s = ptState();
   return `<div class="pt-bar"><div class="pt${ui.ptOpen ? " open" : ""}" id="pt">
-    <div class="pt-row"><button class="pt-city" id="ptCity" aria-label="اختيار المدينة">${s.c[0]}<svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b class="pt-clock" id="ptClock">${ptClock(s.n.min)}</b></div>
+    <div class="pt-row"><button class="pt-city" id="ptCity" aria-label="اختيار الدولة والمدينة"><span id="ptCityT">${ptCityLabel(s)}</span><svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b class="pt-clock" id="ptClock">${ptClock(s.n.min)}</b></div>
     <button class="pt-next" id="ptTog" aria-expanded="${!!ui.ptOpen}"><span id="ptNext">${ptName(s.k, s.fri)} ${ptLeft(s.left)}</span></button>
     <div class="pt-times" id="ptTimes">${ptTimesHTML(s)}</div></div></div>`;
 }
@@ -1387,15 +1432,41 @@ function ptTick() {
   c.textContent = ptClock(s.n.min);
   document.getElementById("ptNext").textContent = `${ptName(s.k, s.fri)} ${ptLeft(s.left)}`;
   document.getElementById("ptTimes").innerHTML = ptTimesHTML(s);
-  const b = document.getElementById("ptCity"); if (b && b.firstChild.nodeValue !== s.c[0]) b.firstChild.nodeValue = s.c[0];
+  document.getElementById("ptCityT").textContent = ptCityLabel(s);
+}
+const nzAr = t => String(t).replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
+function ptPicker() {
+  const bg = document.createElement("div"); bg.className = "sheet-bg";
+  const sh = document.createElement("div"); sh.className = "sheet"; sh.setAttribute("role", "dialog");
+  let ck = ptLoc.k;
+  sh.innerHTML = `<div class="sheet-grip"></div><h3>اختر مدينتك</h3>
+    <label class="pk-l">الدولة<select class="pk-sel" id="pkC">${COUNTRIES.map(c => `<option value="${c.k}"${c.k === ck ? " selected" : ""}>${c.n}</option>`).join("")}</select></label>
+    <input type="search" class="sheet-search" id="pkQ" placeholder="ابحث عن مدينتك" aria-label="ابحث عن مدينتك">
+    <div class="sheet-opts" id="pkL"></div><p class="sheet-hint" id="pkN" hidden>لا توجد مدينة بهذا الاسم</p><p class="sheet-hint" id="pkM"></p>`;
+  document.body.append(bg, sh);
+  requestAnimationFrame(() => { bg.classList.add("open"); sh.classList.add("open"); });
+  const close = () => { bg.classList.remove("open"); sh.classList.remove("open"); setTimeout(() => { bg.remove(); sh.remove(); }, 320); };
+  bg.onclick = close;
+  const L = sh.querySelector("#pkL"), Q = sh.querySelector("#pkQ"), N = sh.querySelector("#pkN");
+  const paint = () => {
+    const q = nzAr(Q.value), C = CTRY[ck], rows = [];
+    (q ? COUNTRIES : [C]).forEach(c => c.c.forEach(x => { if (!q || nzAr(x[0]).includes(q) || nzAr(c.n).includes(q)) rows.push([c, x[0]]); }));
+    L.innerHTML = rows.map(([c, n], i) => `<button class="sheet-opt" data-i="${i}" aria-pressed="${c.k === ptLoc.k && n === ptLoc.c}"><span>${n}</span>${q || c.k !== "SA" ? `<small>${c.n}</small>` : ""}</button>`).join("");
+    N.hidden = rows.length > 0;
+    L.querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+      const [c, n] = rows[+b.dataset.i]; ptLoc = { k: c.k, c: n };
+      try { localStorage.setItem("maqari_loc", c.k + "|" + n); } catch (e) {}
+      close(); ptTick();
+    });
+    sh.querySelector("#pkM").textContent = q ? "" : `طريقة الحساب في ${C.n}: ${C.l}.` + (C.ok ? "" : " هذه الطريقة تقريبية، فقد يختلف تقويم بلدك الرسمي بدقائق قليلة.");
+  };
+  sh.querySelector("#pkC").onchange = e => { ck = e.target.value; Q.value = ""; paint(); };
+  Q.oninput = paint; paint();
 }
 function ptBind() {
   const city = document.getElementById("ptCity"), tog = document.getElementById("ptTog"), box = document.getElementById("pt");
   if (!city) return;
-  city.onclick = () => openSheet("اختر مدينتك", CITIES.map(c => ({ v: c[0], l: c[0] })), ptCity, v => {
-    ptCity = v; try { localStorage.setItem("maqari_city", v); } catch (e) {}
-    ptTick();
-  }, "أوقات الصلاة بتقويم أم القرى، وتُحسب حسب مدينتك", null, "ابحث عن مدينتك");
+  city.onclick = ptPicker;
   tog.onclick = () => { ui.ptOpen = !ui.ptOpen; box.classList.toggle("open", ui.ptOpen); tog.setAttribute("aria-expanded", !!ui.ptOpen); };
 }
 setInterval(ptTick, 15000);
