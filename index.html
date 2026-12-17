@@ -195,6 +195,10 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
   padding: 12px var(--s2); font-size: 14px; color: var(--text); margin: 0 0 var(--s3);
 }
 .notice .icon { color: var(--accent); margin-top: 2px; }
+.har-split { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 4px; padding: 10px 12px; border-radius: 12px; text-decoration: none; color: var(--text); background: color-mix(in srgb, var(--rk1) 9%, transparent); border: 1px solid color-mix(in srgb, var(--rk1) 35%, transparent); font-size: 14px; }
+.har-split .hs-t { font-weight: 700; width: 100%; } .har-split .hs-r { display: inline-flex; align-items: center; gap: 6px; }
+.har-split i { width: 10px; height: 10px; border-radius: 3px; } .har-split i.r1 { background: var(--rk1); } .har-split i.r2 { background: var(--rk2); }
+.har-split .hs-go { margin-inline-start: auto; color: var(--primary); font-weight: 700; }
 .read-note { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--accent); margin: 4px 0 2px; }
 .read-note .icon { width: 14px; height: 14px; }
 .mk-read { margin-inline-start: 0; }
@@ -915,7 +919,11 @@ const HAR = DATA.H.filter(h => suraNo(h[0]) !== 1).map(([a, b, m, mask, t, p1, s
 }).sort((x, y) => x.full[0] - y.full[0] || x.full[1] - y.full[1]);
 const HAR_AT = new Map(HAR.map(h => [h.full[0] + "." + h.full[1], h]));
 // المقترح المطابق لقراءة في الحرمين يأخذ أسماء من قرأه
-const harMatch = c => { const h = HAR_AT.get(c.r[0][0] + "." + c.r[1][1]); c.im = h ? h.im : []; c.imc = h ? h.imc : {}; c.reads = h ? h.reads : 0; c.har = h || null; };
+const harMatch = c => {
+  if (c.har && c.har.split === c) c.har.split = null;
+  const h = HAR_AT.get(c.r[0][0] + "." + c.r[1][1]); c.im = h ? h.im : []; c.imc = h ? h.imc : {}; c.reads = h ? h.reads : 0; c.har = h || null;
+  if (h && !c.removed) h.split = c;   // التلاوة لها نسخة مقسومة على ركعتين
+};
 CARDS.forEach(harMatch);
 
 /* ---------- رسالة شكر تظهر مرة واحدة لمشرف بعينه ---------- */
@@ -978,7 +986,7 @@ function applySeg(key, d) {
   SEGS[key] = d;
   let it = ITEMS.get(key);
   if (d.st === "del") {
-    if (it) { const i = CARDS.indexOf(it); if (i >= 0) CARDS.splice(i, 1); it.removed = true; }
+    if (it) { const i = CARDS.indexOf(it); if (i >= 0) CARDS.splice(i, 1); it.removed = true; if (it.har && it.har.split === it) it.har.split = null; }
     return;
   }
   if (!Array.isArray(d.r) || d.r.length !== 4) return;
@@ -1144,6 +1152,7 @@ function cardHTML(it, ctx) {
       <div class="tags">${prs}<span class="tag len">${LEN_NAME[it.cls]}</span>${it.reads > 1 ? `<span class="tag">قُرئت ${times(it.reads)}</span>` : ""}</div>
       <div class="rk-full"><h3 class="rk-range">${it.title}</h3><span class="rk-amt">${amount(it.total)}</span></div>
       ${imamLine(it)}
+      ${it.split && !it.split.removed ? `<a class="har-split" href="#/read/${it.split.key}"><span class="hs-t">مقسومة على ركعتين</span><span class="hs-r"><i class="r1"></i>${rangeLabel(...it.split.r[0])}</span><span class="hs-r"><i class="r2"></i>${rangeLabel(...it.split.r[1])}</span><span class="hs-go">افتحها ←</span></a>` : ""}
       ${readNote(it)}
       <div class="qcard-foot">${open}${readMk}${favBtn}${shareBtn}</div></article>`;
   }
@@ -1234,7 +1243,7 @@ function chipsHTML(opts, cur, name) {
 const nav = { list: null, pool: null };
 const ui = {
   pick: store.get("maqari_pick", { len: "m", scope: "all", juz: 30 }),
-  salahLen: "all", salahLimit: 24, harPr: -1, harLen: "all", harIm: -1, juzIm: -1, harSort: "mushaf", juzSort: "mushaf", harLimit: 24, mufLimit: 24, juzLimit: 12, juzCat: "har", nbPr: "all", nbTier: 0, juzLen: "all", mufPart: "all", mufLen: "all", occCat: -1, search: "",
+  salahLen: "all", salahLimit: 24, harPr: -1, harLen: "all", harIm: -1, juzIm: -1, harSort: "mushaf", juzSort: "mushaf", harLimit: 24, mufLimit: 24, juzLimit: 12, juzCat: "seg", nbPr: "all", nbTier: 0, juzLen: "all", mufPart: "all", mufLen: "all", occCat: -1, search: "",
 };
 
 /* ---------- الصفحات ---------- */
@@ -1347,8 +1356,8 @@ function juzSpan(it) {
   return set;
 }
 const JUZ_CATS = [
-  { v: "har", l: "تلاوات الحرمين", ic: "i-kaaba", len: true },
   { v: "seg", l: "المقاطع المقترحة", ic: "i-mihrab", len: true },
+  { v: "har", l: "تلاوات الحرمين", ic: "i-kaaba", len: true },
   { v: "sun", l: "السنة", ic: "i-scroll", len: false },
 ];
 function juzItems(sel, cat) {
@@ -2177,7 +2186,7 @@ function route() {
     case "haramain": viewHaramain(); break;
     case "nabawi": viewNabawi(); break;
     case "salah": viewSalah(); break;
-    case "juz": if (arg !== ui.lastJuz) { ui.juzLimit = 12; ui.lastJuz = arg; ui.juzCat = "har"; ui.juzLen = "all"; ui.juzIm = -1; } viewJuz(arg); break;
+    case "juz": if (arg !== ui.lastJuz) { ui.juzLimit = 12; ui.lastJuz = arg; ui.juzCat = "seg"; ui.juzLen = "all"; ui.juzIm = -1; } viewJuz(arg); break;
     case "mufassal": viewMufassal(); break;
     case "occasions": location.hash = "#/"; break;
     case "favs": viewFavs(); break;
