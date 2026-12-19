@@ -956,6 +956,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-20T02:40", "اقتراح المغرب في الرئيسية: ٧٠٪ من قصار المفصل (من الضحى إلى الناس) و٣٠٪ من سائر الأجزاء، والعشاء متوسطة", "#/"],
   ["2026-12-17T22:30", "قائمة مراجعة جديدة: ٢٠٣ مقاطع قصيرة للمغرب، سبعة لكل جزء من ١ إلى ٢٩، تنتظر اعتماد المشرفين قبل ظهورها", "#/review"],
   ["2026-12-17T21:30", "مراجعة تقاويم الدول على جداولها الرسمية: تصحيح المغرب وماليزيا وإندونيسيا والإمارات وعُمان، وتأكيد مصر وتركيا وسنغافورة، ووسم الكويت وقطر والأردن بالتقريبية لعدم العثور على جداولها الرسمية", "#/"],
   ["2026-12-17T20:40", "الساعة تدعم الدول الإسلامية: تركيا (ديانت) وسنغافورة (مُويس) بطريقتيهما الرسميتين بعد مقارنتهما بجداولهما، وإيران وباكستان وأفغانستان وبنغلاديش والهند وإندونيسيا وماليزيا وبروناي ونيجيريا والسنغال بطرق تقريبية، والعصر حنفي حيث يُعمل به", "#/"],
@@ -1332,6 +1333,15 @@ const PR_TL = ["fajr", "maghrib", "isha", "jumuah"];
 const PR_HINT = ["طويلة", "قصيرة", "متوسطة", "سورتان"];
 const PR_LEN = ["l", "s", "m"];
 const JUMUAH_PAIRS = [[87, 88], [62, 63]];
+// المغرب: ٧٠٪ من قصار المفصل (من الضحى إلى الناس)، والباقي من سائر الأجزاء
+const isQisar = c => suraNo(c.r[0][0]) >= 93;
+function quickPick(q, pool, prev) {
+  if (q.pr === 1 && !q.juz) {
+    const a = pool.filter(c => isQisar(c) && c.key !== prev), b = pool.filter(c => !isQisar(c) && c.key !== prev);
+    if (a.length && b.length) return weightedPick(Math.random() < 0.7 ? a : b);
+  }
+  return weightedPick(pool, prev);
+}
 function quickPool(q) {
   let p = quickPool0(q);
   if (signedIn()) {
@@ -1494,7 +1504,7 @@ setInterval(ptTick, 15000);
 function viewHome() {
   if (!ui.q) ui.q = { pr: defaultPrayer(), len: "any", juz: 0, key: null, mine: true };
   const q = ui.q, pool = quickPool(q);
-  if (!q.key || !pool.some(c => c.key === q.key)) q.key = pool.length ? weightedPick(pool).key : null;
+  if (!q.key || !pool.some(c => c.key === q.key)) q.key = pool.length ? quickPick(q, pool).key : null;
   const it = q.key && ITEMS.get(q.key);
   const qdefs = [
     { label: "المقدار", hint: "تقريبًا، للركعتين معًا", def: "any", cur: q.len, opts: [{ v: "any", l: "أي مقدار" }, ...LEN_SHEET.slice(1)], set: v => { q.len = v; q.key = null; } },
@@ -1530,7 +1540,7 @@ function viewHome() {
   bindFbar(app, qdefs, redraw);
   const qm = document.getElementById("qMine"); if (qm) qm.onchange = () => { q.mine = qm.checked; q.key = null; redraw(); };
   const nx = document.getElementById("qNext");
-  if (nx) nx.onclick = () => { q.key = weightedPick(pool, q.key).key; redraw(); };
+  if (nx) nx.onclick = () => { q.key = quickPick(q, pool, q.key).key; redraw(); };
   const rd = document.getElementById("qRead");
   if (rd) rd.onclick = () => { nav.pool = pool.map(c => c.key); nav.list = null; };
 }
