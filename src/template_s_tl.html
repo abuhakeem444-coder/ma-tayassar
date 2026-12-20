@@ -944,6 +944,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-20T19:05", "قائمة مراجعة «المتوسطة للعشاء: تعديلات مقترحة»: خمسة مقاطع ظاهرة للأئمة معها حد مقترح جاهز، تُعتمد بضغطة", "#/review/all"],
   ["2026-12-20T17:10", "في «كل القوائم» بالمراجعة: نسبة الإغلاق جنب كل قائمة، والمكتملة تظهر ١٠٠٪", "#/review/all"],
   ["2026-12-20T17:00", "صفحة المراجعة أبسط: الدخول عليها يفتح المقطع التالي مباشرة، وكل القوائم مطوية في «كل القوائم»", "#/review"],
   ["2026-12-20T16:45", "إصلاح قائمة «مقاطع قصيرة للمغرب»: ٣٦ مقطعًا كانت تختفي منها وهي لم تُراجع، لأنها تتداخل مع مقاطع طويلة معتمدة قديمًا", "#/review"],
@@ -1042,6 +1043,15 @@ const shortDone = q => !!SEGS["x" + q.r[0] + "." + q.r[3]] || Object.values(SEGS
   const ov = Math.min(d.r[3], q.r[3]) - Math.max(d.r[0], q.r[0]) + 1;
   return ov >= (q.r[3] - q.r[0] + 1) / 2 && ov >= (d.r[3] - d.r[0] + 1) * 0.6;
 });
+// المتوسطة للعشاء: تعديلات مقترحة بعد المراجعة الثانية، وعلامة الإنجاز وثيقة f+المفتاح
+const FIX_Q = [
+  { key: "n183.183.184.188", prop: [183, 185, 186, 188], why: "الركعة الأولى أقصر من الثانية، والمقترح أن تبدأ الثانية من «كتب عليكم إذا حضر أحدكم الموت» فيبقى القصاص مع آية البر." },
+  { key: "n1485.1489.1490.1496", prop: [1485, 1491, 1492, 1496], why: "الركعة الأولى أقصر من الثانية، والمقترح أن تبدأ الثانية من «أولئك لم يكونوا معجزين في الأرض»." },
+  { key: "c2897.2906.2907.2914", prop: [2899, 2908, 2909, 2914], why: "الركعة الأولى أقصر من الثانية، والمقترح أن تبدأ الثانية من «ويعبدون من دون الله» فتبقى آيات الكون كلها في الأولى." },
+  { key: "c4499.4509.4510.4518", prop: [4493, 4498, 4499, 4505], why: "الركعة الأولى أقصر من الثانية، والمقترح البدء من «أم حسب الذين اجترحوا السيئات» فتطول الأولى ويتم السياق." },
+  { key: "c4705.4720.4721.4734", prop: [4698, 4711, 4712, 4720], why: "يبدأ بـ«قال فما خطبكم أيها المرسلون» في أثناء حوار إبراهيم مع ضيفه؛ والمقترح البدء من «هل أتاك حديث ضيف إبراهيم» والفصل عند «وفي موسى» والوقوف عند ٤٦." },
+];
+const fixDone = x => !!SEGS["f" + x.key] || !ITEMS.get(x.key) || ITEMS.get(x.key).removed;
 function applySeg(key, d) {
   // قرار حفظه المستخدم الآن (بلا وقت من الخادم): وقته الآن وصاحبه هو. القرارات المحمّلة تبقى كما حُفظت
   if (!d.at) { d.at = new Date(); d.u = ((window.cloudState && window.cloudState.user && window.cloudState.user.email) || "").toLowerCase(); }
@@ -2131,6 +2141,7 @@ function nextReviewKey() {
   const props = ui.props || [];
   if (props.length) return "q" + props[0].id;
   const added = Object.entries(SEGS).find(([, d]) => d.st === "pend"); if (added) return added[0];
+  const fx = FIX_Q.find(x => !fixDone(x)); if (fx) return fx.key;
   const sh = SHORT_Q.find(x => !shortDone(x)); if (sh) return sh.key;
   const hq = HAR_Q.find(h => !harDone(h)); if (hq) return hq.key;
   const rv = REVIEW.find(x => !SEGS[x.key]); if (rv) return rv.key;
@@ -2163,7 +2174,7 @@ function viewReview(arg) {
   const props = ui.props || [];
   const pend = REVIEW.filter(x => !SEGS[x.key]);
   const atOf = d => d.at && d.at.toDate ? d.at.toDate() : d.at instanceof Date ? d.at : null;
-  const done = Object.entries(SEGS).filter(([, d]) => d.st !== "pend").sort((x, y) => (atOf(y[1]) || 0) - (atOf(x[1]) || 0));
+  const done = Object.entries(SEGS).filter(([k, d]) => d.st !== "pend" && k[0] !== "f").sort((x, y) => (atOf(y[1]) || 0) - (atOf(x[1]) || 0));
   const tFmt = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد معتمد" };
   const lastBox = SEG_LAST ? `<div class="rv-last">آخر عملية: ${whoTag((SEGS[SEG_LAST.id] || {}).u)} <b>${ST_VERB[SEG_LAST.st] || "تحديث"}</b> ${(() => { const it = ITEMS.get(SEG_LAST.id); const d = SEGS[SEG_LAST.id]; return it ? "«" + esc(it.r.map(r => rangeLabel(r[0], r[1])).join(" | ")) + "»" : d && d.r ? "«" + esc(rangeLabel(d.r[0], d.r[3])) + "»" : ""; })()} · ${relTimeAR(SEG_LAST.at)}</div>` : "";
@@ -2174,6 +2185,9 @@ function viewReview(arg) {
     ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return `<details class="rv-sec">${rvSum("لإكمال القرآن: من تلاوات الحرمين", HAR_Q.length - q.length, HAR_Q.length)}
       <p class="rv-tip">مواضع من القرآن ليس لها مقاطع بعد، ولكل موضع تلاوة قرأها أئمة الحرمين كاملة، بدايتها ونهايتها من اختيارهم، ومعها تقسيم مقترح على ركعتين. افتح المقطع، وراجع التقسيم في المصحف، ثم اعتمده أو عدّله، فيظهر في المقاطع المقترحة.</p>
       <div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>🟢 من الحرمين · ${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>`; })()}
+    ${(() => { const q = FIX_Q.filter(x => !fixDone(x)); return `<details class="rv-sec">${rvSum("المتوسطة للعشاء: تعديلات مقترحة", FIX_Q.length - q.length, FIX_Q.length)}
+      <p class="rv-tip">مقاطع متوسطة ظاهرة للأئمة، وفيها ملاحظة في المعنى أو الطول، ومعها حد مقترح جاهز. افتحه وراجعه في المصحف، واعتمد المقترح أو اتركه كما هو.</p>
+      ${q.length ? `<div class="rv-list">${q.map(x => { const it = ITEMS.get(x.key); return `<a class="rv-row" href="#/review/${x.key}"><b>${esc(it.title)}</b><span class="rv-prop">المقترح: ${esc(rangeLabel(x.prop[0], x.prop[1]))} | ${esc(rangeLabel(x.prop[2], x.prop[3]))}</span></a>`; }).join("")}</div>` : `<div class="empty">راجعتموها كلها.</div>`}</details>`; })()}
     ${(() => { const q = SHORT_Q.filter(x => !shortDone(x)); const by = {}; q.forEach(x => (by[x.juz] = by[x.juz] || []).push(x));
       return `<details class="rv-sec">${rvSum("مقاطع قصيرة للمغرب", SHORT_Q.length - q.length, SHORT_Q.length)}
       <p class="rv-tip">سبعة مقاطع قصيرة لكل جزء، لأن أغلب الأجزاء ليس فيها مقطع قصير. كل مقطع يبدأ ببداية معنى وينتهي بتمامه، والفصل بين الركعتين عند وقف تام، والأولى أطول من الثانية أو مثلها. افتحه وراجعه في المصحف، واعتمده أو عدّله، أو أخفه إن لم يصلح. ولا يظهر للناس إلا بعد اعتماده.</p>
@@ -2308,11 +2322,12 @@ function viewReviewEdit(key) {
   if (key[0] === "q" && !propQ) { location.hash = "#/review"; return; }
   const isNew = key === "new" || !!pendD || !!harQ || !!propQ || !!shQ;
   const it = isNew ? null : ITEMS.get(key);
-  const rq = REVIEW.find(x => x.key === key);
+  const fq = FIX_Q.find(x => x.key === key);
+  const rq = REVIEW.find(x => x.key === key) || fq;
   if (!isNew && !it) { app.innerHTML = `<div class="wrap"><div class="empty">المقطع غير موجود. <a href="#/review">رجوع</a></div></div>`; return; }
   const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
   if (!ui.rv || ui.rv.key !== key) {
-    const start = shQ ? shQ.r.slice() : propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = HQ_PROP[a + "." + b] || a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && !SEGS[key] ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
+    const start = shQ ? shQ.r.slice() : propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = HQ_PROP[a + "." + b] || a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && (fq ? !SEGS["f" + key] : !SEGS[key]) ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
     ui.rv = { key, r: start, act: harQ || shQ || (it && it.har) ? 2 : 1, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
   }
   const fromHar = !!harQ || !!(shQ && shQ.har) || !!(it && it.har);
@@ -2360,6 +2375,7 @@ function viewReviewEdit(key) {
       : harTodo().filter(h => h.juz === harQ.juz && h !== harQ).sort((x, y) => y.reads - x.reads)[0];   // التالي في نفس الجزء، الأكثر قراءة
     const nextSh = shQ ? SHORT_Q.find(x => !shortDone(x) && x.r[0] > shQ.r[0]) || SHORT_Q.find(x => !shortDone(x)) : null;
     if (nextSh) { location.hash = "#/review/" + nextSh.key; return; }
+    if (fq) { const nf = FIX_Q.find(x => !fixDone(x)); location.hash = nf ? "#/review/" + nf.key : "#/review"; return; }
     location.hash = nextCard ? "#/review/" + nextCard.key : nextHar ? "#/review/" + nextHar.key : "#/review";
   };
   const save = async (d, msg) => {
@@ -2377,7 +2393,10 @@ function viewReviewEdit(key) {
     if (pendD) return save({ id: key, st: "new", r }, "اعتُمد المقطع وظهر في الموقع");
     if (harQ || shQ) return save({ id: `n${r.join(".")}`, st: "new", r }, "أُضيف المقطع للمقاطع المقترحة");
     if (isNew) return save({ id: `n${r.join(".")}`, st: "pend", r }, "أُضيف المقطع، وينتظر الاعتماد");
-    save({ id: key, st: same ? "ok" : "edit", r }, same ? "اعتُمد المقطع" : "اعتُمد التقسيم الجديد");
+    // مقطع مضاف (n أو p) يبقى «new» حتى لا يختفي بعد التحميل، ويحفظ مصدره
+    const old = SEGS[key] || {}, added = key[0] === "n" || key[0] === "p";
+    if (fq) { try { const m = { id: "f" + key, st: "ok", r }; await window.cloud.saveSeg(m.id, m); applySeg(m.id, m); } catch (e) { toast(window.cloud.msg(e)); return; } }
+    save({ id: key, st: added ? "new" : same ? "ok" : "edit", r, ...(old.src ? { src: old.src, by: old.by || "" } : {}) }, same ? "اعتُمد المقطع" : "اعتُمد التقسيم الجديد");
   };
   const rj = document.getElementById("rvRej");
   if (rj) rj.onclick = async () => {
