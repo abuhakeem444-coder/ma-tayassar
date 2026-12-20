@@ -216,6 +216,10 @@ a.mine-tg { color: var(--primary); }
 .rv-sec > summary { cursor: pointer; padding: 14px 16px; font-weight: 700; font-size: 16px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
 .rv-sec > summary::after { content: "‹"; transform: rotate(-90deg); opacity: .5; transition: transform .2s; }
 .rv-sec[open] > summary::after { transform: rotate(90deg); }
+.rv-st { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.rv-st small { font-weight: 400; font-size: 13px; color: var(--muted); }
+.rv-pct { font-size: 15px; padding: 3px 10px; border-radius: 99px; background: #f6ecd6; color: #8a6a1f; margin-inline: 8px; white-space: nowrap; }
+.rv-pct.full { background: #dff0e4; color: #2f6b45; }
 .rv-sec > summary::-webkit-details-marker { display: none; }
 .rv-sec > :not(summary) { margin-inline: 12px; }
 .rv-sec[open] { padding-bottom: 10px; }
@@ -940,6 +944,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-20T17:10", "في «كل القوائم» بالمراجعة: نسبة الإغلاق جنب كل قائمة، والمكتملة تظهر ١٠٠٪", "#/review/all"],
   ["2026-12-20T17:00", "صفحة المراجعة أبسط: الدخول عليها يفتح المقطع التالي مباشرة، وكل القوائم مطوية في «كل القوائم»", "#/review"],
   ["2026-12-20T16:45", "إصلاح قائمة «مقاطع قصيرة للمغرب»: ٣٦ مقطعًا كانت تختفي منها وهي لم تُراجع، لأنها تتداخل مع مقاطع طويلة معتمدة قديمًا", "#/review"],
   ["2026-12-20T02:40", "اقتراح المغرب في الرئيسية: ٧٠٪ من قصار المفصل (من الضحى إلى الناس) و٣٠٪ من سائر الأجزاء، والعشاء متوسطة", "#/"],
@@ -2117,6 +2122,11 @@ function viewAdmin() {
   }).catch(e => wrap(`<div class="acct"><p>${e && e.code === "permission-denied" ? "هذا الحساب ليس حساب الإدارة." : "تعذّر تحميل الاقتراحات، حاول مرة أخرى."}</p></div>`));
 }
 
+// عنوان قسم في المراجعة مع نسبة الإغلاق
+function rvSum(title, done, total) {
+  const p = total ? Math.floor(done / total * 100) : 100, full = done >= total;
+  return `<summary><span class="rv-st">${title}<small>${full ? `اكتملت${total ? ` (${AR(total)})` : ""}` : `باقي ${AR(total - done)} من ${AR(total)}`}</small></span><b class="rv-pct${full ? " full" : ""}">${AR(p)}٪</b></summary>`;
+}
 function nextReviewKey() {
   const props = ui.props || [];
   if (props.length) return "q" + props[0].id;
@@ -2158,33 +2168,33 @@ function viewReview(arg) {
   const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد معتمد" };
   const lastBox = SEG_LAST ? `<div class="rv-last">آخر عملية: ${whoTag((SEGS[SEG_LAST.id] || {}).u)} <b>${ST_VERB[SEG_LAST.st] || "تحديث"}</b> ${(() => { const it = ITEMS.get(SEG_LAST.id); const d = SEGS[SEG_LAST.id]; return it ? "«" + esc(it.r.map(r => rangeLabel(r[0], r[1])).join(" | ")) + "»" : d && d.r ? "«" + esc(rangeLabel(d.r[0], d.r[3])) + "»" : ""; })()} · ${relTimeAR(SEG_LAST.at)}</div>` : "";
   wrap(`${lastBox}<a class="rv-clog" href="#/changelog">سجل تعديلات الموقع ←</a><div class="page-head"><h1>مراجعة المقاطع</h1><p>كل قوائم المراجعة، مطوية. والدخول على «مراجعة المقاطع» يفتح لك المقطع التالي مباشرة.</p></div>${nextReviewKey() ? `<a class="btn btn-primary" href="#/review/${nextReviewKey()}" style="width:100%;margin-bottom:14px">ابدأ من المقطع التالي</a>` : ""}
-    <details class="rv-sec"><summary>اقتراحات الزوار ${props.length ? `(${AR(props.length)})` : ""}</summary>
+    <details class="rv-sec">${(() => { const d = Object.values(SEGS).filter(x => x.src === "imam").length; return rvSum("اقتراحات الزوار", d, d + props.length); })()}
     ${ui.props ? (props.length ? `<div class="rv-list">${props.map(x => `<a class="rv-row pq" href="#/review/q${x.id}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>من: ${esc(x.name || "بدون اسم")} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>` : `<div class="empty">ما فيه اقتراحات جديدة.</div>`) : `<p class="rv-tip">جارٍ التحميل…</p>`}</details>
-    ${added.length ? `<details class="rv-sec"><summary>مقاطع جديدة تنتظر الاعتماد (${AR(added.length)})</summary><div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div></details>` : ""}
-    ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<details class="rv-sec"><summary>لإكمال القرآن: من تلاوات الحرمين (${AR(q.length)})</summary>
+    ${added.length ? `<details class="rv-sec">${rvSum("مقاطع جديدة تنتظر الاعتماد", 0, added.length)}<div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div></details>` : ""}
+    ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return `<details class="rv-sec">${rvSum("لإكمال القرآن: من تلاوات الحرمين", HAR_Q.length - q.length, HAR_Q.length)}
       <p class="rv-tip">مواضع من القرآن ليس لها مقاطع بعد، ولكل موضع تلاوة قرأها أئمة الحرمين كاملة، بدايتها ونهايتها من اختيارهم، ومعها تقسيم مقترح على ركعتين. افتح المقطع، وراجع التقسيم في المصحف، ثم اعتمده أو عدّله، فيظهر في المقاطع المقترحة.</p>
-      <div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>🟢 من الحرمين · ${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>` : ""; })()}
-    ${(() => { const q = SHORT_Q.filter(x => !shortDone(x)); if (!q.length) return ""; const by = {}; q.forEach(x => (by[x.juz] = by[x.juz] || []).push(x));
-      return `<details class="rv-sec"><summary>مقاطع قصيرة للمغرب (${AR(q.length)} من ${AR(SHORT_Q.length)})</summary>
+      <div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>🟢 من الحرمين · ${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>`; })()}
+    ${(() => { const q = SHORT_Q.filter(x => !shortDone(x)); const by = {}; q.forEach(x => (by[x.juz] = by[x.juz] || []).push(x));
+      return `<details class="rv-sec">${rvSum("مقاطع قصيرة للمغرب", SHORT_Q.length - q.length, SHORT_Q.length)}
       <p class="rv-tip">سبعة مقاطع قصيرة لكل جزء، لأن أغلب الأجزاء ليس فيها مقطع قصير. كل مقطع يبدأ ببداية معنى وينتهي بتمامه، والفصل بين الركعتين عند وقف تام، والأولى أطول من الثانية أو مثلها. افتحه وراجعه في المصحف، واعتمده أو عدّله، أو أخفه إن لم يصلح. ولا يظهر للناس إلا بعد اعتماده.</p>
       ${Object.keys(by).map(j => `<h3 class="rv-sub">الجزء ${AR(j)} (${AR(by[j].length)})</h3><div class="rv-list">${by[j].map(x => `<a class="rv-row" href="#/review/${x.key}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>${x.har ? "🟢 من الحرمين" : "🟤 مختار"} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>`).join("")}</details>`; })()}
     ${(() => {
       const rk = new Set(REVIEW.map(x => x.key));
       const all = CARDS.filter(c => c.orig && !SEGS[c.key] && !rk.has(c.key));
       const done = CARDS.filter(c => c.orig && SEGS[c.key]).length, tot = all.length + done;
-      return `<details class="rv-sec"><summary>مراجعة كل المقاطع المختارة (${AR(done)} من ${AR(tot)})</summary>
+      return `<details class="rv-sec">${rvSum("مراجعة كل المقاطع المختارة", done, tot)}
       <div class="rv-prog"><span style="width:${tot ? Math.round(done / tot * 100) : 0}%"></span></div>
       <p class="rv-tip">كل مقاطع الموقع الحالية، مرتبة على المصحف. افتح المقطع وشوفه في المصحف، ثم «اعتمد كما هو» أو عدّله أو احذفه. ما تعتمده ينتقل لقراراتك.</p>
       ${all.length ? `<div class="rv-list">${all.map(c => `<a class="rv-row" href="#/review/${c.key}"><b>${esc(rangeLabel(c.r[0][0], c.r[0][1]))} | ${esc(rangeLabel(c.r[1][0], c.r[1][1]))}</b><span>${c.har ? "🟢 من الحرمين" : "🟤 مختار"} · الأولى ${AR(c.p[0])} · الثانية ${AR(c.p[1])} وجه</span></a>`).join("")}</div>` : `<div class="empty">راجعتم كل المقاطع.</div>`}</details>`;
     })()}
     ${(() => {
-      const todo = harTodo(); if (!todo.length) return "";
+      const todo = harTodo(), htot = HAR.filter(harSplittable).length;
       const byJ = {}; todo.forEach(h => (byJ[h.juz] = byJ[h.juz] || []).push(h));
-      return `<details class="rv-sec"><summary>كل تلاوات الحرمين التي لم تُقسّم (${AR(todo.length)})</summary>
+      return `<details class="rv-sec">${rvSum("تقسيم كل تلاوات الحرمين", htot - todo.length, htot)}
       <p class="rv-tip">مقسّمة على الأجزاء، والأكثر قراءة أولًا. كل تلاوة تقسّمونها تظهر في تبويب الحرمين بصفحة الأجزاء، وفي المقاطع المقترحة.</p>
       <div class="rv-juzs">${Object.keys(byJ).map(j => `<details class="rv-more" data-hj="${j}"><summary>الجزء ${AR(+j)} <span>(${AR(byJ[j].length)})</span></summary><div class="rv-list"></div></details>`).join("")}</div></details>`;
     })()}
-    <details class="rv-sec"><summary>تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</summary>
+    <details class="rv-sec">${rvSum("مقاطع الركعة الأولى فيها أقصر", REVIEW.length - pend.length, REVIEW.length)}
     ${pend.length ? `<div class="rv-list">${pend.map(x => { const it = ITEMS.get(x.key); return it ? `<a class="rv-row" href="#/review/${x.key}">
       <b>${esc(it.title)}</b><span>الحالي: ${fmt([it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]])} <small>(${AR(it.p[0])} / ${AR(it.p[1])})</small></span>
       <span class="rv-prop">المقترح: ${fmt(x.prop)} <small>(${AR(faces(x.prop[0], x.prop[1]))} / ${AR(faces(x.prop[2], x.prop[3]))})</small></span></a>` : ""; }).join("")}</div>` : `<div class="empty">ما فيه مقاطع تنتظر.</div>`}</details>
