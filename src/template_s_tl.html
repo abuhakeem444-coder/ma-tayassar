@@ -212,6 +212,13 @@ a.mine-tg { color: var(--primary); }
 .log-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 8px; }
 .log-row a { flex: 1; display: grid; gap: 2px; color: var(--text); text-decoration: none; }
 .log-row span { font-size: 13px; color: var(--muted); }
+.rv-sec { border: 1px solid var(--line, #e5e0d5); border-radius: 14px; margin: 10px 0; background: var(--card, #fff); }
+.rv-sec > summary { cursor: pointer; padding: 14px 16px; font-weight: 700; font-size: 16px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.rv-sec > summary::after { content: "‹"; transform: rotate(-90deg); opacity: .5; transition: transform .2s; }
+.rv-sec[open] > summary::after { transform: rotate(90deg); }
+.rv-sec > summary::-webkit-details-marker { display: none; }
+.rv-sec > :not(summary) { margin-inline: 12px; }
+.rv-sec[open] { padding-bottom: 10px; }
 .rv-sub { font-size: 16px; margin: 14px 2px 6px; color: var(--muted); }
 .rv-h { font-size: 18px; margin: 24px 0 10px; }
 .rv-list { display: grid; gap: 10px; }
@@ -933,6 +940,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-20T17:00", "صفحة المراجعة أبسط: الدخول عليها يفتح المقطع التالي مباشرة، وكل القوائم مطوية في «كل القوائم»", "#/review"],
   ["2026-12-20T16:45", "إصلاح قائمة «مقاطع قصيرة للمغرب»: ٣٦ مقطعًا كانت تختفي منها وهي لم تُراجع، لأنها تتداخل مع مقاطع طويلة معتمدة قديمًا", "#/review"],
   ["2026-12-20T02:40", "اقتراح المغرب في الرئيسية: ٧٠٪ من قصار المفصل (من الضحى إلى الناس) و٣٠٪ من سائر الأجزاء، والعشاء متوسطة", "#/"],
   ["2026-12-17T22:30", "قائمة مراجعة جديدة: ٢٠٣ مقاطع قصيرة للمغرب، سبعة لكل جزء من ١ إلى ٢٩، تنتظر اعتماد المشرفين قبل ظهورها", "#/review"],
@@ -2109,6 +2117,16 @@ function viewAdmin() {
   }).catch(e => wrap(`<div class="acct"><p>${e && e.code === "permission-denied" ? "هذا الحساب ليس حساب الإدارة." : "تعذّر تحميل الاقتراحات، حاول مرة أخرى."}</p></div>`));
 }
 
+function nextReviewKey() {
+  const props = ui.props || [];
+  if (props.length) return "q" + props[0].id;
+  const added = Object.entries(SEGS).find(([, d]) => d.st === "pend"); if (added) return added[0];
+  const sh = SHORT_Q.find(x => !shortDone(x)); if (sh) return sh.key;
+  const hq = HAR_Q.find(h => !harDone(h)); if (hq) return hq.key;
+  const rv = REVIEW.find(x => !SEGS[x.key]); if (rv) return rv.key;
+  const rk = new Set(REVIEW.map(x => x.key));
+  const c = CARDS.find(c => c.orig && !SEGS[c.key] && !rk.has(c.key)); return c ? c.key : null;
+}
 function viewReview(arg) {
   const st = window.cloudState || {}, c = window.cloud;
   const wrap = inner => { app.innerHTML = `<div class="wrap" style="max-width:760px">${inner}</div>`; bind(app); };
@@ -2116,7 +2134,13 @@ function viewReview(arg) {
     wrap(`<div class="page-head"><h1>مراجعة المقاطع</h1></div><div class="acct"><p>${!c ? (st.failed ? "تعذّر الاتصال." : "جارٍ التحميل…") : "هذه الصفحة للمشرفين فقط."}</p>${c && !st.user ? `<a class="btn btn-primary" href="#/account">تسجيل الدخول</a>` : ""}</div>`);
     return;
   }
-  if (arg) return viewReviewEdit(decodeURIComponent(arg));
+  if (!arg) {
+    // الدخول على المراجعة يفتح المقطع التالي مباشرة، والقوائم في «كل القوائم»
+    const k = nextReviewKey();
+    if (k) { location.replace("#/review/" + k); return; }
+    arg = "all";
+  }
+  if (arg !== "all") return viewReviewEdit(decodeURIComponent(arg));
   ui.rv = null;
   setTimeout(() => app.querySelectorAll("[data-hj]").forEach(d => d.addEventListener("toggle", () => {
     const box = d.querySelector(".rv-list"); if (!d.open || box.childElementCount) return;
@@ -2125,7 +2149,7 @@ function viewReview(arg) {
   })), 0);
   const fmt = r => `${rangeLabel(r[0], r[1])} | ${rangeLabel(r[2], r[3])}`;
   const added = Object.entries(SEGS).filter(([, d]) => d.st === "pend");
-  if (!ui.props && !ui.propsLoading) { ui.propsLoading = true; c.listProposals().then(l => { ui.props = l; ui.propsLoading = false; if (location.hash === "#/review") viewReview(); }).catch(() => { ui.props = []; ui.propsLoading = false; }); }
+  if (!ui.props && !ui.propsLoading) { ui.propsLoading = true; c.listProposals().then(l => { ui.props = l; ui.propsLoading = false; if (location.hash === "#/review/all") viewReview("all"); }).catch(() => { ui.props = []; ui.propsLoading = false; }); }
   const props = ui.props || [];
   const pend = REVIEW.filter(x => !SEGS[x.key]);
   const atOf = d => d.at && d.at.toDate ? d.at.toDate() : d.at instanceof Date ? d.at : null;
@@ -2133,40 +2157,40 @@ function viewReview(arg) {
   const tFmt = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد معتمد" };
   const lastBox = SEG_LAST ? `<div class="rv-last">آخر عملية: ${whoTag((SEGS[SEG_LAST.id] || {}).u)} <b>${ST_VERB[SEG_LAST.st] || "تحديث"}</b> ${(() => { const it = ITEMS.get(SEG_LAST.id); const d = SEGS[SEG_LAST.id]; return it ? "«" + esc(it.r.map(r => rangeLabel(r[0], r[1])).join(" | ")) + "»" : d && d.r ? "«" + esc(rangeLabel(d.r[0], d.r[3])) + "»" : ""; })()} · ${relTimeAR(SEG_LAST.at)}</div>` : "";
-  wrap(`${lastBox}<a class="rv-clog" href="#/changelog">سجل تعديلات الموقع ←</a><div class="page-head"><h1>مراجعة المقاطع</h1><p>افتح المقطع، وشوفه في المصحف، واعتمد المقترح أو عدّل الحدود بنفسك. ما تعتمده يظهر في الموقع مباشرة.</p></div>
-    <h2 class="rv-h">اقتراحات الزوار ${props.length ? `(${AR(props.length)})` : ""}</h2>
-    ${ui.props ? (props.length ? `<div class="rv-list">${props.map(x => `<a class="rv-row pq" href="#/review/q${x.id}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>من: ${esc(x.name || "بدون اسم")} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>` : `<div class="empty">ما فيه اقتراحات جديدة.</div>`) : `<p class="rv-tip">جارٍ التحميل…</p>`}
-    ${added.length ? `<h2 class="rv-h">مقاطع جديدة تنتظر الاعتماد (${AR(added.length)})</h2><div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div>` : ""}
-    ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<h2 class="rv-h">لإكمال القرآن: من تلاوات الحرمين (${AR(q.length)})</h2>
+  wrap(`${lastBox}<a class="rv-clog" href="#/changelog">سجل تعديلات الموقع ←</a><div class="page-head"><h1>مراجعة المقاطع</h1><p>كل قوائم المراجعة، مطوية. والدخول على «مراجعة المقاطع» يفتح لك المقطع التالي مباشرة.</p></div>${nextReviewKey() ? `<a class="btn btn-primary" href="#/review/${nextReviewKey()}" style="width:100%;margin-bottom:14px">ابدأ من المقطع التالي</a>` : ""}
+    <details class="rv-sec"><summary>اقتراحات الزوار ${props.length ? `(${AR(props.length)})` : ""}</summary>
+    ${ui.props ? (props.length ? `<div class="rv-list">${props.map(x => `<a class="rv-row pq" href="#/review/q${x.id}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>من: ${esc(x.name || "بدون اسم")} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>` : `<div class="empty">ما فيه اقتراحات جديدة.</div>`) : `<p class="rv-tip">جارٍ التحميل…</p>`}</details>
+    ${added.length ? `<details class="rv-sec"><summary>مقاطع جديدة تنتظر الاعتماد (${AR(added.length)})</summary><div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div></details>` : ""}
+    ${(() => { const q = HAR_Q.filter(h => !harDone(h)); return q.length ? `<details class="rv-sec"><summary>لإكمال القرآن: من تلاوات الحرمين (${AR(q.length)})</summary>
       <p class="rv-tip">مواضع من القرآن ليس لها مقاطع بعد، ولكل موضع تلاوة قرأها أئمة الحرمين كاملة، بدايتها ونهايتها من اختيارهم، ومعها تقسيم مقترح على ركعتين. افتح المقطع، وراجع التقسيم في المصحف، ثم اعتمده أو عدّله، فيظهر في المقاطع المقترحة.</p>
-      <details class="rv-more"><summary>عرض القائمة</summary><div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>🟢 من الحرمين · ${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>` : ""; })()}
+      <div class="rv-list">${q.map(h => `<a class="rv-row" href="#/review/${h.key}"><b>${esc(h.title)}</b><span>🟢 من الحرمين · ${amount(h.total)} · قُرئت ${times(h.reads)}</span></a>`).join("")}</div></details>` : ""; })()}
     ${(() => { const q = SHORT_Q.filter(x => !shortDone(x)); if (!q.length) return ""; const by = {}; q.forEach(x => (by[x.juz] = by[x.juz] || []).push(x));
-      return `<h2 class="rv-h">مقاطع قصيرة للمغرب (${AR(q.length)} من ${AR(SHORT_Q.length)})</h2>
+      return `<details class="rv-sec"><summary>مقاطع قصيرة للمغرب (${AR(q.length)} من ${AR(SHORT_Q.length)})</summary>
       <p class="rv-tip">سبعة مقاطع قصيرة لكل جزء، لأن أغلب الأجزاء ليس فيها مقطع قصير. كل مقطع يبدأ ببداية معنى وينتهي بتمامه، والفصل بين الركعتين عند وقف تام، والأولى أطول من الثانية أو مثلها. افتحه وراجعه في المصحف، واعتمده أو عدّله، أو أخفه إن لم يصلح. ولا يظهر للناس إلا بعد اعتماده.</p>
-      <details class="rv-more"><summary>عرض القائمة حسب الأجزاء</summary>${Object.keys(by).map(j => `<h3 class="rv-sub">الجزء ${AR(j)} (${AR(by[j].length)})</h3><div class="rv-list">${by[j].map(x => `<a class="rv-row" href="#/review/${x.key}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>${x.har ? "🟢 من الحرمين" : "🟤 مختار"} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>`).join("")}</details>`; })()}
+      ${Object.keys(by).map(j => `<h3 class="rv-sub">الجزء ${AR(j)} (${AR(by[j].length)})</h3><div class="rv-list">${by[j].map(x => `<a class="rv-row" href="#/review/${x.key}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>${x.har ? "🟢 من الحرمين" : "🟤 مختار"} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>`).join("")}</details>`; })()}
     ${(() => {
       const rk = new Set(REVIEW.map(x => x.key));
       const all = CARDS.filter(c => c.orig && !SEGS[c.key] && !rk.has(c.key));
       const done = CARDS.filter(c => c.orig && SEGS[c.key]).length, tot = all.length + done;
-      return `<h2 class="rv-h">مراجعة كل المقاطع المختارة (${AR(done)} من ${AR(tot)})</h2>
+      return `<details class="rv-sec"><summary>مراجعة كل المقاطع المختارة (${AR(done)} من ${AR(tot)})</summary>
       <div class="rv-prog"><span style="width:${tot ? Math.round(done / tot * 100) : 0}%"></span></div>
       <p class="rv-tip">كل مقاطع الموقع الحالية، مرتبة على المصحف. افتح المقطع وشوفه في المصحف، ثم «اعتمد كما هو» أو عدّله أو احذفه. ما تعتمده ينتقل لقراراتك.</p>
-      ${all.length ? `<details class="rv-more"><summary>عرض القائمة (${AR(all.length)})</summary><div class="rv-list">${all.map(c => `<a class="rv-row" href="#/review/${c.key}"><b>${esc(rangeLabel(c.r[0][0], c.r[0][1]))} | ${esc(rangeLabel(c.r[1][0], c.r[1][1]))}</b><span>${c.har ? "🟢 من الحرمين" : "🟤 مختار"} · الأولى ${AR(c.p[0])} · الثانية ${AR(c.p[1])} وجه</span></a>`).join("")}</div></details>` : `<div class="empty">راجعتم كل المقاطع.</div>`}`;
+      ${all.length ? `<div class="rv-list">${all.map(c => `<a class="rv-row" href="#/review/${c.key}"><b>${esc(rangeLabel(c.r[0][0], c.r[0][1]))} | ${esc(rangeLabel(c.r[1][0], c.r[1][1]))}</b><span>${c.har ? "🟢 من الحرمين" : "🟤 مختار"} · الأولى ${AR(c.p[0])} · الثانية ${AR(c.p[1])} وجه</span></a>`).join("")}</div>` : `<div class="empty">راجعتم كل المقاطع.</div>`}</details>`;
     })()}
     ${(() => {
       const todo = harTodo(); if (!todo.length) return "";
       const byJ = {}; todo.forEach(h => (byJ[h.juz] = byJ[h.juz] || []).push(h));
-      return `<h2 class="rv-h">كل تلاوات الحرمين التي لم تُقسّم (${AR(todo.length)})</h2>
+      return `<details class="rv-sec"><summary>كل تلاوات الحرمين التي لم تُقسّم (${AR(todo.length)})</summary>
       <p class="rv-tip">مقسّمة على الأجزاء، والأكثر قراءة أولًا. كل تلاوة تقسّمونها تظهر في تبويب الحرمين بصفحة الأجزاء، وفي المقاطع المقترحة.</p>
-      <div class="rv-juzs">${Object.keys(byJ).map(j => `<details class="rv-more" data-hj="${j}"><summary>الجزء ${AR(+j)} <span>(${AR(byJ[j].length)})</span></summary><div class="rv-list"></div></details>`).join("")}</div>`;
+      <div class="rv-juzs">${Object.keys(byJ).map(j => `<details class="rv-more" data-hj="${j}"><summary>الجزء ${AR(+j)} <span>(${AR(byJ[j].length)})</span></summary><div class="rv-list"></div></details>`).join("")}</div></details>`;
     })()}
-    <h2 class="rv-h">تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</h2>
+    <details class="rv-sec"><summary>تنتظر قرارك ${pend.length ? `(${AR(pend.length)})` : ""}</summary>
     ${pend.length ? `<div class="rv-list">${pend.map(x => { const it = ITEMS.get(x.key); return it ? `<a class="rv-row" href="#/review/${x.key}">
       <b>${esc(it.title)}</b><span>الحالي: ${fmt([it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]])} <small>(${AR(it.p[0])} / ${AR(it.p[1])})</small></span>
-      <span class="rv-prop">المقترح: ${fmt(x.prop)} <small>(${AR(faces(x.prop[0], x.prop[1]))} / ${AR(faces(x.prop[2], x.prop[3]))})</small></span></a>` : ""; }).join("")}</div>` : `<div class="empty">ما فيه مقاطع تنتظر.</div>`}
+      <span class="rv-prop">المقترح: ${fmt(x.prop)} <small>(${AR(faces(x.prop[0], x.prop[1]))} / ${AR(faces(x.prop[2], x.prop[3]))})</small></span></a>` : ""; }).join("")}</div>` : `<div class="empty">ما فيه مقاطع تنتظر.</div>`}</details>
     <a class="btn btn-secondary" href="#/review/new" style="width:100%;margin:16px 0">إضافة مقطع جديد</a>
     <p class="rv-tip">ولتعديل أي مقطع آخر: افتحه من صفحة «المقاطع» واضغط «تعديل».</p>
-    ${done.length ? `<h2 class="rv-h">قراراتك (${AR(done.length)})</h2><div class="rv-list">${done.map(([k, d]) => { const t = atOf(d); return `<a class="rv-row" href="#/review/${k}"><div class="rv-dec"><b>${whoTag(d.u)} ${k[0] === "s" ? "أُخفي من قائمة الحرمين" : esc(stName[d.st] || d.st)}</b>${t ? `<time title="${esc(tFmt.format(t))}">${relTimeAR(t)} · ${tFmt.format(t)}</time>` : ""}</div><span>${d.r ? (k[0] === "s" ? esc(rangeLabel(d.r[0], d.r[3])) : fmt(d.r)) : esc(k)}</span></a>`; }).join("")}</div>` : ""}`);
+    ${done.length ? `<details class="rv-sec"><summary>قراراتك (${AR(done.length)})</summary><div class="rv-list">${done.map(([k, d]) => { const t = atOf(d); return `<a class="rv-row" href="#/review/${k}"><div class="rv-dec"><b>${whoTag(d.u)} ${k[0] === "s" ? "أُخفي من قائمة الحرمين" : esc(stName[d.st] || d.st)}</b>${t ? `<time title="${esc(tFmt.format(t))}">${relTimeAR(t)} · ${tFmt.format(t)}</time>` : ""}</div><span>${d.r ? (k[0] === "s" ? esc(rangeLabel(d.r[0], d.r[3])) : fmt(d.r)) : esc(k)}</span></a>`; }).join("")}</div></details>` : ""}`);
 }
 
 /* أداة اختيار حدود الركعتين: قوائم السورة والآية، وشريط فوق المصحف، والضغط على كلمة */
@@ -2291,7 +2315,7 @@ function viewReviewEdit(key) {
   const same = cur && v.r.every((x, i) => x === cur[i]);
   const fmtD = d => d ? new Intl.DateTimeFormat("ar-SA-u-ca-gregory", { dateStyle: "medium" }).format(d) : "";
   app.innerHTML = `<div class="wrap" style="max-width:760px">
-    <div class="reader-head"><a class="back" href="#/review">${icon("i-prev")} المراجعة</a><h1>${shQ ? "مقطع قصير مقترح للمغرب" : propQ ? "اقتراح من زائر" : harQ ? esc(harQ.title) : pendD ? "مقطع جديد ينتظر الاعتماد" : isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
+    <div class="reader-head"><a class="back" href="#/review/all">${icon("i-prev")} كل القوائم</a><h1>${shQ ? "مقطع قصير مقترح للمغرب" : propQ ? "اقتراح من زائر" : harQ ? esc(harQ.title) : pendD ? "مقطع جديد ينتظر الاعتماد" : isNew ? "مقطع جديد" : esc(it.title)}</h1></div>
     ${propQ ? `<div class="rv-info"><div class="rv-prop pq"><small>اقتراح شخص من زوار الموقع</small><b>${fmt(propQ.r)}</b>
       <span>من: ${esc(propQ.name || "بدون اسم")}${propQ.email ? ` · ${esc(propQ.email)}` : ""} · ${fmtD(propQ.date)}</span>
       <span>${propQ.show && propQ.name ? "يريد ذكر اسمه مع المقطع" : "لا يريد ذكر اسمه"}</span>${propQ.note ? `<p class="pq-note">${esc(propQ.note)}</p>` : ""}</div></div>` : ""}
