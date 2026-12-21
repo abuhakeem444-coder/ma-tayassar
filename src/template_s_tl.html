@@ -190,6 +190,23 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
 .har-split .hs-t { font-weight: 700; width: 100%; } .har-split .hs-r { display: inline-flex; align-items: center; gap: 6px; }
 .har-split i { width: 10px; height: 10px; border-radius: 3px; } .har-split i.r1 { background: var(--rk1); } .har-split i.r2 { background: var(--rk2); }
 .har-split .hs-go { margin-inline-start: auto; color: var(--primary); font-weight: 700; }
+.stg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+@media (max-width: 560px) { .stg { grid-template-columns: repeat(2, 1fr); } }
+.stt { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.stt b { display: block; font-size: 26px; line-height: 1.25; color: var(--heading); } .stt small { color: var(--muted); font-size: 13.5px; }
+.stw { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.stb { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 560px; }
+.stb th { background: var(--primary); color: var(--on-primary); font-weight: 700; font-size: 13.5px; padding: 6px 4px; }
+.stb td { text-align: center; padding: 5px 4px; border-top: 1px solid var(--line); white-space: nowrap; }
+.stb .sH { border-inline-start: 3px solid var(--accent); }
+.stb .sj a { font-weight: 700; color: var(--heading); text-decoration: none; display: block; }
+.stb .stn { font-weight: 700; } .stb tr.stot td { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+.stp b { font-weight: 500; } .stp b:last-child { font-weight: 700; } .stp { letter-spacing: .5px; }
+.sh { color: #1D7A5C; } .so { color: #A07A3C; } .stot .sh { color: #9FE0C4; } .stot .so { color: #F0D29A; }
+.st0 { color: #B23B3B; font-weight: 700; }
+.stq { margin: 8px 0; } .stq > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; } .stq small { color: var(--muted); }
+.stq i { display: block; height: 8px; background: var(--line); border-radius: 9px; margin-top: 4px; overflow: hidden; } .stq s { display: block; height: 8px; background: var(--primary); border-radius: 9px; }
+.kv2 { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); } .kv2 b { color: var(--heading); font-size: 17px; }
 .clog { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .clog-i { display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); text-decoration: none; position: relative; }
 .clog-i p { margin: 0; font-size: 15px; line-height: 1.8; } .clog-i time { font-size: 12.5px; color: var(--muted); }
@@ -954,6 +971,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-21T19:35", "صفحة «إحصائية المقاطع» للمشرفين: المقادير في كل جزء، ومصادرها، وتلاوات الحرمين، وتقدم المراجعة، وقرارات كل مشرف، تُحسب حيةً من القرارات", "#/stats"],
   ["2026-12-21T19:20", "رسالة ترحيب تظهر للأستاذ أحمد مرة واحدة أول دخوله بإيميله، مع دعاء له بالتسديد", "#/review"],
   ["2026-12-21T19:15", "إضافة مشرف ثالث على المقاطع: أحمد (a7md0ibra@gmail.com) بوسم أزرق", "#/review/all"],
   ["2026-12-21T18:10", "شريط «خبر هام» متحرك أعلى الموقع: النظرة النقدية للأستاذ أحمد أبا الخيل ومتابعة الأستاذ خالد الوايلي", "#/"],
@@ -989,6 +1007,54 @@ function viewChangelog() {
     <div class="page-head"><h1>سجل تعديلات الموقع</h1><p>كل ما يتغير في الموقع، الأحدث أولًا. اضغط على التعديل لتفتح مكانه.</p></div>
     <ol class="clog">${CHANGELOG.map(([t, d, h], i) => { const dt = new Date(t + ":00+03:00");
       return `<li><${h ? `a href="${h}"` : "div"} class="clog-i">${i === 0 ? `<span class="clog-new">جديد</span>` : ""}<p>${esc(d)}</p><time>${relTimeAR(dt)} · ${fmt.format(dt)}</time></${h ? "a" : "div"}></li>`; }).join("")}</ol></div>`;
+}
+
+/* ---------- إحصائية حية للمشرفين: تُحسب من المقاطع وقراراتكم عند كل فتح ---------- */
+function viewStats() {
+  const st = window.cloudState || {};
+  if (!st.editor) { app.innerHTML = `<div class="wrap" style="max-width:640px"><div class="page-head"><h1>إحصائية المقاطع</h1></div><div class="acct"><p>${window.cloud ? "هذه الصفحة للمشرفين. سجّل الدخول بحساب مشرف." : "جارٍ التحميل…"}</p>${window.cloud ? `<a class="btn btn-primary" href="#/account">تسجيل الدخول</a>` : ""}</div></div>`; return; }
+  const C = CARDS.filter(c => !c.removed), T = C.length;
+  const srcOf = c => c.src === "imam" ? "imam" : c.har ? "har" : "site";
+  const cnt = (arr, f) => arr.reduce((o, x) => (o[f(x)] = (o[f(x)] || 0) + 1, o), {});
+  const cls = cnt(C, c => c.cls), src = cnt(C, srcOf);
+  const pct = (a, b) => b ? Math.floor(a / b * 100) : 100;
+  const cov = new Uint8Array(A.length); C.forEach(c => c.r.forEach(([a, b]) => { for (let i = a; i <= b; i++) cov[i] = 1; }));
+  const ay = cov.reduce((s, x) => s + x, 0), pgs = new Set(); cov.forEach((x, i) => { if (x) pgs.add(pageOf(i)); });
+  const tile = (v, l, c) => `<div class="stt"${c ? ` style="border-top-color:${c}"` : ""}><b>${typeof v === "string" ? v : AR(v)}</b><small>${l}</small></div>`;
+  const pair = (h, o) => h + o ? `<span class="stp"><b class="sh">${AR(h)}</b>+<b class="so">${AR(o)}</b>=<b>${AR(h + o)}</b></span>` : `<span class="st0">—</span>`;
+  const one = v => v ? AR(v) : `<span class="st0">—</span>`;
+  const rows = [], tot = { sh: 0, so: 0, mh: 0, mo: 0, lh: 0, lo: 0, Hs: 0, Hm: 0, Hl: 0 };
+  for (let j = 1; j <= 30; j++) {
+    const r = {}; "sml".split("").forEach(k => { const x = C.filter(c => c.juz === j && c.cls === k); r[k + "h"] = x.filter(c => srcOf(c) === "har").length; r[k + "o"] = x.length - r[k + "h"]; r["H" + k] = HAR.filter(h => h.juz === j && h.cls === k).length; });
+    Object.keys(tot).forEach(k => tot[k] += r[k]);
+    const n = r.sh + r.so + r.mh + r.mo + r.lh + r.lo;
+    rows.push(`<tr><td class="sj"><a href="#/juz/${j}">${AR(j)}</a></td><td>${pair(r.sh, r.so)}</td><td>${pair(r.mh, r.mo)}</td><td>${pair(r.lh, r.lo)}</td><td class="stn">${AR(n)}</td><td class="sH">${one(r.Hs)}</td><td>${one(r.Hm)}</td><td>${one(r.Hl)}</td></tr>`);
+  }
+  rows.push(`<tr class="stot"><td>الكل</td><td>${pair(tot.sh, tot.so)}</td><td>${pair(tot.mh, tot.mo)}</td><td>${pair(tot.lh, tot.lo)}</td><td>${AR(T)}</td><td class="sH">${AR(tot.Hs)}</td><td>${AR(tot.Hm)}</td><td>${AR(tot.Hl)}</td></tr>`);
+  const rk = new Set(REVIEW.map(x => x.key)), orig = CARDS.filter(c => c.orig), od = orig.filter(c => SEGS[c.key]).length, oleft = orig.filter(c => !SEGS[c.key] && !rk.has(c.key)).length;
+  const hs = HAR.filter(harSplittable).length, ht = harTodo().length;
+  const Q = [["المتوسطة للعشاء: تعديلات مقترحة", FIX_Q.filter(fixDone).length, FIX_Q.length], ["مقاطع الركعة الأولى فيها أقصر", REVIEW.filter(x => SEGS[x.key]).length, REVIEW.length],
+    ["لإكمال القرآن من تلاوات الحرمين", HAR_Q.filter(harDone).length, HAR_Q.length], ["مقاطع قصيرة للمغرب", SHORT_Q.filter(shortDone).length, SHORT_Q.length],
+    ["مراجعة كل المقاطع المختارة", od, od + oleft], ["تقسيم كل تلاوات الحرمين", hs - ht, hs]];
+  const dec = Object.entries(SEGS).filter(([k, d]) => k[0] !== "f" && d.st !== "pend");
+  const byEd = cnt(dec, ([, d]) => (d.u || LEGACY_EDITOR).toLowerCase());
+  const stName = { ok: "اعتمدوها كما هي", edit: "عدّلوها", new: "أضافوها", del: "حذفوها أو أخفوها" };
+  const bySt = cnt(dec, ([k, d]) => k[0] === "x" || k[0] === "s" ? "del" : d.st);
+  app.innerHTML = `<div class="wrap" style="max-width:720px">
+    <a class="rv-clog" href="#/review/all">← كل القوائم</a>
+    <div class="page-head"><h1>إحصائية المقاطع</h1><p>تُحسب الآن من المقاطع وقرارات المشرفين، فتتحدث مع كل قرار. اضغط رقم الجزء لتفتحه.</p></div>
+    <div class="stg">${tile(T, "مقطعًا مقترحًا")}${tile(cls.s || 0, "قصيرة · للمغرب", "#1D9E75")}${tile(cls.m || 0, "متوسطة · للعشاء", "#E0A02A")}${tile(cls.l || 0, "طويلة · للفجر", "#183C36")}</div>
+    <div class="stg">${tile(src.har || 0, "من تلاوات الحرمين", "#1D9E75")}${tile(src.site || 0, "مقاطع مختارة", "#AD8A52")}${tile(src.imam || 0, "من اقتراحات الأئمة", "#3B6EA8")}${tile(AR(Math.round(ay / A.length * 100)) + "٪", "من آيات القرآن مغطاة")}</div>
+    <p class="rv-tip">تغطي المقاطع ${AR(ay)} آية من ${AR(A.length)}، و${AR(pgs.size)} صفحة من ٦٠٤. القصيرة أقل من وجه، والمتوسطة إلى أقل من وجه وثلاثة أرباع، والطويلة ما فوق ذلك.</p>
+    <h2 class="rv-h">المقادير في كل جزء</h2>
+    <p class="rv-tip">في المقاطع المقترحة كل خانة: <b class="sh">من تلاوات الحرمين</b> + <b class="so">غيرها</b> = المجموع. والشرطة: لا يوجد.</p>
+    <div class="stw"><table class="stb"><thead><tr><th rowspan="2">الجزء</th><th colspan="4">المقاطع المقترحة</th><th colspan="3" class="sH">تلاوات الحرمين</th></tr><tr><th>قصيرة</th><th>متوسطة</th><th>طويلة</th><th>المجموع</th><th class="sH">قصيرة</th><th>متوسطة</th><th>طويلة</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>
+    <h2 class="rv-h">تقدم المراجعة</h2>
+    <div class="acct">${Q.map(([l, d, t]) => { const p = pct(d, t); return `<div class="stq"><div><span>${l} <small>(${AR(d)} من ${AR(t)})</small></span><b class="rv-pct${d >= t ? " full" : ""}">${AR(p)}٪</b></div><i><s style="width:${p}%"></s></i></div>`; }).join("")}</div>
+    <h2 class="rv-h">قرارات المشرفين (${AR(dec.length)})</h2>
+    <div class="acct">${Object.entries(byEd).sort((a, b) => b[1] - a[1]).map(([e, n]) => { const w = EDITORS[e]; return `<div class="kv2"><span>${w ? `<span class="who ${w[1]}">${w[0]}</span>` : esc(e)}</span><b>${AR(n)}</b></div>`; }).join("")}
+      <p class="rv-tip" style="margin-top:8px">${["new", "ok", "edit", "del"].filter(k => bySt[k]).map(k => `${stName[k]}: ${AR(bySt[k])}`).join("، ")}.</p></div>
+  </div>`;
 }
 
 /* ---------- رسالة شكر تظهر مرة واحدة لمشرف بعينه ---------- */
@@ -2037,7 +2103,7 @@ function viewAccount() {
       <a class="btn btn-secondary" href="#/favs">${icon("i-bookmark")} محفوظاتك</a>
       <a class="btn btn-secondary" href="#/mine">قراءاتي وأجزائي المتقنة</a>
       <a class="btn btn-secondary" href="#/propose">اقترح مقطعًا</a>
-      ${st.editor ? `<a class="btn btn-primary" href="#/review">مراجعة المقاطع</a><a class="btn btn-secondary" href="#/changelog">سجل تعديلات الموقع</a>` : ""}
+      ${st.editor ? `<a class="btn btn-primary" href="#/review">مراجعة المقاطع</a><a class="btn btn-secondary" href="#/stats">إحصائية المقاطع</a><a class="btn btn-secondary" href="#/changelog">سجل تعديلات الموقع</a>` : ""}
       ${st.admin ? `<a class="btn btn-secondary" href="#/admin">الاقتراحات (لوحة الإدارة)</a>` : ""}
       <button class="btn btn-secondary" id="aOut">تسجيل الخروج</button>
     </div>
@@ -2191,7 +2257,7 @@ function viewReview(arg) {
   const tFmt = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const stName = { ok: "اعتُمد كما هو", edit: "عُدّل", del: "حُذف", new: "مقطع جديد معتمد" };
   const lastBox = SEG_LAST ? `<div class="rv-last">آخر عملية: ${whoTag((SEGS[SEG_LAST.id] || {}).u)} <b>${ST_VERB[SEG_LAST.st] || "تحديث"}</b> ${(() => { const it = ITEMS.get(SEG_LAST.id); const d = SEGS[SEG_LAST.id]; return it ? "«" + esc(it.r.map(r => rangeLabel(r[0], r[1])).join(" | ")) + "»" : d && d.r ? "«" + esc(rangeLabel(d.r[0], d.r[3])) + "»" : ""; })()} · ${relTimeAR(SEG_LAST.at)}</div>` : "";
-  wrap(`${lastBox}<a class="rv-clog" href="#/changelog">سجل تعديلات الموقع ←</a><div class="page-head"><h1>مراجعة المقاطع</h1><p>كل قوائم المراجعة، مطوية. والدخول على «مراجعة المقاطع» يفتح لك المقطع التالي مباشرة.</p></div>${nextReviewKey() ? `<a class="btn btn-primary" href="#/review/${nextReviewKey()}" style="width:100%;margin-bottom:14px">ابدأ من المقطع التالي</a>` : ""}
+  wrap(`${lastBox}<a class="rv-clog" href="#/changelog">سجل تعديلات الموقع ←</a> <a class="rv-clog" href="#/stats" style="margin-inline-start:14px">إحصائية المقاطع ←</a><div class="page-head"><h1>مراجعة المقاطع</h1><p>كل قوائم المراجعة، مطوية. والدخول على «مراجعة المقاطع» يفتح لك المقطع التالي مباشرة.</p></div>${nextReviewKey() ? `<a class="btn btn-primary" href="#/review/${nextReviewKey()}" style="width:100%;margin-bottom:14px">ابدأ من المقطع التالي</a>` : ""}
     <details class="rv-sec">${(() => { const d = Object.values(SEGS).filter(x => x.src === "imam").length; return rvSum("اقتراحات الزوار", d, d + props.length); })()}
     ${ui.props ? (props.length ? `<div class="rv-list">${props.map(x => `<a class="rv-row pq" href="#/review/q${x.id}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span>من: ${esc(x.name || "بدون اسم")} · الأولى ${AR(faces(x.r[0], x.r[1]))} · الثانية ${AR(faces(x.r[2], x.r[3]))} وجه</span></a>`).join("")}</div>` : `<div class="empty">ما فيه اقتراحات جديدة.</div>`) : `<p class="rv-tip">جارٍ التحميل…</p>`}</details>
     ${added.length ? `<details class="rv-sec">${rvSum("مقاطع جديدة تنتظر الاعتماد", 0, added.length)}<div class="rv-list">${added.map(([k, d]) => `<a class="rv-row" href="#/review/${k}"><b>${esc(rangeLabel(d.r[0], d.r[1]))} | ${esc(rangeLabel(d.r[2], d.r[3]))}</b><span>الأولى ${AR(faces(d.r[0], d.r[1]))} · الثانية ${AR(faces(d.r[2], d.r[3]))} وجه</span></a>`).join("")}</div></details>` : ""}
@@ -2500,6 +2566,7 @@ function route() {
     case "propose": viewPropose(); break;
     case "mine": viewMine(); break;
     case "changelog": viewChangelog(); break;
+    case "stats": viewStats(); break;
     case "search": viewSearch(arg); break;
     case "read": viewRead(decodeURIComponent(arg || "")); break;
     default: viewHome();
