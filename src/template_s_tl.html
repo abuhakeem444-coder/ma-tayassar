@@ -971,6 +971,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-21T19:40", "القرارات القديمة قبل تسجيل الأسماء: وسمها «مشترك» في القوائم، وتُقسم في الإحصائية تقريبًا بين خالد (٥٥٪) وحكيم (٤٥٪)", "#/stats"],
   ["2026-12-21T19:35", "صفحة «إحصائية المقاطع» للمشرفين: المقادير في كل جزء، ومصادرها، وتلاوات الحرمين، وتقدم المراجعة، وقرارات كل مشرف، تُحسب حيةً من القرارات", "#/stats"],
   ["2026-12-21T19:20", "رسالة ترحيب تظهر للأستاذ أحمد مرة واحدة أول دخوله بإيميله، مع دعاء له بالتسديد", "#/review"],
   ["2026-12-21T19:15", "إضافة مشرف ثالث على المقاطع: أحمد (a7md0ibra@gmail.com) بوسم أزرق", "#/review/all"],
@@ -1037,7 +1038,10 @@ function viewStats() {
     ["لإكمال القرآن من تلاوات الحرمين", HAR_Q.filter(harDone).length, HAR_Q.length], ["مقاطع قصيرة للمغرب", SHORT_Q.filter(shortDone).length, SHORT_Q.length],
     ["مراجعة كل المقاطع المختارة", od, od + oleft], ["تقسيم كل تلاوات الحرمين", hs - ht, hs]];
   const dec = Object.entries(SEGS).filter(([k, d]) => k[0] !== "f" && d.st !== "pend");
-  const byEd = cnt(dec, ([, d]) => (d.u || LEGACY_EDITOR).toLowerCase());
+  const byEd = cnt(dec.filter(([, d]) => d.u), ([, d]) => d.u.toLowerCase());
+  // القرارات القديمة بلا اسم: تُقسم تقريبًا بين خالد (٥٥٪) وحكيم (٤٥٪)
+  const old = dec.filter(([, d]) => !d.u).length, oldK = Math.round(old * .55), oldH = old - oldK, oldOf = { "khaledwy1169@gmail.com": oldK, "abuhakeem444@gmail.com": oldH };
+  Object.entries(oldOf).forEach(([e, n]) => byEd[e] = (byEd[e] || 0) + n);
   const stName = { ok: "اعتمدوها كما هي", edit: "عدّلوها", new: "أضافوها", del: "حذفوها أو أخفوها" };
   const bySt = cnt(dec, ([k, d]) => k[0] === "x" || k[0] === "s" ? "del" : d.st);
   app.innerHTML = `<div class="wrap" style="max-width:720px">
@@ -1052,7 +1056,8 @@ function viewStats() {
     <h2 class="rv-h">تقدم المراجعة</h2>
     <div class="acct">${Q.map(([l, d, t]) => { const p = pct(d, t); return `<div class="stq"><div><span>${l} <small>(${AR(d)} من ${AR(t)})</small></span><b class="rv-pct${d >= t ? " full" : ""}">${AR(p)}٪</b></div><i><s style="width:${p}%"></s></i></div>`; }).join("")}</div>
     <h2 class="rv-h">قرارات المشرفين (${AR(dec.length)})</h2>
-    <div class="acct">${Object.entries(byEd).sort((a, b) => b[1] - a[1]).map(([e, n]) => { const w = EDITORS[e]; return `<div class="kv2"><span>${w ? `<span class="who ${w[1]}">${w[0]}</span>` : esc(e)}</span><b>${AR(n)}</b></div>`; }).join("")}
+    <div class="acct">${Object.entries(byEd).sort((a, b) => b[1] - a[1]).map(([e, n]) => { const w = EDITORS[e]; return `<div class="kv2"><span>${w ? `<span class="who ${w[1]}">${w[0]}</span>` : esc(e)}${oldOf[e] ? ` <small class="rv-tip">منها ${AR(oldOf[e])} تقريبية</small>` : ""}</span><b>${AR(n)}</b></div>`; }).join("")}
+      ${old ? `<p class="rv-tip" style="margin-top:8px">${AR(old)} قرارًا قديمًا قبل تسجيل أسماء المشرفين، قُسمت تقريبًا: ٥٥٪ لخالد و٤٥٪ لحكيم. وكل قرار بعدها محسوب لصاحبه.</p>` : ""}
       <p class="rv-tip" style="margin-top:8px">${["new", "ok", "edit", "del"].filter(k => bySt[k]).map(k => `${stName[k]}: ${AR(bySt[k])}`).join("، ")}.</p></div>
   </div>`;
 }
@@ -1157,8 +1162,8 @@ function applySeg(key, d) {
 let SEG_LAST = null;
 // من سوّى القرار: اسم ولون لكل مشرف
 const EDITORS = { "abuhakeem444@gmail.com": ["حكيم", "ed-h"], "khaledwy1169@gmail.com": ["خالد", "ed-k"], "a7md0ibra@gmail.com": ["أحمد", "ed-a"] };
-const LEGACY_EDITOR = "khaledwy1169@gmail.com";   // كل القرارات قبل تسجيل الأسماء لخالد
-const whoOf = u => EDITORS[(u || LEGACY_EDITOR).toLowerCase()];
+const LEGACY_EDITOR = "khaledwy1169@gmail.com";   // القرارات قبل تسجيل الأسماء: مشتركة بين حكيم وخالد
+const whoOf = u => u ? EDITORS[u.toLowerCase()] : ["مشترك", "ed-x"];
 const whoTag = u => { const e = whoOf(u); return e ? `<span class="who ${e[1]}">${e[0]}</span>` : ""; };
 const ST_VERB = { ok: "اعتماد", edit: "تصحيح", del: "حذف", new: "إضافة", pend: "إضافة" };
 function relTimeAR(d) {
