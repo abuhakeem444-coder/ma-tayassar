@@ -7,10 +7,10 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
-    // المشرفون على المقاطع: صاحب الموقع وخالد
+    // المشرفون على المقاطع: صاحب الموقع وخالد وأحمد
     function isEditor() {
       return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email in ['abuhakeem444@gmail.com', 'khaledwy1169@gmail.com'];
+        && request.auth.token.email in ['abuhakeem444@gmail.com', 'khaledwy1169@gmail.com', 'a7md0ibra@gmail.com'];
     }
 
     // محفوظات كل مستخدم: هو وحده يقرؤها ويعدّلها

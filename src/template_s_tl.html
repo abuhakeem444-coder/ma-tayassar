@@ -255,7 +255,7 @@ a.mine-tg { color: var(--primary); }
 .ed-strip .dot { width: 7px; height: 7px; border-radius: 50%; background: #9be3b3; box-shadow: 0 0 0 3px rgba(155,227,179,.3); }
 .rv-last { font-size: 14px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 9%, transparent); margin: 8px 0 4px; }
 .who { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 99px; color: #fff; vertical-align: 1px; }
-.who.ed-h { background: #a5803f; } .who.ed-k { background: #1f6b52; } .who.ed-x { background: var(--line); color: var(--muted); font-weight: 500; }
+.who.ed-h { background: #a5803f; } .who.ed-k { background: #1f6b52; } .who.ed-a { background: #3B6EA8; } .who.ed-x { background: var(--line); color: var(--muted); font-weight: 500; }
 .rv-dec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .rv-dec time { font-size: 12px; color: var(--muted); }
 .rv-kind { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; margin: 0 0 12px; border: 2px solid; }
@@ -954,6 +954,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-21T19:15", "إضافة مشرف ثالث على المقاطع: أحمد (a7md0ibra@gmail.com) بوسم أزرق", "#/review/all"],
   ["2026-12-21T18:10", "شريط «خبر هام» متحرك أعلى الموقع: النظرة النقدية للأستاذ أحمد أبا الخيل ومتابعة الأستاذ خالد الوايلي", "#/"],
   ["2026-12-20T19:05", "قائمة مراجعة «المتوسطة للعشاء: تعديلات مقترحة»: خمسة مقاطع ظاهرة للأئمة معها حد مقترح جاهز، تُعتمد بضغطة", "#/review/all"],
   ["2026-12-20T17:10", "في «كل القوائم» بالمراجعة: نسبة الإغلاق جنب كل قائمة، والمكتملة تظهر ١٠٠٪", "#/review/all"],
@@ -1088,7 +1089,7 @@ function applySeg(key, d) {
 // آخر مراجعة للمقاطع: أحدث قرار محفوظ ووقته
 let SEG_LAST = null;
 // من سوّى القرار: اسم ولون لكل مشرف
-const EDITORS = { "abuhakeem444@gmail.com": ["حكيم", "ed-h"], "khaledwy1169@gmail.com": ["خالد", "ed-k"] };
+const EDITORS = { "abuhakeem444@gmail.com": ["حكيم", "ed-h"], "khaledwy1169@gmail.com": ["خالد", "ed-k"], "a7md0ibra@gmail.com": ["أحمد", "ed-a"] };
 const LEGACY_EDITOR = "khaledwy1169@gmail.com";   // كل القرارات قبل تسجيل الأسماء لخالد
 const whoOf = u => EDITORS[(u || LEGACY_EDITOR).toLowerCase()];
 const whoTag = u => { const e = whoOf(u); return e ? `<span class="who ${e[1]}">${e[0]}</span>` : ""; };
@@ -2687,7 +2688,7 @@ try {
   A.onAuthStateChanged(auth, async u => {
     st.user = u ? { uid: u.uid, name: u.displayName, email: u.email, photo: u.photoURL } : null;
     st.admin = false;
-    st.editor = !!(u && u.emailVerified !== false && ["abuhakeem444@gmail.com", "khaledwy1169@gmail.com"].includes((u.email || "").toLowerCase()));
+    st.editor = !!(u && u.emailVerified !== false && ["abuhakeem444@gmail.com", "khaledwy1169@gmail.com", "a7md0ibra@gmail.com"].includes((u.email || "").toLowerCase()));
     if (u) {
       st.sent = null; try { await syncIn(u.uid); } catch {}
       try { await F.getDocs(F.query(F.collection(db, "suggestions"), F.limit(1))); st.admin = true; } catch {}
