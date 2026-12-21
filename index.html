@@ -188,6 +188,7 @@ body.dark .har-bg { background-image: url(img/haramain-dark-sm.webp); opacity: .
 .sheet h3 { font-size: 20px; margin-bottom: 12px; }
 .sheet-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
 .sheet-cell { aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 19px; font-weight: 600; cursor: pointer; display: grid; place-items: center; }
+.sheet-acts { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 14px; position: sticky; bottom: 0; background: inherit; padding-top: 6px; }
 .sheet-cell[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .sheet .sheet-hint { margin: -8px 0 12px; font-size: 13px; color: var(--muted); }
 .sheet-opts { display: grid; gap: 8px; }
@@ -994,6 +995,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-21T20:30", "الرئيسية: اختيار أكثر من جزء في خانة «الجزء»، فيأتي الاقتراح من ضمنها", "#/"],
   ["2026-12-21T20:10", "قائمة مراجعة «إكمال الأجزاء الناقصة»: مقاطع قصيرة للأجزاء ١ و٢ و٣ و٥ و١٢ و١٨ و٢٠ و٢٤ و٢٩، ومتوسطة للجزء ٧، يظهر منها قدر النقص فقط", "#/review/all"],
   ["2026-12-21T19:40", "القرارات القديمة قبل تسجيل الأسماء: وسمها «مشترك» في القوائم، وتُقسم في الإحصائية تقريبًا بين خالد (٥٥٪) وحكيم (٤٥٪)", "#/stats"],
   ["2026-12-21T19:35", "صفحة «إحصائية المقاطع» للمشرفين: المقادير في كل جزء، ومصادرها، وتلاوات الحرمين، وتقدم المراجعة، وقرارات كل مشرف، تُحسب حيةً من القرارات", "#/stats"],
@@ -1489,7 +1491,7 @@ const JUMUAH_PAIRS = [[87, 88], [62, 63]];
 // المغرب: ٧٠٪ من قصار المفصل (من الضحى إلى الناس)، والباقي من سائر الأجزاء
 const isQisar = c => suraNo(c.r[0][0]) >= 93;
 function quickPick(q, pool, prev) {
-  if (q.pr === 1 && !q.juz) {
+  if (q.pr === 1 && !q.juz.length) {
     const a = pool.filter(c => isQisar(c) && c.key !== prev), b = pool.filter(c => !isQisar(c) && c.key !== prev);
     if (a.length && b.length) return weightedPick(Math.random() < 0.7 ? a : b);
   }
@@ -1508,7 +1510,7 @@ function quickPool(q) {
 function quickPool0(q) {
   if (q.pr === 3) return CARDS.filter(c => c.isSura && JUMUAH_PAIRS.some(([x, y]) => suraNo(c.r[0][0]) === x && suraNo(c.r[1][0]) === y));
   const len = q.len !== "any" ? q.len : q.pr >= 0 ? PR_LEN[q.pr] : null;
-  return CARDS.filter(c => (!len || c.cls === len) && (!q.juz || c.juz === q.juz));
+  return CARDS.filter(c => (!len || c.cls === len) && (!q.juz.length || q.juz.includes(c.juz)));
 }
 /* ===== ساعة الرئيسية وأوقات الصلاة: حساب داخل الموقع، وطريقة كل دولة حسب هيئتها ===== */
 // f: زاوية الفجر، af: معامل ظل العصر (٢ حنفي)، mgA: زاوية المغرب، ia: زاوية العشاء، im: دقائق العشاء بعد المغرب (imR في رمضان)، adj: احتياط بالدقائق (d ظهر، a عصر، m مغرب)، ok: الطريقة مؤكدة
@@ -1655,13 +1657,14 @@ function ptBind() {
 setInterval(ptTick, 15000);
 
 function viewHome() {
-  if (!ui.q) ui.q = { pr: defaultPrayer(), len: "any", juz: 0, key: null, mine: true };
+  if (!ui.q) ui.q = { pr: defaultPrayer(), len: "any", juz: [], key: null, mine: true };
+  if (!Array.isArray(ui.q.juz)) ui.q.juz = ui.q.juz ? [ui.q.juz] : [];
   const q = ui.q, pool = quickPool(q);
   if (!q.key || !pool.some(c => c.key === q.key)) q.key = pool.length ? quickPick(q, pool).key : null;
   const it = q.key && ITEMS.get(q.key);
   const qdefs = [
     { label: "المقدار", hint: "تقريبًا، للركعتين معًا", def: "any", cur: q.len, opts: [{ v: "any", l: "أي مقدار" }, ...LEN_SHEET.slice(1)], set: v => { q.len = v; q.key = null; } },
-    { label: "الجزء", def: 0, cur: q.juz, opts: [{ v: 0, l: "من أي جزء" }, ...Array.from({ length: 30 }, (_, i) => ({ v: i + 1, l: "الجزء " + AR(i + 1) }))], set: v => { q.juz = Number(v); q.key = null; }, grid: o => AR(o.v) },
+    { label: "الجزء", def: "", cur: q.juz.join(","), multi: q.juz, show: () => juzLabel(q.juz), opts: [{ v: "", l: "من أي جزء" }], set: v => { q.juz = Array.isArray(v) ? v.slice().sort((a, b) => a - b) : []; q.key = null; } },
   ];
   const intro = !ui.homeRedraw && !matchMedia("(prefers-reduced-motion: reduce)").matches; ui.homeRedraw = false;
   app.innerHTML = `<div class="wrap${intro ? "" : " still"}">
@@ -1785,7 +1788,7 @@ const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function fbarHTML(defs, count) {
   const active = defs.filter(d => String(d.cur) !== String(d.def));
   return `<div class="fbar"><div class="fbar-row">${defs.map((d, i) => {
-    const o = d.opts.find(o => String(o.v) === String(d.cur)) || d.opts[0];
+    const o = d.show ? { l: d.show() } : d.opts.find(o => String(o.v) === String(d.cur)) || d.opts[0];
     const on = String(d.cur) !== String(d.def);
     return `<button class="fpill ${on ? "on" : ""}" data-fp="${i}"><span><small>${d.label}:</small> ${o.l}</span>${CHEV}</button>`;
   }).join("")}</div><div class="fmeta"><span>${count}</span>${active.length ? `<button data-fclear>مسح الفلاتر</button>` : ""}</div></div>`;
@@ -1811,9 +1814,30 @@ function openSheet(title, opts, cur, onPick, hint, grid, search) {
   bg.onclick = close;
   sh.querySelectorAll("[data-si]").forEach(b => b.onclick = () => { close(); onPick(opts[+b.dataset.si].v); });
 }
+// اختيار أكثر من جزء: مثلًا ثلاثة أجزاء يراجعها الإمام اليوم
+const juzLabel = a => !a.length ? "من أي جزء" : a.length === 1 ? "الجزء " + AR(a[0]) : a.length <= 3 ? a.map(AR).join(" و") : AR(a.length) + " أجزاء";
+function openJuzSheet(cur, onDone) {
+  const sel = new Set(cur);
+  const bg = document.createElement("div"); bg.className = "sheet-bg";
+  const sh = document.createElement("div"); sh.className = "sheet"; sh.setAttribute("role", "dialog");
+  sh.innerHTML = `<div class="sheet-grip"></div><h3>الجزء</h3><p class="sheet-hint">اختر جزءًا أو أكثر، ونقترح لك من ضمنها.</p>
+    <div class="sheet-grid">${Array.from({ length: 30 }, (_, i) => `<button class="sheet-cell" data-j="${i + 1}" aria-pressed="${sel.has(i + 1)}">${AR(i + 1)}</button>`).join("")}</div>
+    <div class="sheet-acts"><button class="btn btn-secondary" data-jclear style="white-space:nowrap">أي جزء</button><button class="btn btn-primary" data-jok></button></div>`;
+  document.body.append(bg, sh);
+  const ok = sh.querySelector("[data-jok]");
+  const upd = () => { ok.textContent = sel.size ? `اقترح من ${sel.size === 1 ? "الجزء " + AR([...sel][0]) : AR(sel.size) + " أجزاء"}` : "اقترح من أي جزء"; };
+  upd();
+  requestAnimationFrame(() => { bg.classList.add("open"); sh.classList.add("open"); });
+  const close = () => { bg.classList.remove("open"); sh.classList.remove("open"); setTimeout(() => { bg.remove(); sh.remove(); }, 320); };
+  bg.onclick = () => { close(); onDone([...sel]); };
+  sh.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { const j = +b.dataset.j; sel.has(j) ? sel.delete(j) : sel.add(j); b.setAttribute("aria-pressed", sel.has(j)); upd(); });
+  sh.querySelector("[data-jclear]").onclick = () => { close(); onDone([]); };
+  ok.onclick = () => { close(); onDone([...sel]); };
+}
 function bindFbar(root, defs, rerender) {
   root.querySelectorAll("[data-fp]").forEach(b => b.onclick = () => {
     const d = defs[+b.dataset.fp];
+    if (d.multi) return openJuzSheet(d.multi, v => { d.set(v); rerender(); });
     openSheet(d.label, d.opts, d.cur, v => { d.set(v); rerender(); }, d.hint, d.grid);
   });
   const c = root.querySelector("[data-fclear]");
