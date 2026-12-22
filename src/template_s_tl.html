@@ -62,15 +62,6 @@ h1, h2, h3 { font-family: var(--f-head); color: var(--heading); margin: 0; font-
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ================= الترويسة ================= */
-.ticker { display: flex; align-items: stretch; background: var(--green-deep, #102923); color: #F1EDE3; font-size: 15px; height: 36px; overflow: hidden; position: relative; z-index: 21; }
-.tk-label { flex: none; display: flex; align-items: center; padding: 0 14px; background: var(--gold, #AD8A52); color: #fff; font-weight: 700; font-family: var(--f-head); font-size: 16px; }
-.tk-view { flex: 1; overflow: hidden; display: flex; align-items: center; mask-image: linear-gradient(to left, transparent, #000 24px, #000 calc(100% - 24px), transparent); -webkit-mask-image: linear-gradient(to left, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
-.tk-track { display: inline-flex; white-space: nowrap; animation: tk 40s linear infinite; }
-.tk-item { padding: 0 6px; }
-.tk-dot { color: var(--gold, #AD8A52); padding: 0 18px; }
-@media (hover: hover) { .ticker:hover .tk-track { animation-play-state: paused; } }
-@keyframes tk { from { transform: translateX(0); } to { transform: translateX(50%); } }
-@media (prefers-reduced-motion: reduce) { .tk-track { animation: none; } }
 .site-head { background: var(--bg); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
 .site-head .wrap { display: flex; align-items: center; gap: var(--s3); height: 68px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--heading); }
@@ -783,7 +774,6 @@ section.quick.intro > h1 { animation: none; }
   </defs>
 </svg>
 
-<div class="ticker" role="marquee" aria-label="خبر هام"><span class="tk-label">خبر هام</span><div class="tk-view"><div class="tk-track"><span class="tk-item">يحظى الموقع حاليًّا بالنظرة النقدية لمعالي الأستاذ أحمد أبا الخيل، مع متابعة الأستاذ خالد الوايلي، كتب الله أجرهما.</span><span class="tk-dot">✦</span><span class="tk-item">يحظى الموقع حاليًّا بالنظرة النقدية لمعالي الأستاذ أحمد أبا الخيل، مع متابعة الأستاذ خالد الوايلي، كتب الله أجرهما.</span><span class="tk-dot">✦</span><span class="tk-item">يحظى الموقع حاليًّا بالنظرة النقدية لمعالي الأستاذ أحمد أبا الخيل، مع متابعة الأستاذ خالد الوايلي، كتب الله أجرهما.</span><span class="tk-dot">✦</span><span class="tk-item">يحظى الموقع حاليًّا بالنظرة النقدية لمعالي الأستاذ أحمد أبا الخيل، مع متابعة الأستاذ خالد الوايلي، كتب الله أجرهما.</span><span class="tk-dot">✦</span></div></div></div>
 <header class="site-head">
   <div class="wrap">
     <a class="brand" href="#/" aria-label="ما تيسّر — الرئيسية">
@@ -972,6 +962,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-22T03:30", "إزالة شريط «خبر هام» من أعلى الموقع", "#/"],
   ["2026-12-21T22:10", "«إكمال الأجزاء الناقصة»: ١٧ مقطعًا آخر يكتمل بها في كل جزء ٥ متوسطة و٥ طويلة، ولو تداخل بعضها مع مقاطع قائمة", "#/review/all"],
   ["2026-12-21T21:30", "اقتراحات العشاء صارت من المتوسطة والطويلة، وأُضيف إلى قائمة «إكمال الأجزاء الناقصة» ١٠٧ مقاطع (٨٥ متوسطة و٢٢ طويلة) ليبلغ كل جزء ٥ متوسطة و٥ طويلة", "#/review/all"],
   ["2026-12-21T20:30", "الرئيسية: اختيار أكثر من جزء في خانة «الجزء»، فيأتي الاقتراح من ضمنها", "#/"],
