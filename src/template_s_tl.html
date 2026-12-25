@@ -506,8 +506,6 @@ body.dark .hero-arch { opacity: .08; }
 .muf-tile .tl { color: var(--heading); }
 .topic-tile { margin-bottom: 14px; flex-direction: column; gap: 4px; padding: 14px; }
 .topic-tile b { font-family: var(--f-head); font-size: 24px; color: var(--heading); }
-.tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 2px; }
-.tags span { font-size: 13px; padding: 2px 9px; border-radius: 999px; background: var(--chip-bg, rgba(102,124,107,.12)); color: var(--heading); }
 .reader-sub { margin: 4px 0 0; color: var(--muted, #6b6b6b); font-size: 15px; }
 .juz-tile small { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; }
 .juz-list { margin-top: var(--s6); scroll-margin-top: 84px; }
@@ -967,7 +965,6 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
-  ["2026-12-25T16:30", "قائمة مراجعة «إضافات الجمعة»: 66 مقطعًا من «دليل الأئمة» (مدونة الدرر) محكومًا عليها بمقاديرنا، و١٠ مقاطع موضوعية مستلهمة من معانيه، ووسوم معانٍ لـ48 من مقاطعنا، وقسم «إضافات الجمعة» بفرز حسب المعنى", "#/review/all"],
   ["2026-12-22T20:30", "قائمة مراجعة جديدة «مقاطع موضوعية»: ٣٠ مقطعًا متوسطًا، الركعة الأولى من سورة والثانية من سورة بعدها يجمعهما معنى واحد، وتظهر بعد الاعتماد في قسم مستقل ومع اقتراحات العشاء", "#/review/all"],
   ["2026-12-22T03:30", "إزالة شريط «خبر هام» من أعلى الموقع", "#/"],
   ["2026-12-21T22:10", "«إكمال الأجزاء الناقصة»: ١٧ مقطعًا آخر يكتمل بها في كل جزء ٥ متوسطة و٥ طويلة، ولو تداخل بعضها مع مقاطع قائمة", "#/review/all"],
@@ -1038,7 +1035,7 @@ function viewStats() {
   const rk = new Set(REVIEW.map(x => x.key)), orig = CARDS.filter(c => c.orig), od = orig.filter(c => SEGS[c.key]).length, oleft = orig.filter(c => !SEGS[c.key] && !rk.has(c.key)).length;
   const hs = HAR.filter(harSplittable).length, ht = harTodo().length;
   const Q = [["المتوسطة للعشاء: تعديلات مقترحة", FIX_Q.filter(fixDone).length, FIX_Q.length], ["مقاطع الركعة الأولى فيها أقصر", REVIEW.filter(x => SEGS[x.key]).length, REVIEW.length],
-    ["لإكمال القرآن من تلاوات الحرمين", HAR_Q.filter(harDone).length, HAR_Q.length], ["مقاطع قصيرة للمغرب", SHORT_Q.filter(shortDone).length, SHORT_Q.length], ["إكمال الأجزاء الناقصة", extraDone(), extraDone() + extraVisible().length], ["مقاطع موضوعية", TOPIC_Q.length - topicVisible().length, TOPIC_Q.length], ["إضافات الجمعة", FRI_Q.length - friVisible().length, FRI_Q.length],
+    ["لإكمال القرآن من تلاوات الحرمين", HAR_Q.filter(harDone).length, HAR_Q.length], ["مقاطع قصيرة للمغرب", SHORT_Q.filter(shortDone).length, SHORT_Q.length], ["إكمال الأجزاء الناقصة", extraDone(), extraDone() + extraVisible().length], ["مقاطع موضوعية", TOPIC_Q.length - topicVisible().length, TOPIC_Q.length],
     ["مراجعة كل المقاطع المختارة", od, od + oleft], ["تقسيم كل تلاوات الحرمين", hs - ht, hs]];
   const dec = Object.entries(SEGS).filter(([k, d]) => k[0] !== "f" && d.st !== "pend");
   const byEd = cnt(dec.filter(([, d]) => d.u), ([, d]) => d.u.toLowerCase());
@@ -1336,150 +1333,9 @@ const TOPIC_Q = [
 // يُعرف المقطع الموضوعي المعتمد بسورتيه وتداخله مع المقترح، فيبقى له عنوانه ولو عُدّلت حدوده (بلا حقل إضافي في قاعدة البيانات)
 const topicMatch = (r, x) => suraNo(r[0]) === suraNo(x.r[0]) && suraNo(r[2]) === suraNo(x.r[2]) && suraNo(r[0]) !== suraNo(r[2])
   && !(r[1] < x.r[0] || r[0] > x.r[1]) && !(r[3] < x.r[2] || r[2] > x.r[3]);
-const topicOf = r => { const x = TOPIC_Q.find(x => topicMatch(r, x)); if (x) return x.topic; const f = typeof FRI_Q !== "undefined" && FRI_Q.find(y => y.topic && topicMatch(r, y)); return f ? f.topic : null; };
+const topicOf = r => { const x = TOPIC_Q.find(x => topicMatch(r, x)); return x ? x.topic : null; };
 const topicDone = x => !!SEGS["x" + x.r[0] + "." + x.r[3]] || Object.values(SEGS).some(d => d.st === "new" && Array.isArray(d.r) && topicMatch(d.r, x));
 const topicVisible = () => TOPIC_Q.filter(x => !topicDone(x));
-// إضافات الجمعة: مقاطع من «دليل الأئمة لآيات القراءة في الصلاة» (مدونة الدرر) حُكم عليها بمقاديرنا، ومقاطع موضوعية مستلهمة من معانيه
-// d = من الدليل (وسومه معها)، t = موضوعي من سورتين (عنوانه معه)
-const FRI_Q = [
-  ["d", [170,171,172,175], "التوحيد، البراءة، الاتباع، صفات المؤمنين", "m"],
-  ["t", [189,193,6125,6129], "الصيام وليلة القدر", "m"],
-  ["d", [264,266,267,270], "آيات الله، الإنفاق", "l"],
-  ["d", [271,272,273,275], "الإنفاق", "m"],
-  ["d", [318,320,321,324], "الولاء والبراء", "s"],
-  ["d", [384,389,390,391], "البر، الحج", "s"],
-  ["t", [396,402,1305,1306], "الأمر بالمعروف والنهي عن المنكر", "m"],
-  ["d", [421,424,425,428], "الربا، الجنة، الإنفاق، التوبة", "s"],
-  ["t", [482,487,1784,1790], "دعوات أولي الألباب والأنبياء", "m"],
-  ["d", [528,530,531,534], "الحقوق العشرة، التوحيد", "m"],
-  ["d", [563,567,568,569], "الجهاد", "m"],
-  ["d", [570,572,573,575], "الموت، الأمن", "s"],
-  ["d", [597,601,602,605], "الجدال، فضل الله", "m"],
-  ["d", [606,613,614,618], "النجوى، الشيطان", "m"],
-  ["d", [623,626,627,628], "التقوى، الشهادة", "s"],
-  ["d", [688,694,695,700], "موسى، اليهود، القتل", "l"],
-  ["d", [746,749,750,754], "الأمر بالمعروف، الولاء، اليهود، النصارى", "m"],
-  ["d", [755,757,758,760], "الطيبات، الخمر", "m"],
-  ["d", [824,833,834,840], "الابتلاء، التضرع، الاتباع، الخوف", "l"],
-  ["d", [847,850,851,855], "الغيب، فضل الله", "m"],
-  ["d", [939,941,942,946], "التوحيد، الوصايا، العهد، الاتباع", "m"],
-  ["d", [964,971,972,978], "آدم، الشيطان", "m"],
-  ["d", [1047,1055,1117,1119], "التقوى، مكر الله", "m"],
-  ["d", [1152,1155,1156,1159], "الأخلاق، الشيطان، الخشوع", "s"],
-  ["d", [1301,1302,1305,1306], "المنافقون، الأمر بالمعروف، صفات المؤمنين", "s"],
-  ["d", [1364,1369,1370,1373], "الآيات، الصدق، الجنة", "m"],
-  ["d", [1568,1575,1576,1580], "موسى، الآخرة، الجنة", "m"],
-  ["d", [1582,1589,1590,1594], "الاتباع، الأمر بالمعروف، التفرق، التوحيد", "m"],
-  ["t", [1584,1589,2106,2110], "إقامة الصلاة", "m"],
-  ["d", [1768,1776,1777,1783], "الآخرة، الاتباع، الشيطان، الجنة، التوحيد", "l"],
-  ["d", [1784,1786,1787,1790], "التوحيد، إبراهيم، الأدعية", "s"],
-  ["d", [1791,1795,1796,1801], "الآخرة، النار", "m"],
-  ["d", [1827,1841,1842,1851], "الشيطان", "m"],
-  ["d", [1852,1880,1886,1900], "إبراهيم، لوط، القرآن", "l"],
-  ["d", [1936,1944,1945,1955], "التوحيد، الهداية، الصبر، الآيات", "l"],
-  ["d", [1989,1993,1994,2000], "الشهادة، الأخلاق، العهد", "m"],
-  ["d", [2037,2049,2050,2067], "القرآن، الآيات، الآخرة، التوحيد، الوالدين", "l"],
-  ["d", [2081,2083,2084,2085], "التوحيد، الأخلاق", "s"],
-  ["d", [2167,2168,2169,2170], "الصبر، الجنة، النار", "s"],
-  ["d", [2246,2247,2248,2249], "التوحيد، الجنة", "s"],
-  ["d", [2290,2307,2308,2314], "التوحيد، إبراهيم، الأنبياء، الصلاة", "l"],
-  ["t", [2290,2299,3000,3013], "دعوة إبراهيم إلى التوحيد", "m"],
-  ["d", [2348,2351,2352,2355], "التوحيد، القرآن، الآيات", "s"],
-  ["d", [2427,2445,2446,2461], "التوحيد، موسى، التوبة، الآخرة", "l"],
-  ["d", [2483,2489,2490,2497], "الغفلة، الحساب، الرسالة", "m"],
-  ["t", [2483,2492,4846,4853], "الغفلة واقتراب الحساب", "m"],
-  ["d", [2565,2582,2583,2594], "أيوب، الأنبياء، الآخرة، الأدعية", "l"],
-  ["d", [2613,2625,2626,2632], "التوحيد، الحج، صفات المؤمنين، إبراهيم", "l"],
-  ["d", [2633,2635,2636,2640], "الأمر بالمعروف، الصلاة، التفكر", "m"],
-  ["d", [2673,2688,2689,2694], "صفات المؤمنين، خلق الإنسان، الآيات", "m"],
-  ["t", [2817,2821,3591,3594], "العفاف وغض البصر والحجاب", "m"],
-  ["d", [2825,2828,2829,2830], "الصلاة، الهداية", "m"],
-  ["d", [2831,2834,2835,2836], "فضل الله، الآيات، المطر", "s"],
-  ["d", [2915,2925,2926,2931], "الآيات، صفات المؤمنين، التوبة", "m"],
-  ["d", [3000,3020,3021,3035], "إبراهيم، الأدعية، التوحيد", "m"],
-  ["d", [3217,3219,3220,3222], "الآيات", "s"],
-  ["d", [3271,3276,3277,3279], "موسى، النصيحة، الأمانة", "m"],
-  ["d", [3294,3297,3298,3301], "موسى، الهوى، الاتباع", "m"],
-  ["t", [3327,3334,3486,3487], "ذم الكبر وعاقبة المتكبرين", "m"],
-  ["d", [3340,3348,3349,3352], "الابتلاء، الجهاد، الوالدين", "m"],
-  ["d", [3353,3360,3361,3364], "إبراهيم، التوحيد، الآيات", "m"],
-  ["d", [3385,3390,3391,3394], "القرآن، الشهادة", "m"],
-  ["d", [3395,3402,3403,3408], "التوحيد، الموت، الجنة، الصبر، الرزق، الجهاد", "m"],
-  ["t", [3395,3402,5255,5261], "الرزق بيد الله والتوكل عليه", "m"],
-  ["d", [3409,3424,3425,3434], "الغفلة، التفكر، الآخرة", "l"],
-  ["d", [3480,3483,3484,3487], "الحكمة، الشرك، الوالدين، الصلاة، الكبر", "m"],
-  ["d", [3497,3500,3501,3502], "التوحيد، التفكر، الشكر، الغيب", "s"],
-  ["d", [3541,3551,3552,3556], "الابتلاء، الصدق، العهد", "l"],
-  ["d", [3573,3580,3602,3605], "الذكر، فضل الله، الأمانة، التقوى", "m"],
-  ["d", [3588,3600,3601,3605], "الحجاب، المنافقون، الأمانة", "l"],
-  ["d", [3606,3614,3615,3619], "الآيات، العلم، داود، سليمان", "l"],
-  ["d", [3620,3624,3625,3628], "الشكر، التوحيد، الشرك", "m"],
-  ["d", [3651,3655,3656,3659], "الرسالة، التفكر", "s"],
-  ["d", [3660,3665,3666,3669], "الشكر، الآيات، الدنيا، الشيطان، الهداية", "m"],
-  ["d", [3670,3673,3674,3677], "خلق الإنسان، التوحيد", "m"],
-  ["t", [4058,4064,6130,6137], "إخلاص الدين لله", "l"]
-].map(([kind, r, lab, cls]) => ({ key: "j" + r.join("."), kind, r, cls, juz: juzOf(r[0]), tags: kind === "d" ? lab : "", topic: kind === "t" ? lab : null, why: lab, har: null }));
-// مقاطع الدليل الموجودة عندنا أصلًا: نأخذ وسومها لمقاطعنا
-const FRI_TAGGED = [
-  [[7,11,27,28], "القرآن"],
-  [[7,22,23,28], "المنافقون، القرآن"],
-  [[130,135,136,140], "التوحيد، إبراهيم"],
-  [[180,182,183,183], "كتمان العلم، البر"],
-  [[189,190,191,192], "رمضان، الصيام"],
-  [[260,261,262,263], "الإنفاق، الكفر بالطاغوت"],
-  [[280,282,283,287], "الإنفاق، الربا"],
-  [[290,291,292,292], "الإيمان، الأدعية"],
-  [[306,307,308,310], "الدنيا، العلم"],
-  [[394,397,398,402], "الدعوة، الاجتماع، الأمر بالمعروف، التقوى"],
-  [[482,487,488,492], "التفكر، الآيات، الأدعية"],
-  [[550,555,556,562], "الأمانة، ولاة الأمر"],
-  [[655,658,659,662], "الرسالة، التوحيد"],
-  [[777,783,784,788], "التوحيد، عيسى، الشهادة، الصدق"],
-  [[862,868,869,871], "التوحيد، الأمن، إبراهيم، الظلم"],
-  [[910,912,913,915], "الهداية"],
-  [[947,951,952,953], "التفرق، الإخلاص"],
-  [[954,958,959,962], "الميزان"],
-  [[979,983,984,987], "التقوى، الشيطان، القول على الله بغير علم"],
-  [[1125,1131,1132,1139], "التوحيد، العهد"],
-  [[1179,1184,1185,1188], "التقوى، الاتباع، الفتنة"],
-  [[1306,1314,1315,1323], "صفات المؤمنين، النفاق، الجنة، الإنفاق"],
-  [[1334,1344,1345,1350], "السابقون، الجهاد"],
-  [[1351,1356,1357,1363], "التوبة، الصدق، العلم"],
-  [[1387,1388,1389,1390], "الدنيا، الجنة"],
-  [[1461,1466,1467,1472], "التوحيد، الهداية، البراءة"],
-  [[1725,1730,1731,1735], "العلم، العهد، الجنة، الرزق"],
-  [[1802,1816,1817,1826], "الرسالة"],
-  [[2020,2024,2025,2028], "التوحيد، إبراهيم، الدعوة، الصبر"],
-  [[2098,2105,2106,2110], "فضل الله، الآخرة، الصلاة، القرآن"],
-  [[2171,2183,2184,2189], "فضل الله، الدنيا، المال، الشيطان"],
-  [[2315,2333,2334,2347], "الآخرة"],
-  [[2462,2474,2475,2482], "العهد، آدم، الشيطان، الجنة، الدنيا"],
-  [[2498,2502,2503,2507], "التوحيد"],
-  [[2512,2523,2524,2529], "الآيات، الموت، النار، الميزان"],
-  [[2657,2666,2667,2672], "التوحيد، الجهاد، الدعوة، الآيات"],
-  [[2723,2746,2747,2761], "الطيبات، التفرق، صفات المؤمنين، الشكر"],
-  [[2765,2779,2780,2790], "التوحيد، الأدعية، الموت، الآخرة، النار"],
-  [[2855,2863,2864,2870], "القرآن، التوحيد، الرسالة، الجنة، النار"],
-  [[2875,2880,2881,2885], "الشيطان، القرآن"],
-  [[2899,2906,2907,2912], "الآيات، فضل الله، التوكل"],
-  [[3245,3248,3249,3251], "الآخرة، التوحيد، القرآن"],
-  [[3302,3307,3308,3310], "الإيمان، البراءة، الأمن، الرسالة"],
-  [[3311,3321,3322,3326], "الدنيا، التوبة، التوحيد، الآيات"],
-  [[3327,3334,3335,3339], "قارون، الكبر، الدنيا، الآخرة"],
-  [[3375,3379,3380,3384], "التوحيد، القرآن، الأمثال"],
-  [[3449,3461,3462,3468], "الفساد، المطر، خلق الإنسان، الآخرة"],
-  [[3588,3591,3592,3594], "الحجاب، المنافقون، الصلاة على النبي"]
-];
-const bothOv = (r, x) => suraNo(r[0]) === suraNo(x[0]) && suraNo(r[2]) === suraNo(x[2]) && !(r[1] < x[0] || r[0] > x[1]) && !(r[3] < x[2] || r[2] > x[3]);
-// تطابق قوي: نفس السورتين، وتداخل يغطي ٦٠٪ من كلٍّ من المقطعين (فلا يُحسب ما يمسّه مسًّا)
-const friSame = (r, x) => { if (!bothOv(r, x)) return false; const o = Math.min(r[3], x[3]) - Math.max(r[0], x[0]) + 1; return o >= 0.6 * (r[3] - r[0] + 1) && o >= 0.6 * (x[3] - x[0] + 1); };
-const friOf = r => FRI_Q.find(x => friSame(r, x.r)) || null;
-const friDone = x => !!SEGS["x" + x.r[0] + "." + x.r[3]] || Object.values(SEGS).some(d => d.st === "new" && Array.isArray(d.r) && friSame(d.r, x.r));
-const friVisible = () => FRI_Q.filter(x => !friDone(x));
-function friTagAll() {
-  const ov = (a, b, x, y) => { const o = Math.min(b, y) - Math.max(a, x) + 1; return o <= 0 ? 0 : Math.min(o / (b - a + 1), o / (y - x + 1)); };
-  CARDS.forEach(c => { if (c.fri) return; const t = FRI_TAGGED.find(([r]) => ov(c.r[0][0], c.r[c.r.length - 1][1], r[0], r[3]) >= 0.8 && suraNo(c.r[c.r.length - 1][0]) === suraNo(r[2])); if (t) { c.tags = t[1]; c.friOld = true; } });
-}
 // المتوسطة للعشاء: تعديلات مقترحة بعد المراجعة الثانية، وعلامة الإنجاز وثيقة f+المفتاح
 const FIX_Q = [
   { key: "n183.183.184.188", prop: [183, 185, 186, 188], why: "الركعة الأولى أقصر من الثانية، والمقترح أن تبدأ الثانية من «كتب عليكم إذا حضر أحدكم الموت» فيبقى القصاص مع آية البر." },
@@ -1511,7 +1367,6 @@ function applySeg(key, d) {
   harMatch(it);
   if (d.src === "imam") { it.src = "imam"; it.by = d.by || ""; }
   const tp = topicOf(d.r); if (tp) it.topic = tp;
-  const fr = Array.isArray(d.r) && d.st === "new" ? friOf(d.r) : null; if (fr) { it.fri = true; if (fr.tags) it.tags = fr.tags; }
 }
 // آخر مراجعة للمقاطع: أحدث قرار محفوظ ووقته
 let SEG_LAST = null;
@@ -1543,7 +1398,7 @@ window.appSegs = list => {
   list.forEach(d => { const at = d.at && d.at.toDate ? d.at.toDate() : null; if (at && (!SEG_LAST || at > SEG_LAST.at)) SEG_LAST = { at, st: d.st, id: d.id }; });
   if (SEG_LAST) { SEG_LAST.n = list.filter(d => d.st !== "pend" && d.id[0] !== "s").length; showSegUpd(); }
   list.forEach(d => applySeg(d.id, d));
-  sortCards(); friTagAll();
+  sortCards();
   const pg = location.hash.split("/")[1] || "";
   if (pg !== "review" && pg !== "read") route();
   else if (pg === "review" && !(ui.rv && ui.rv.dirty)) route();
@@ -1695,7 +1550,6 @@ function cardHTML(it, ctx) {
     ${srcBadge(it.src || "site")}
     <div class="qcard-head"><h3>${esc(it.topic || it.title)}</h3></div>
     ${it.topic ? `<div class="imams">مقطع موضوعي · ${esc(it.title)}</div>` : ""}
-    ${it.tags ? `<div class="tags">${it.tags.split("، ").map(g => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
     ${it.by ? `<div class="imams">اقترحه: ${esc(it.by)}</div>` : ""}
     <div class="tags"><span class="tag len">${LEN_NAME[it.cls]}</span>${it.reads ? `<span class="tag">يوافق تلاوة في الحرمين · ${times(it.reads)}</span>` : ""}</div>
     ${it.reads ? imamLine(it) : ""}
@@ -2006,7 +1860,6 @@ function viewSalah() {
   const items = CARDS.filter(c => ui.salahLen === "all" || c.cls === ui.salahLen);
   app.innerHTML = `<div class="wrap">
     <div class="page-head"><h1>${TL("segs", "المقاطع المقترحة", "56px")}</h1><p>مقاطع مختارة، موزعة على ركعتين ويُراعى فيها المعنى، ومرتبة بحسب ترتيب المصحف. وإن وافق المقطع تلاوة في الحرمين ذكرنا من قرأه.</p></div>
-    ${CARDS.some(c => c.fri || c.friOld) ? `<a class="juz-tile muf-tile topic-tile" href="#/friday"><b>إضافات الجمعة</b><small>مقاطع موسومة بمعانيها، ومقاطع موضوعية</small></a>` : ""}
     ${CARDS.some(c => c.topic) ? `<a class="juz-tile muf-tile topic-tile" href="#/topics"><b>مقاطع موضوعية</b><small>ركعتان من سورتين يجمعهما معنى واحد</small></a>` : ""}
     <div class="filters"><div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.salahLen, "len")}</div></div>
     <div class="count">${cnt(items.length, "maq")}</div>
@@ -2191,24 +2044,6 @@ function viewNabawi() {
   </div>`;
   bind(app);
   app.querySelectorAll("[data-nsec]").forEach(b => b.onclick = () => { ui.nbSec = Number(b.dataset.nsec); viewNabawi(); });
-}
-
-function viewFriday() {
-  friTagAll();
-  const all = CARDS.filter(c => c.fri || c.friOld);
-  const freq = {}; all.forEach(c => (c.tags || "").split("، ").filter(Boolean).forEach(g => freq[g] = (freq[g] || 0) + 1));
-  const cur = ui.friTag || "";
-  let tags = (all.some(c => c.topic) ? ["موضوعية"] : []).concat(Object.keys(freq).sort((a, b) => freq[b] - freq[a]));
-  const more = tags.length > 12 && !ui.friAll; if (more) tags = tags.slice(0, 12).concat(cur && !tags.slice(0, 12).includes(cur) ? [cur] : []);
-  const items = cur ? all.filter(c => cur === "موضوعية" ? c.topic : (c.tags || "").split("، ").includes(cur)) : all;
-  app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>إضافات الجمعة</h1><p>مقاطع موسومة بمعانيها، ومقاطع موضوعية من سورتين؛ اختر المعنى الذي تريده.</p></div>
-    ${tags.length ? `<div class="filters"><div><div class="filter-label">المعنى</div><div class="chips">${["", ...tags].map(g => `<button class="chip" aria-pressed="${g === cur}" data-ftag="${esc(g)}">${g ? esc(g) : "الكل"}</button>`).join("")}${more ? `<button class="chip" id="friMore">كل المعاني…</button>` : ""}</div></div></div>` : ""}
-    <div class="count">${cnt(items.length, "maq")}</div>
-    ${listHTML(items, "لم تُعتمد إضافات الجمعة بعد.")}</div>`;
-  const fm = app.querySelector("#friMore"); if (fm) fm.onclick = () => { ui.friAll = true; viewFriday(); };
-  app.querySelectorAll("[data-ftag]").forEach(b => b.onclick = () => { ui.friTag = b.dataset.ftag; viewFriday(); });
-  bind(app);
 }
 
 function viewTopics() {
@@ -2643,7 +2478,6 @@ function nextReviewKey() {
   const fx = FIX_Q.find(x => !fixDone(x)); if (fx) return fx.key;
   const ex = extraVisible()[0]; if (ex) return ex.key;
   const tp = topicVisible()[0]; if (tp) return tp.key;
-  const fq = friVisible()[0]; if (fq) return fq.key;
   const sh = SHORT_Q.find(x => !shortDone(x)); if (sh) return sh.key;
   const hq = HAR_Q.find(h => !harDone(h)); if (hq) return hq.key;
   const rv = REVIEW.find(x => !SEGS[x.key]); if (rv) return rv.key;
@@ -2693,9 +2527,6 @@ function viewReview(arg) {
     ${(() => { const q = extraVisible(), d = extraDone(); return `<details class="rv-sec">${rvSum("إكمال الأجزاء الناقصة", d, d + q.length)}
       <p class="rv-tip">مقاطع للأجزاء التي قلّ فيها القصير (حتى سبعة) أو المتوسط والطويل (حتى خمسة). يظهر منها قدر النقص فقط، ويتحدث مع كل قرار.</p>
       ${q.length ? `<div class="rv-list">${q.map(x => `<a class="rv-row" href="#/review/${x.key}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span class="rv-prop">الجزء ${AR(x.juz)} · ${x.cls === "m" ? "متوسطة" : x.cls === "l" ? "طويلة" : "قصيرة"}${x.har ? " · من تلاوات الحرمين" : ""} · ${esc(x.why)}</span></a>`).join("")}</div>` : `<div class="empty">اكتملت الأجزاء.</div>`}</details>`; })()}
-    ${(() => { const q = friVisible(), d = FRI_Q.length - q.length, L = { s: "قصير", m: "متوسط", l: "طويل" }; return `<details class="rv-sec">${rvSum("إضافات الجمعة", d, FRI_Q.length)}
-      <p class="rv-tip">مقاطع من «دليل الأئمة لآيات القراءة في الصلاة» في مدونة الدرر، حكمنا على مقدار كل منها بمقاديرنا، وتركنا ما عندنا مثله (${FRI_TAGGED.length} مقطعًا، أخذنا وسومها لمقاطعنا)، ومعها مقاطع موضوعية مستلهمة من معانيه. ما كانت ثانيته أطول ينبّهك عليه المحرّر.</p>
-      ${q.length ? `<div class="rv-list">${q.map(x => `<a class="rv-row" href="#/review/${x.key}"><b>${esc(x.topic || x.tags)}</b><span class="rv-prop">${L[x.cls]} · ${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</span></a>`).join("")}</div>` : `<div class="empty">راجعتموها كلها.</div>`}</details>`; })()}
     ${(() => { const q = topicVisible(), d = TOPIC_Q.length - q.length; return `<details class="rv-sec">${rvSum("مقاطع موضوعية", d, TOPIC_Q.length)}
       <p class="rv-tip">الركعة الأولى من سورة والثانية من سورة بعدها في ترتيب المصحف، ويجمعهما معنى واحد. متوسطة، وتظهر بعد الاعتماد في قسم «مقاطع موضوعية» ومع اقتراحات العشاء.</p>
       ${q.length ? `<div class="rv-list">${q.map(x => `<a class="rv-row" href="#/review/${x.key}"><b>${esc(x.topic)}</b><span class="rv-prop">${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</span></a>`).join("")}</div>` : `<div class="empty">راجعتموها كلها.</div>`}</details>`; })()}
@@ -2827,9 +2658,9 @@ function viewPropose() {
 function viewReviewEdit(key) {
   const pendD = SEGS[key] && SEGS[key].st === "pend" ? SEGS[key] : null;
   const harQ = key[0] === "h" ? (HAR_Q.find(h => h.key === key) || (ITEMS.get(key) && ITEMS.get(key).type === "har" ? ITEMS.get(key) : null)) : null;
-  const shQ = key[0] === "k" ? SHORT_Q.find(x => x.key === key) || null : key[0] === "e" ? EXTRA_Q.find(x => x.key === key) || null : key[0] === "t" ? TOPIC_Q.find(x => x.key === key) || null : key[0] === "j" ? FRI_Q.find(x => x.key === key) || null : null;
+  const shQ = key[0] === "k" ? SHORT_Q.find(x => x.key === key) || null : key[0] === "e" ? EXTRA_Q.find(x => x.key === key) || null : key[0] === "t" ? TOPIC_Q.find(x => x.key === key) || null : null;
   if ((key[0] === "k" || key[0] === "e") && !shQ) { location.hash = "#/review"; return; }
-  const shLab = shQ && shQ.key[0] === "j" ? "إضافات الجمعة: " + (shQ.topic || shQ.tags) : shQ && shQ.topic ? "مقطع موضوعي: " + shQ.topic : shQ && shQ.cls === "m" ? "مقطع متوسط مقترح للعشاء" : shQ && shQ.cls === "l" ? "مقطع طويل مقترح للعشاء" : "مقطع قصير مقترح للمغرب";
+  const shLab = shQ && shQ.topic ? "مقطع موضوعي: " + shQ.topic : shQ && shQ.cls === "m" ? "مقطع متوسط مقترح للعشاء" : shQ && shQ.cls === "l" ? "مقطع طويل مقترح للعشاء" : "مقطع قصير مقترح للمغرب";
   const propQ = key[0] === "q" ? (ui.props || []).find(x => "q" + x.id === key) : null;
   if (key[0] === "q" && !propQ) { location.hash = "#/review"; return; }
   const isNew = key === "new" || !!pendD || !!harQ || !!propQ || !!shQ;
@@ -2840,7 +2671,7 @@ function viewReviewEdit(key) {
   const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
   if (!ui.rv || ui.rv.key !== key) {
     const start = shQ ? shQ.r.slice() : propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = HQ_PROP[a + "." + b] || a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && (fq ? !SEGS["f" + key] : !SEGS[key]) ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
-    ui.rv = { key, r: start, act: harQ || shQ || (it && it.har) ? 2 : 1, link: shQ && (shQ.topic || shQ.r[2] !== shQ.r[1] + 1) || (it && it.topic) ? false : undefined, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
+    ui.rv = { key, r: start, act: harQ || shQ || (it && it.har) ? 2 : 1, link: shQ && shQ.topic || (it && it.topic) ? false : undefined, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
   }
   const fromHar = !!harQ || !!(shQ && shQ.har) || !!(it && it.har);
   if (ui.rv.lock === undefined) ui.rv.lock = fromHar;
@@ -2856,7 +2687,7 @@ function viewReviewEdit(key) {
     ${propQ ? `<div class="rv-info"><div class="rv-prop pq"><small>اقتراح شخص من زوار الموقع</small><b>${fmt(propQ.r)}</b>
       <span>من: ${esc(propQ.name || "بدون اسم")}${propQ.email ? ` · ${esc(propQ.email)}` : ""} · ${fmtD(propQ.date)}</span>
       <span>${propQ.show && propQ.name ? "يريد ذكر اسمه مع المقطع" : "لا يريد ذكر اسمه"}</span>${propQ.note ? `<p class="pq-note">${esc(propQ.note)}</p>` : ""}</div></div>` : ""}
-    ${shQ ? `<div class="rv-info"><div class="rv-prop"><small>${shQ.key[0] === "j" ? `إضافات الجمعة · ${shQ.kind === "t" ? "موضوعي من سورتين" : "من دليل الأئمة (مدونة الدرر)"} · مقدارنا: ${({ s: "قصير", m: "متوسط", l: "طويل" })[shQ.cls]}` : shQ.topic ? "مقطع موضوعي · الأولى والثانية من سورتين" : shQ.cls === "m" ? "مقطع متوسط مقترح" : shQ.cls === "l" ? "مقطع طويل مقترح" : "مقطع قصير مقترح"} · الجزء ${AR(shQ.juz)}</small>${shQ.why ? `<span>${esc(shQ.why)}</span>` : ""}<b>${fmt(shQ.r)}</b><span>الأولى ${AR(faces(shQ.r[0], shQ.r[1]))} والثانية ${AR(faces(shQ.r[2], shQ.r[3]))} وجه${shQ.har ? ` · قرأه كاملًا: ${shQ.har.im.slice(0, 3).map(i => esc(IMAMS[i])).join("، ")}` : ""}</span><span>راجع المعنى عند البداية والنهاية وموضع الفصل، ثم اعتمده أو عدّله.</span></div></div>` : ""}
+    ${shQ ? `<div class="rv-info"><div class="rv-prop"><small>${shQ.topic ? "مقطع موضوعي · الأولى والثانية من سورتين" : shQ.cls === "m" ? "مقطع متوسط مقترح" : shQ.cls === "l" ? "مقطع طويل مقترح" : "مقطع قصير مقترح"} · الجزء ${AR(shQ.juz)}</small>${shQ.why ? `<span>${esc(shQ.why)}</span>` : ""}<b>${fmt(shQ.r)}</b><span>الأولى ${AR(faces(shQ.r[0], shQ.r[1]))} والثانية ${AR(faces(shQ.r[2], shQ.r[3]))} وجه${shQ.har ? ` · قرأه كاملًا: ${shQ.har.im.slice(0, 3).map(i => esc(IMAMS[i])).join("، ")}` : ""}</span><span>راجع المعنى عند البداية والنهاية وموضع الفصل، ثم اعتمده أو عدّله.</span></div></div>` : ""}
     ${harQ ? `<div class="rv-info"><div class="rv-prop"><small>من تلاوات الحرمين</small><b>${esc(harQ.title)} · ${amount(harQ.total)}</b><span>قرأها: ${harQ.im.slice(0, 4).map(i => esc(IMAMS[i])).join("، ")}${harQ.im.length > 4 ? "، وغيرهم" : ""} · ${times(harQ.reads)}</span><span>${HQ_PROP[harQ.full[0] + "." + harQ.full[1]] ? `<b>التقسيم المقترح:</b> الركعة الثانية من «${esc(rangeLabel(HQ_PROP[harQ.full[0] + "." + harQ.full[1]], harQ.full[1]))}». راجعه في المصحف تحت، واعتمده أو غيّر موضع الفصل.` : v.touched ? "" : "<b>حدد موضع بداية الركعة الثانية</b>: اختر «بداية ٢» ثم اضغط على أول كلمة منها في المصحف."}</span></div></div>` : ""}
     ${cur ? `<div class="rv-info"><div><small>الحالي</small><b>${fmt(cur)}</b><span>${AR(faces(cur[0], cur[1]))} / ${AR(faces(cur[2], cur[3]))} وجه</span></div>
       ${rq ? `<div class="rv-prop"><small>المقترح</small><b>${fmt(rq.prop)}</b><span>${esc(rq.why)}</span></div>` : ""}</div>` : ""}
@@ -2885,7 +2716,7 @@ function viewReviewEdit(key) {
     const nextCard = !isNew && it && it.orig ? CARDS.find(c => c.orig && !SEGS[c.key] && !rk.has(c.key) && c.r[0][0] > it.r[0][0]) : null;
     const nextHar = !harQ ? null : HAR_Q.includes(harQ) ? HAR_Q.find(h => !harDone(h) && h.full[0] > harQ.full[0])
       : harTodo().filter(h => h.juz === harQ.juz && h !== harQ).sort((x, y) => y.reads - x.reads)[0];   // التالي في نفس الجزء، الأكثر قراءة
-    const nextSh = shQ && shQ.key[0] === "j" ? friVisible().find(x => x.key !== shQ.key) || null : shQ && shQ.key[0] === "t" ? topicVisible().find(x => x.key !== shQ.key) || null : shQ && shQ.key[0] === "e" ? extraVisible().find(x => x.key !== shQ.key) || null : shQ ? SHORT_Q.find(x => !shortDone(x) && x.r[0] > shQ.r[0]) || SHORT_Q.find(x => !shortDone(x)) : null;
+    const nextSh = shQ && shQ.key[0] === "t" ? topicVisible().find(x => x.key !== shQ.key) || null : shQ && shQ.key[0] === "e" ? extraVisible().find(x => x.key !== shQ.key) || null : shQ ? SHORT_Q.find(x => !shortDone(x) && x.r[0] > shQ.r[0]) || SHORT_Q.find(x => !shortDone(x)) : null;
     if (nextSh) { location.hash = "#/review/" + nextSh.key; return; }
     if (fq) { const nf = FIX_Q.find(x => !fixDone(x)); location.hash = nf ? "#/review/" + nf.key : "#/review"; return; }
     location.hash = nextCard ? "#/review/" + nextCard.key : nextHar ? "#/review/" + nextHar.key : "#/review";
@@ -2980,7 +2811,7 @@ function route() {
   const h = location.hash;
   if (h === "#pick") return;
   const [, page = "", arg] = (h.replace(/^#/, "") || "/").split("/");
-  const navKey = { "": "home", nabawi: "nabawi", haramain: "haramain", salah: "salah", topics: "salah", friday: "salah", juz: "juz", mufassal: "mufassal", occasions: "occasions", favs: "favs" }[page] || "";
+  const navKey = { "": "home", nabawi: "nabawi", haramain: "haramain", salah: "salah", topics: "salah", juz: "juz", mufassal: "mufassal", occasions: "occasions", favs: "favs" }[page] || "";
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
   if (page !== "read") { nav.list = nav.list; }
   switch (page) {
@@ -2990,7 +2821,6 @@ function route() {
     case "juz": if (arg !== ui.lastJuz) { ui.juzLimit = 12; ui.lastJuz = arg; ui.juzCat = "seg"; ui.juzLen = "all"; ui.juzIm = -1; } viewJuz(arg); break;
     case "mufassal": viewMufassal(); break;
     case "topics": viewTopics(); break;
-    case "friday": viewFriday(); break;
     case "occasions": location.hash = "#/"; break;
     case "favs": viewFavs(); break;
     case "account": viewAccount(); break;
