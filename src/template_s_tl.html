@@ -962,6 +962,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-25T17:20", "حذف قسم «أو تصفّح» (الأجزاء والسنة) من أسفل الرئيسية؛ يكفي وجودهما في الشريط السفلي", "#/"],
   ["2026-12-25T17:15", "اقتراحات العشاء: نصفها من أواسط المفصل (من النبأ إلى الضحى)، والباقي من جميع الأجزاء", "#/"],
   ["2026-12-25T15:40", "وسم الحرمين في بطاقات المقاطع صار أوضح: «قُرئ في الحرمين مرة واحدة» بدل «يوافق تلاوة في الحرمين · مرة»", "#/"],
   ["2026-12-25T15:30", "إيقاف «المقاطع الموضوعية» و«إضافات الجمعة» وإخفاء ما اعتُمد من المقاطع الموضوعية، والرجوع إلى ما كان عليه الموقع", "#/"],
@@ -1795,13 +1796,6 @@ function viewHome() {
     <div class="sugg-head"><h2>مقترح لك</h2>${it ? `<button class="sugg-again" id="qNext" ${pool.length < 2 ? "disabled" : ""}>${REFRESH}اقتراح آخر</button>` : ""}</div>
     ${it ? cardHTML(it, "q") + `<div class="sugg-actions"><a class="btn btn-primary" href="#/read/${it.key}" id="qRead">اقرأها</a>${signedIn() ? `<button class="btn btn-secondary" data-mkread="${it.key}">قرأته</button>` : ""}</div>`
       : `<div class="empty">لا توجد قراءة بهذا الاختيار. جرّب «أي مقدار»${signedIn() && q.mine && juzz.length ? "، أو ألغِ «من أجزائي المتقنة»" : " أو جزءًا آخر"}.</div>`}
-  </section>
-  <section class="section">
-    <h2 class="section-title">${TL("browse", "أو تصفّح", "46px")}</h2>
-    <div class="browse" style="margin-top:12px">
-      <a href="#/juz">${icon("i-layers")}${TL("ajza", "الأجزاء", "34px")}</a>
-      <a href="#/nabawi">${icon("i-scroll")}${TL("sunnah", "السنة", "34px")}</a>
-    </div>
   </section></div>`;
   CTX.q = pool.map(c => c.key);
   bind(app); ptBind();
