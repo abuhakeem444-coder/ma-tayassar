@@ -985,6 +985,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-25T17:25", "صفحة الحرمين: خانة «الجزء» لعرض تلاوات جزء بعينه", "#/haramain"],
   ["2026-12-25T17:20", "حذف قسم «أو تصفّح» (الأجزاء والسنة) من أسفل الرئيسية؛ يكفي وجودهما في الشريط السفلي", "#/"],
   ["2026-12-25T17:15", "اقتراحات العشاء: نصفها من أواسط المفصل (من النبأ إلى الضحى)، والباقي من جميع الأجزاء", "#/"],
   ["2026-12-25T15:40", "وسم الحرمين في بطاقات المقاطع صار أوضح: «قُرئ في الحرمين مرة واحدة» بدل «يوافق تلاوة في الحرمين · مرة»", "#/"],
@@ -1976,16 +1977,19 @@ function bindFbar(root, defs, rerender) {
 }
 
 function viewHaramain() {
-  let items = HAR.filter(c => (ui.harPr < 0 || c.prayers.includes(ui.harPr)) && (ui.harLen === "all" || c.cls === ui.harLen) && (ui.harIm < 0 || c.im.includes(ui.harIm)));
+  if (typeof ui.harJuz !== "number") ui.harJuz = -1;
+  let items = HAR.filter(c => (ui.harJuz < 0 || c.juz === ui.harJuz) && (ui.harPr < 0 || c.prayers.includes(ui.harPr)) && (ui.harLen === "all" || c.cls === ui.harLen) && (ui.harIm < 0 || c.im.includes(ui.harIm)));
   if (ui.harSort === "top") items = byTop(items, ui.harIm);
   else if (ui.harSort === "low") items = byLow(items, ui.harIm);
   const imCnt = {}; HAR.forEach(c => c.im.forEach(i => imCnt[i] = (imCnt[i] || 0) + 1));
   const reset = () => { ui.harLimit = 24; viewHaramain(); };
+  const jCnt = {}; HAR.forEach(c => jCnt[c.juz] = (jCnt[c.juz] || 0) + 1);
   const defs = [
     { label: "الفرض", def: -1, cur: ui.harPr, opts: [{ v: -1, l: "الكل" }, ...PRAYERS.map((p, i) => ({ v: i, l: p }))], set: v => ui.harPr = Number(v) },
     { label: "المقدار", hint: "تقريبًا، للمقطع كاملًا", def: "all", cur: ui.harLen, opts: LEN_SHEET, set: v => ui.harLen = v },
     { label: "الترتيب", def: "mushaf", cur: ui.harSort, opts: [{ v: "mushaf", l: "ترتيب المصحف" }, { v: "top", l: "الأكثر قراءة" }, { v: "low", l: "الأقل قراءة" }], set: v => ui.harSort = v },
     { label: "الإمام", def: -1, cur: ui.harIm, opts: [{ v: -1, l: "كل الأئمة" }, ...IMAMS.map((n, i) => ({ v: i, l: esc(n), n: imCnt[i] ? cnt(imCnt[i], "maq") : null })).filter(o => imCnt[o.v]).sort((a, b) => imCnt[b.v] - imCnt[a.v])], set: v => ui.harIm = Number(v) },
+    { label: "الجزء", def: -1, cur: ui.harJuz, opts: [{ v: -1, l: "كل الأجزاء" }, ...Array.from({ length: 30 }, (_, k) => ({ v: k + 1, l: `الجزء ${AR(k + 1)}`, n: jCnt[k + 1] ? cnt(jCnt[k + 1], "maq") : null }))], set: v => ui.harJuz = Number(v) },
   ];
   app.innerHTML = `<div class="wrap">
     <div class="page-head har-head"><div class="har-bg" aria-hidden="true"></div><h1>${TL("tilawat", "تلاوات الحرمين", "60px")}</h1><p>مقاطع قرأها أئمة المسجد الحرام والمسجد النبوي في الفروض، مع عدد مرات قراءة كل إمام لها.</p></div>
