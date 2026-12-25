@@ -527,9 +527,6 @@ body.dark .hero-arch { opacity: .08; }
 .juz-mark b { font-family: var(--f-head); font-size: 19px; color: var(--heading); position: relative; }
 .muf-tile { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--soft); border-color: var(--accent); }
 .muf-tile .tl { color: var(--heading); }
-.topic-tile { margin-bottom: 14px; flex-direction: column; gap: 4px; padding: 14px; }
-.topic-tile b { font-family: var(--f-head); font-size: 24px; color: var(--heading); }
-.reader-sub { margin: 4px 0 0; color: var(--muted, #6b6b6b); font-size: 15px; }
 .juz-tile small { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; }
 .juz-list { margin-top: var(--s6); scroll-margin-top: 84px; }
 .juz-list h2 { font-size: 26px; margin-bottom: var(--s2); }
@@ -988,7 +985,6 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
-  ["2026-12-22T20:30", "قائمة مراجعة جديدة «مقاطع موضوعية»: ٣٠ مقطعًا متوسطًا، الركعة الأولى من سورة والثانية من سورة بعدها يجمعهما معنى واحد، وتظهر بعد الاعتماد في قسم مستقل ومع اقتراحات العشاء", "#/review/all"],
   ["2026-12-22T03:30", "إزالة شريط «خبر هام» من أعلى الموقع", "#/"],
   ["2026-12-21T22:10", "«إكمال الأجزاء الناقصة»: ١٧ مقطعًا آخر يكتمل بها في كل جزء ٥ متوسطة و٥ طويلة، ولو تداخل بعضها مع مقاطع قائمة", "#/review/all"],
   ["2026-12-21T21:30", "اقتراحات العشاء صارت من المتوسطة والطويلة، وأُضيف إلى قائمة «إكمال الأجزاء الناقصة» ١٠٧ مقاطع (٨٥ متوسطة و٢٢ طويلة) ليبلغ كل جزء ٥ متوسطة و٥ طويلة", "#/review/all"],
@@ -1058,7 +1054,7 @@ function viewStats() {
   const rk = new Set(REVIEW.map(x => x.key)), orig = CARDS.filter(c => c.orig), od = orig.filter(c => SEGS[c.key]).length, oleft = orig.filter(c => !SEGS[c.key] && !rk.has(c.key)).length;
   const hs = HAR.filter(harSplittable).length, ht = harTodo().length;
   const Q = [["المتوسطة للعشاء: تعديلات مقترحة", FIX_Q.filter(fixDone).length, FIX_Q.length], ["مقاطع الركعة الأولى فيها أقصر", REVIEW.filter(x => SEGS[x.key]).length, REVIEW.length],
-    ["لإكمال القرآن من تلاوات الحرمين", HAR_Q.filter(harDone).length, HAR_Q.length], ["مقاطع قصيرة للمغرب", SHORT_Q.filter(shortDone).length, SHORT_Q.length], ["إكمال الأجزاء الناقصة", extraDone(), extraDone() + extraVisible().length], ["مقاطع موضوعية", TOPIC_Q.length - topicVisible().length, TOPIC_Q.length],
+    ["لإكمال القرآن من تلاوات الحرمين", HAR_Q.filter(harDone).length, HAR_Q.length], ["مقاطع قصيرة للمغرب", SHORT_Q.filter(shortDone).length, SHORT_Q.length], ["إكمال الأجزاء الناقصة", extraDone(), extraDone() + extraVisible().length],
     ["مراجعة كل المقاطع المختارة", od, od + oleft], ["تقسيم كل تلاوات الحرمين", hs - ht, hs]];
   const dec = Object.entries(SEGS).filter(([k, d]) => k[0] !== "f" && d.st !== "pend");
   const byEd = cnt(dec.filter(([, d]) => d.u), ([, d]) => d.u.toLowerCase());
@@ -1320,45 +1316,6 @@ function extraVisible() {
   return out.sort((a, b) => a.r[0] - b.r[0]);
 }
 const extraDone = () => EXTRA_Q.filter(extraIsDone).length;
-// مقاطع موضوعية: الركعة الأولى من سورة والثانية من سورة بعدها، يجمعهما معنى واحد. متوسطة، وتُراجع في قسم مستقل
-const TOPIC_Q = [
-  ["تقوى الله والاعتصام بطاعته", [394,401,1179,1183]],
-  ["الصبر وجزاء الصابرين", [434,440,4067,4075]],
-  ["المسارعة إلى التوبة والمغفرة", [425,430,4110,4116]],
-  ["الدعاء والتضرع إلى الله", [1007,1011,4192,4197]],
-  ["بر الوالدين ووصايا الحكمة", [2050,2058,3484,3487]],
-  ["صفات عباد الرحمن والمصلين", [2917,2928,5393,5409]],
-  ["الإنفاق في سبيل الله", [267,270,5081,5085]],
-  ["طاعة الله ورسوله والتحاكم إليهما", [551,557,2841,2844]],
-  ["سكرات الموت ولقاء الله", [4645,4658,5061,5074]],
-  ["نعيم الجنة وأهلها", [4946,4961,4988,5004]],
-  ["شكر النعم وعاقبة كفرها", [1777,1783,3620,3624]],
-  ["أخوة المؤمنين والإصلاح بينهم", [4620,4624,5133,5135]],
-  ["الوصايا الجامعة", [939,943,2059,2066]],
-  ["الساعة والبعث", [2595,2601,3781,3787]],
-  ["أهوال يوم القيامة", [5335,5359,5800,5813]],
-  ["وحدانية الله وآياته في الخلق", [169,173,3218,3222]],
-  ["فضل الجهاد والشهادة", [461,467,5172,5176]],
-  ["ذكر الله وطمأنينة القلوب", [1725,1735,3573,3576]],
-  ["فضل القرآن وعظمته", [2110,2117,5146,5149]],
-  ["حقيقة الدنيا وزينتها", [2184,2188,5094,5095]],
-  ["سنة الابتلاء", [220,224,3340,3346]],
-  ["عداوة الشيطان والتحذير منه", [979,986,3664,3667]],
-  ["الإحسان إلى الضعفاء", [528,534,5595,5602]],
-  ["الربا والصدقة", [281,287,3446,3448]],
-  ["الاستقامة وثمرتها", [4247,4253,4522,4525]],
-  ["القيام بالقسط والعدل", [623,628,676,679]],
-  ["الحج وتعظيم شعائر الله", [203,207,2620,2624]],
-  ["عاقبة الظلم", [1791,1801,4311,4314]],
-  ["لين القلوب لذكر الله", [4078,4086,5090,5093]],
-  ["خلق الإنسان وأطواره", [2684,2694,5774,5789]]
-].map(([topic, r]) => ({ key: "t" + r.join("."), topic, r, cls: "m", juz: juzOf(r[0]), why: topic, har: null }));
-// يُعرف المقطع الموضوعي المعتمد بسورتيه وتداخله مع المقترح، فيبقى له عنوانه ولو عُدّلت حدوده (بلا حقل إضافي في قاعدة البيانات)
-const topicMatch = (r, x) => suraNo(r[0]) === suraNo(x.r[0]) && suraNo(r[2]) === suraNo(x.r[2]) && suraNo(r[0]) !== suraNo(r[2])
-  && !(r[1] < x.r[0] || r[0] > x.r[1]) && !(r[3] < x.r[2] || r[2] > x.r[3]);
-const topicOf = r => { const x = TOPIC_Q.find(x => topicMatch(r, x)); return x ? x.topic : null; };
-const topicDone = x => !!SEGS["x" + x.r[0] + "." + x.r[3]] || Object.values(SEGS).some(d => d.st === "new" && Array.isArray(d.r) && topicMatch(d.r, x));
-const topicVisible = () => TOPIC_Q.filter(x => !topicDone(x));
 // المتوسطة للعشاء: تعديلات مقترحة بعد المراجعة الثانية، وعلامة الإنجاز وثيقة f+المفتاح
 const FIX_Q = [
   { key: "n183.183.184.188", prop: [183, 185, 186, 188], why: "الركعة الأولى أقصر من الثانية، والمقترح أن تبدأ الثانية من «كتب عليكم إذا حضر أحدكم الموت» فيبقى القصاص مع آية البر." },
@@ -1389,7 +1346,6 @@ function applySeg(key, d) {
   shapeCard(it, a1, b1, a2, b2);
   harMatch(it);
   if (d.src === "imam") { it.src = "imam"; it.by = d.by || ""; }
-  const tp = topicOf(d.r); if (tp) it.topic = tp;
 }
 // آخر مراجعة للمقاطع: أحدث قرار محفوظ ووقته
 let SEG_LAST = null;
@@ -1571,8 +1527,7 @@ function cardHTML(it, ctx) {
   const rk = (lbl, r, p) => `<div class="rk"><span class="rk-label">${lbl}</span><span class="rk-range">${rangeLabel(r[0], r[1])}</span><span class="rk-amt">${amount(p)}</span></div>`;
   return `<article class="qcard q-${it.src || "site"}">
     ${srcBadge(it.src || "site")}
-    <div class="qcard-head"><h3>${esc(it.topic || it.title)}</h3></div>
-    ${it.topic ? `<div class="imams">مقطع موضوعي · ${esc(it.title)}</div>` : ""}
+    <div class="qcard-head"><h3>${esc(it.title)}</h3></div>
     ${it.by ? `<div class="imams">اقترحه: ${esc(it.by)}</div>` : ""}
     <div class="tags"><span class="tag len">${LEN_NAME[it.cls]}</span>${it.reads ? `<span class="tag">يوافق تلاوة في الحرمين · ${times(it.reads)}</span>` : ""}</div>
     ${it.reads ? imamLine(it) : ""}
@@ -1883,7 +1838,6 @@ function viewSalah() {
   const items = CARDS.filter(c => ui.salahLen === "all" || c.cls === ui.salahLen);
   app.innerHTML = `<div class="wrap">
     <div class="page-head"><h1>${TL("segs", "المقاطع المقترحة", "56px")}</h1><p>مقاطع مختارة، موزعة على ركعتين ويُراعى فيها المعنى، ومرتبة بحسب ترتيب المصحف. وإن وافق المقطع تلاوة في الحرمين ذكرنا من قرأه.</p></div>
-    ${CARDS.some(c => c.topic) ? `<a class="juz-tile muf-tile topic-tile" href="#/topics"><b>مقاطع موضوعية</b><small>ركعتان من سورتين يجمعهما معنى واحد</small></a>` : ""}
     <div class="filters"><div><div class="filter-label">مقدار القراءة في الصلاة</div>${chipsHTML(LEN_CHIPS, ui.salahLen, "len")}</div></div>
     <div class="count">${cnt(items.length, "maq")}</div>
     ${listHTML(items, "لا توجد مقاطع.", ui.salahLimit)}
@@ -2069,14 +2023,6 @@ function viewNabawi() {
   app.querySelectorAll("[data-nsec]").forEach(b => b.onclick = () => { ui.nbSec = Number(b.dataset.nsec); viewNabawi(); });
 }
 
-function viewTopics() {
-  const items = CARDS.filter(c => c.topic);
-  app.innerHTML = `<div class="wrap">
-    <div class="page-head"><h1>مقاطع موضوعية</h1><p>الركعة الأولى من سورة والثانية من سورة بعدها في ترتيب المصحف، ويجمعهما معنى واحد مما يحرص عليه الأئمة.</p></div>
-    <div class="count">${cnt(items.length, "maq")}</div>
-    ${listHTML(items, "لم تُعتمد مقاطع موضوعية بعد.")}</div>`;
-  bind(app);
-}
 function viewMufassal() {
   const f = c => c.sura >= 50 &&
     (ui.mufPart === "all" || mufPart(c.sura) === ui.mufPart) && (ui.mufLen === "all" || c.cls === ui.mufLen);
@@ -2182,7 +2128,7 @@ function viewRead(key) {
         <div class="quran${veiled ? " veiled" : ""}">${quranHTML(it.r[0][0], it.r[0][1])}</div></section>`;
   app.innerHTML = `<div class="wrap"><article class="reader">
     <div class="reader-head"><button class="back" id="back">${icon("i-prev")} رجوع</button>
-      <h1>${esc(it.topic || it.title)}</h1>${it.topic ? `<p class="reader-sub">مقطع موضوعي · ${esc(it.title)}</p>` : ""}<div class="reader-meta">${meta.join("")}</div></div>
+      <h1>${esc(it.title)}</h1><div class="reader-meta">${meta.join("")}</div></div>
     ${it.type === "nab" ? `<blockquote class="hadith">${esc(it.full)}</blockquote><div class="hadith-src" style="margin:-16px 0 24px">النص من: ${srcLinks(it.fsrc)}</div>` : ""}
     <div class="toolbar" role="toolbar" aria-label="أدوات القراءة">
       ${it.r.length ? `<div class="seg" role="group" aria-label="طريقة العرض"><button id="mText" aria-pressed="${rmode !== "mushaf"}">نص</button><button id="mMushaf" aria-pressed="${rmode === "mushaf"}">مصحف</button></div>` : ""}
@@ -2259,14 +2205,8 @@ async function renderMushaf(it) {
   const rks = it.r.map(([a, b]) => [a, b]);
   const rkOf = i => rks.findIndex(([a, b]) => i >= a && i <= b);
   const lo = it.view ? it.view[0] : Math.min(...rks.map(r => r[0])), hi = it.view ? it.view[1] : Math.max(...rks.map(r => r[1]));
-  const p0 = mPageOf(lo), p1 = mPageOf(hi);
-  let pages = [];
-  // ركعتان متباعدتان (مقطع موضوعي): صفحات كل ركعة وحدها، بلا ما بينهما
-  const far = rks.length > 1 && mPageOf(rks[1][0]) - mPageOf(rks[0][1]) > 2;
-  if (far) {
-    const pad = it.view ? 1 : 0, add = (x, y) => { for (let p = Math.max(1, x); p <= Math.min(604, y); p++) if (!pages.includes(p)) pages.push(p); };
-    add(mPageOf(rks[0][0]) - pad, mPageOf(rks[0][1]) + pad); add(mPageOf(rks[1][0]) - pad, mPageOf(rks[1][1]) + pad);
-  } else for (let p = p0; p <= p1; p++) pages.push(p);
+  const p0 = mPageOf(lo), p1 = mPageOf(hi), pages = [];
+  for (let p = p0; p <= p1; p++) pages.push(p);
   try {
     await Promise.all([loadFont("MSurah", "fonts/surahs.woff"), loadFont("MBsml", "fonts/qpc2/bsml.woff"), ...pages.map(p => loadFont("QP" + p, `fonts/qpc2/p${pad3(p)}.woff2`))]);
     const data = await Promise.all(pages.map(mPage));
@@ -2500,7 +2440,6 @@ function nextReviewKey() {
   const added = Object.entries(SEGS).find(([, d]) => d.st === "pend"); if (added) return added[0];
   const fx = FIX_Q.find(x => !fixDone(x)); if (fx) return fx.key;
   const ex = extraVisible()[0]; if (ex) return ex.key;
-  const tp = topicVisible()[0]; if (tp) return tp.key;
   const sh = SHORT_Q.find(x => !shortDone(x)); if (sh) return sh.key;
   const hq = HAR_Q.find(h => !harDone(h)); if (hq) return hq.key;
   const rv = REVIEW.find(x => !SEGS[x.key]); if (rv) return rv.key;
@@ -2548,11 +2487,8 @@ function viewReview(arg) {
       <p class="rv-tip">مقاطع متوسطة ظاهرة للأئمة، وفيها ملاحظة في المعنى أو الطول، ومعها حد مقترح جاهز. افتحه وراجعه في المصحف، واعتمد المقترح أو اتركه كما هو.</p>
       ${q.length ? `<div class="rv-list">${q.map(x => { const it = ITEMS.get(x.key); return `<a class="rv-row" href="#/review/${x.key}"><b>${esc(it.title)}</b><span class="rv-prop">المقترح: ${esc(rangeLabel(x.prop[0], x.prop[1]))} | ${esc(rangeLabel(x.prop[2], x.prop[3]))}</span></a>`; }).join("")}</div>` : `<div class="empty">راجعتموها كلها.</div>`}</details>`; })()}
     ${(() => { const q = extraVisible(), d = extraDone(); return `<details class="rv-sec">${rvSum("إكمال الأجزاء الناقصة", d, d + q.length)}
-      <p class="rv-tip">مقاطع للأجزاء التي قلّ فيها القصير (حتى سبعة) أو المتوسط والطويل (حتى خمسة). يظهر منها قدر النقص فقط، ويتحدث مع كل قرار.</p>
+      <p class="rv-tip">مقاطع للأجزاء التي قلّ فيها القصير (حتى سبعة) أو المتوسط (حتى ثلاثة). يظهر منها قدر النقص فقط، ويتحدث مع كل قرار.</p>
       ${q.length ? `<div class="rv-list">${q.map(x => `<a class="rv-row" href="#/review/${x.key}"><b>${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</b><span class="rv-prop">الجزء ${AR(x.juz)} · ${x.cls === "m" ? "متوسطة" : x.cls === "l" ? "طويلة" : "قصيرة"}${x.har ? " · من تلاوات الحرمين" : ""} · ${esc(x.why)}</span></a>`).join("")}</div>` : `<div class="empty">اكتملت الأجزاء.</div>`}</details>`; })()}
-    ${(() => { const q = topicVisible(), d = TOPIC_Q.length - q.length; return `<details class="rv-sec">${rvSum("مقاطع موضوعية", d, TOPIC_Q.length)}
-      <p class="rv-tip">الركعة الأولى من سورة والثانية من سورة بعدها في ترتيب المصحف، ويجمعهما معنى واحد. متوسطة، وتظهر بعد الاعتماد في قسم «مقاطع موضوعية» ومع اقتراحات العشاء.</p>
-      ${q.length ? `<div class="rv-list">${q.map(x => `<a class="rv-row" href="#/review/${x.key}"><b>${esc(x.topic)}</b><span class="rv-prop">${esc(rangeLabel(x.r[0], x.r[1]))} | ${esc(rangeLabel(x.r[2], x.r[3]))}</span></a>`).join("")}</div>` : `<div class="empty">راجعتموها كلها.</div>`}</details>`; })()}
     ${(() => { const q = SHORT_Q.filter(x => !shortDone(x)); const by = {}; q.forEach(x => (by[x.juz] = by[x.juz] || []).push(x));
       return `<details class="rv-sec">${rvSum("مقاطع قصيرة للمغرب", SHORT_Q.length - q.length, SHORT_Q.length)}
       <p class="rv-tip">سبعة مقاطع قصيرة لكل جزء، لأن أغلب الأجزاء ليس فيها مقطع قصير. كل مقطع يبدأ ببداية معنى وينتهي بتمامه، والفصل بين الركعتين عند وقف تام، والأولى أطول من الثانية أو مثلها. افتحه وراجعه في المصحف، واعتمده أو عدّله، أو أخفه إن لم يصلح. ولا يظهر للناس إلا بعد اعتماده.</p>
@@ -2587,7 +2523,7 @@ function segWarn(r) {
   const [a1, b1, a2, b2] = r, w = [];
   if (!(a1 <= b1 && b1 < a2 && a2 <= b2)) w.push("ترتيب الحدود غير صحيح، أو فيه تنكيس.");
   else {
-    if (a2 !== b1 + 1 && suraNo(a2) === suraNo(b1)) w.push("بين الركعتين آيات متروكة.");
+    if (a2 !== b1 + 1) w.push("بين الركعتين آيات متروكة.");
     if (faces(a1, b1) < faces(a2, b2) && !(isWholeSura(a1, b1) && isWholeSura(a2, b2))) w.push("الركعة الأولى أقصر من الثانية.");
   }
   return w;
@@ -2681,9 +2617,9 @@ function viewPropose() {
 function viewReviewEdit(key) {
   const pendD = SEGS[key] && SEGS[key].st === "pend" ? SEGS[key] : null;
   const harQ = key[0] === "h" ? (HAR_Q.find(h => h.key === key) || (ITEMS.get(key) && ITEMS.get(key).type === "har" ? ITEMS.get(key) : null)) : null;
-  const shQ = key[0] === "k" ? SHORT_Q.find(x => x.key === key) || null : key[0] === "e" ? EXTRA_Q.find(x => x.key === key) || null : key[0] === "t" ? TOPIC_Q.find(x => x.key === key) || null : null;
+  const shQ = key[0] === "k" ? SHORT_Q.find(x => x.key === key) || null : key[0] === "e" ? EXTRA_Q.find(x => x.key === key) || null : null;
   if ((key[0] === "k" || key[0] === "e") && !shQ) { location.hash = "#/review"; return; }
-  const shLab = shQ && shQ.topic ? "مقطع موضوعي: " + shQ.topic : shQ && shQ.cls === "m" ? "مقطع متوسط مقترح للعشاء" : shQ && shQ.cls === "l" ? "مقطع طويل مقترح للعشاء" : "مقطع قصير مقترح للمغرب";
+  const shLab = shQ && shQ.cls === "m" ? "مقطع متوسط مقترح للعشاء" : shQ && shQ.cls === "l" ? "مقطع طويل مقترح للعشاء" : "مقطع قصير مقترح للمغرب";
   const propQ = key[0] === "q" ? (ui.props || []).find(x => "q" + x.id === key) : null;
   if (key[0] === "q" && !propQ) { location.hash = "#/review"; return; }
   const isNew = key === "new" || !!pendD || !!harQ || !!propQ || !!shQ;
@@ -2694,7 +2630,7 @@ function viewReviewEdit(key) {
   const cur = it ? [it.r[0][0], it.r[0][1], it.r[1][0], it.r[1][1]] : null;
   if (!ui.rv || ui.rv.key !== key) {
     const start = shQ ? shQ.r.slice() : propQ ? propQ.r.slice() : harQ ? (() => { const [a, b] = harQ.full; const m = HQ_PROP[a + "." + b] || a + Math.max(1, Math.round((b - a) / 2)); return [a, m - 1, m, b]; })() : pendD ? pendD.r.slice() : rq && (fq ? !SEGS["f" + key] : !SEGS[key]) ? rq.prop.slice() : cur ? cur.slice() : [RV(2, 1), RV(2, 5), RV(2, 6), RV(2, 10)];
-    ui.rv = { key, r: start, act: harQ || shQ || (it && it.har) ? 2 : 1, link: shQ && shQ.topic || (it && it.topic) ? false : undefined, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
+    ui.rv = { key, r: start, act: harQ || shQ || (it && it.har) ? 2 : 1, dirty: false, touched: !harQ || !!HQ_PROP[harQ.full[0] + "." + harQ.full[1]] };
   }
   const fromHar = !!harQ || !!(shQ && shQ.har) || !!(it && it.har);
   if (ui.rv.lock === undefined) ui.rv.lock = fromHar;
@@ -2710,7 +2646,7 @@ function viewReviewEdit(key) {
     ${propQ ? `<div class="rv-info"><div class="rv-prop pq"><small>اقتراح شخص من زوار الموقع</small><b>${fmt(propQ.r)}</b>
       <span>من: ${esc(propQ.name || "بدون اسم")}${propQ.email ? ` · ${esc(propQ.email)}` : ""} · ${fmtD(propQ.date)}</span>
       <span>${propQ.show && propQ.name ? "يريد ذكر اسمه مع المقطع" : "لا يريد ذكر اسمه"}</span>${propQ.note ? `<p class="pq-note">${esc(propQ.note)}</p>` : ""}</div></div>` : ""}
-    ${shQ ? `<div class="rv-info"><div class="rv-prop"><small>${shQ.topic ? "مقطع موضوعي · الأولى والثانية من سورتين" : shQ.cls === "m" ? "مقطع متوسط مقترح" : shQ.cls === "l" ? "مقطع طويل مقترح" : "مقطع قصير مقترح"} · الجزء ${AR(shQ.juz)}</small>${shQ.why ? `<span>${esc(shQ.why)}</span>` : ""}<b>${fmt(shQ.r)}</b><span>الأولى ${AR(faces(shQ.r[0], shQ.r[1]))} والثانية ${AR(faces(shQ.r[2], shQ.r[3]))} وجه${shQ.har ? ` · قرأه كاملًا: ${shQ.har.im.slice(0, 3).map(i => esc(IMAMS[i])).join("، ")}` : ""}</span><span>راجع المعنى عند البداية والنهاية وموضع الفصل، ثم اعتمده أو عدّله.</span></div></div>` : ""}
+    ${shQ ? `<div class="rv-info"><div class="rv-prop"><small>${shQ.cls === "m" ? "مقطع متوسط مقترح" : shQ.cls === "l" ? "مقطع طويل مقترح" : "مقطع قصير مقترح"} · الجزء ${AR(shQ.juz)}</small>${shQ.why ? `<span>${esc(shQ.why)}</span>` : ""}<b>${fmt(shQ.r)}</b><span>الأولى ${AR(faces(shQ.r[0], shQ.r[1]))} والثانية ${AR(faces(shQ.r[2], shQ.r[3]))} وجه${shQ.har ? ` · قرأه كاملًا: ${shQ.har.im.slice(0, 3).map(i => esc(IMAMS[i])).join("، ")}` : ""}</span><span>راجع المعنى عند البداية والنهاية وموضع الفصل، ثم اعتمده أو عدّله.</span></div></div>` : ""}
     ${harQ ? `<div class="rv-info"><div class="rv-prop"><small>من تلاوات الحرمين</small><b>${esc(harQ.title)} · ${amount(harQ.total)}</b><span>قرأها: ${harQ.im.slice(0, 4).map(i => esc(IMAMS[i])).join("، ")}${harQ.im.length > 4 ? "، وغيرهم" : ""} · ${times(harQ.reads)}</span><span>${HQ_PROP[harQ.full[0] + "." + harQ.full[1]] ? `<b>التقسيم المقترح:</b> الركعة الثانية من «${esc(rangeLabel(HQ_PROP[harQ.full[0] + "." + harQ.full[1]], harQ.full[1]))}». راجعه في المصحف تحت، واعتمده أو غيّر موضع الفصل.` : v.touched ? "" : "<b>حدد موضع بداية الركعة الثانية</b>: اختر «بداية ٢» ثم اضغط على أول كلمة منها في المصحف."}</span></div></div>` : ""}
     ${cur ? `<div class="rv-info"><div><small>الحالي</small><b>${fmt(cur)}</b><span>${AR(faces(cur[0], cur[1]))} / ${AR(faces(cur[2], cur[3]))} وجه</span></div>
       ${rq ? `<div class="rv-prop"><small>المقترح</small><b>${fmt(rq.prop)}</b><span>${esc(rq.why)}</span></div>` : ""}</div>` : ""}
@@ -2739,7 +2675,7 @@ function viewReviewEdit(key) {
     const nextCard = !isNew && it && it.orig ? CARDS.find(c => c.orig && !SEGS[c.key] && !rk.has(c.key) && c.r[0][0] > it.r[0][0]) : null;
     const nextHar = !harQ ? null : HAR_Q.includes(harQ) ? HAR_Q.find(h => !harDone(h) && h.full[0] > harQ.full[0])
       : harTodo().filter(h => h.juz === harQ.juz && h !== harQ).sort((x, y) => y.reads - x.reads)[0];   // التالي في نفس الجزء، الأكثر قراءة
-    const nextSh = shQ && shQ.key[0] === "t" ? topicVisible().find(x => x.key !== shQ.key) || null : shQ && shQ.key[0] === "e" ? extraVisible().find(x => x.key !== shQ.key) || null : shQ ? SHORT_Q.find(x => !shortDone(x) && x.r[0] > shQ.r[0]) || SHORT_Q.find(x => !shortDone(x)) : null;
+    const nextSh = shQ && shQ.key[0] === "e" ? extraVisible().find(x => x.key !== shQ.key) || null : shQ ? SHORT_Q.find(x => !shortDone(x) && x.r[0] > shQ.r[0]) || SHORT_Q.find(x => !shortDone(x)) : null;
     if (nextSh) { location.hash = "#/review/" + nextSh.key; return; }
     if (fq) { const nf = FIX_Q.find(x => !fixDone(x)); location.hash = nf ? "#/review/" + nf.key : "#/review"; return; }
     location.hash = nextCard ? "#/review/" + nextCard.key : nextHar ? "#/review/" + nextHar.key : "#/review";
@@ -2834,7 +2770,7 @@ function route() {
   const h = location.hash;
   if (h === "#pick") return;
   const [, page = "", arg] = (h.replace(/^#/, "") || "/").split("/");
-  const navKey = { "": "home", nabawi: "nabawi", haramain: "haramain", salah: "salah", topics: "salah", juz: "juz", mufassal: "mufassal", occasions: "occasions", favs: "favs" }[page] || "";
+  const navKey = { "": "home", nabawi: "nabawi", haramain: "haramain", salah: "salah", juz: "juz", mufassal: "mufassal", occasions: "occasions", favs: "favs" }[page] || "";
   document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navKey));
   if (page !== "read") { nav.list = nav.list; }
   switch (page) {
@@ -2843,7 +2779,6 @@ function route() {
     case "salah": viewSalah(); break;
     case "juz": if (arg !== ui.lastJuz) { ui.juzLimit = 12; ui.lastJuz = arg; ui.juzCat = "seg"; ui.juzLen = "all"; ui.juzIm = -1; } viewJuz(arg); break;
     case "mufassal": viewMufassal(); break;
-    case "topics": viewTopics(); break;
     case "occasions": location.hash = "#/"; break;
     case "favs": viewFavs(); break;
     case "account": viewAccount(); break;
