@@ -985,6 +985,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-25T17:15", "اقتراحات العشاء: نصفها من أواسط المفصل (من النبأ إلى الضحى)، والباقي من جميع الأجزاء", "#/"],
   ["2026-12-25T15:40", "وسم الحرمين في بطاقات المقاطع صار أوضح: «قُرئ في الحرمين مرة واحدة» بدل «يوافق تلاوة في الحرمين · مرة»", "#/"],
   ["2026-12-25T15:30", "إيقاف «المقاطع الموضوعية» و«إضافات الجمعة» وإخفاء ما اعتُمد من المقاطع الموضوعية، والرجوع إلى ما كان عليه الموقع", "#/"],
   ["2026-12-22T03:30", "إزالة شريط «خبر هام» من أعلى الموقع", "#/"],
@@ -1618,10 +1619,16 @@ const PR_LEN = ["l", "s", "m"];
 const JUMUAH_PAIRS = [[87, 88], [62, 63]];
 // المغرب: ٧٠٪ من قصار المفصل (من الضحى إلى الناس)، والباقي من سائر الأجزاء
 const isQisar = c => suraNo(c.r[0][0]) >= 93;
+const isAwsat = c => { const s = suraNo(c.r[0][0]); return s >= 78 && s <= 93; };
 function quickPick(q, pool, prev) {
   if (q.pr === 1 && !q.juz.length) {
     const a = pool.filter(c => isQisar(c) && c.key !== prev), b = pool.filter(c => !isQisar(c) && c.key !== prev);
     if (a.length && b.length) return weightedPick(Math.random() < 0.7 ? a : b);
+  }
+  // العشاء: نصف الاقتراحات من أواسط المفصل (من النبأ إلى الضحى) والباقي من جميع الأجزاء
+  if (q.pr === 2 && !q.juz.length) {
+    const a = pool.filter(c => isAwsat(c) && c.key !== prev), b = pool.filter(c => !isAwsat(c) && c.key !== prev);
+    if (a.length && b.length) return weightedPick(Math.random() < 0.5 ? a : b);
   }
   return weightedPick(pool, prev);
 }
