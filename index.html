@@ -636,9 +636,10 @@ footer .wrap { display: grid; gap: var(--s2); }
 footer .brand { color: #F8F6F0; }
 footer p { margin: 0; font-size: 14px; color: #C9C5B8; max-width: 640px; }
 footer a { color: #E9D7B6; }
-.sig { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.sig img { width: 120px; height: auto; opacity: .95; }
-.sig p { margin: 0; font-size: 13px; color: var(--muted, #8a8a8a); }
+.foot-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.foot-row .foot-links { margin: 0; flex: 1; }
+.foot-row .rights { display: block; width: 100%; margin-top: 6px; font-size: 12px; color: var(--muted, #8a8a8a); }
+.foot-row .sig { width: 64px; height: auto; flex: none; opacity: .95; }
 .share-site { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 4px; min-height: 44px; padding: 0 18px;
   background: transparent; color: #E9D7B6; border: 1px solid rgba(233,215,182,.55); border-radius: 999px; font: inherit; font-size: 15px; cursor: pointer; transition: background .2s, border-color .2s; }
 .share-site:hover { background: rgba(233,215,182,.1); border-color: #E9D7B6; }
@@ -830,8 +831,10 @@ section.quick.intro > h1 { animation: none; }
     <a class="brand" href="#/"><svg width="34" height="34"><use href="#logo"/></svg><span class="tl tl-logo" role="img" aria-label="ما تيسّر" style="--tlh:38px"></span></a>
     <p>نص المصحف من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a>، والخط من خطوط مجمع الملك فهد لطباعة المصحف الشريف.</p>
     <button class="share-site" id="shareSite"><svg class="icon"><use href="#i-share"/></svg>شارك الموقع</button>
-    <p class="foot-links"><a href="#/propose">اقترح مقطعًا</a><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a></p>
-    <div class="sig"><img src="img/name.webp" alt="عبدالباري بن صالح الخضيري" width="120" height="123" loading="lazy" decoding="async"><p>جميع الحقوق محفوظة © ١٤٤٨هـ</p></div>
+    <div class="foot-row">
+      <p class="foot-links"><a href="#/propose">اقترح مقطعًا</a><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a><span class="rights">جميع الحقوق محفوظة © ١٤٤٨هـ</span></p>
+      <img class="sig" src="img/name.webp" alt="عبدالباري بن صالح الخضيري" width="64" height="66" loading="lazy" decoding="async">
+    </div>
   </div>
 </footer>
 
@@ -989,7 +992,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
-  ["2026-12-25T17:40", "اسم صاحب الموقع بالخط في أسفل الموقع مع «جميع الحقوق محفوظة»", "#/"],
+  ["2026-12-25T17:45", "اسم صاحب الموقع بالخط صغيرًا بجانب روابط أسفل الموقع، مع «جميع الحقوق محفوظة»", "#/"],
   ["2026-12-25T17:25", "صفحة الحرمين: خانة «الجزء» لعرض تلاوات جزء بعينه", "#/haramain"],
   ["2026-12-25T17:20", "حذف قسم «أو تصفّح» (الأجزاء والسنة) من أسفل الرئيسية؛ يكفي وجودهما في الشريط السفلي", "#/"],
   ["2026-12-25T17:15", "اقتراحات العشاء: نصفها من أواسط المفصل (من النبأ إلى الضحى)، والباقي من جميع الأجزاء", "#/"],
