@@ -636,6 +636,8 @@ footer .wrap { display: grid; gap: var(--s2); }
 footer .brand { color: #F8F6F0; }
 footer p { margin: 0; font-size: 14px; color: #C9C5B8; max-width: 640px; }
 footer a { color: #E9D7B6; }
+.perks .soon { opacity: .85; }
+.soon-tag { display: inline-block; margin-inline-start: 6px; padding: 1px 9px; border-radius: 999px; font-size: 12px; background: var(--accent, #9A825C); color: #fff; vertical-align: middle; }
 .foot-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .foot-row .foot-links { margin: 0; flex: 1; }
 .foot-row .rights { display: block; width: 100%; margin-top: 6px; font-size: 12px; color: var(--muted, #8a8a8a); }
@@ -992,6 +994,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-25T17:50", "صفحة تسجيل الدخول: ثلاث مزايا «قريبًا»: ختمة الجماعة، والآيات الموضوعية، وخطة رمضان", "#/account"],
   ["2026-12-25T17:45", "اسم صاحب الموقع بالخط صغيرًا بجانب روابط أسفل الموقع، مع «جميع الحقوق محفوظة»", "#/"],
   ["2026-12-25T17:25", "صفحة الحرمين: خانة «الجزء» لعرض تلاوات جزء بعينه", "#/haramain"],
   ["2026-12-25T17:20", "حذف قسم «أو تصفّح» (الأجزاء والسنة) من أسفل الرئيسية؛ يكفي وجودهما في الشريط السفلي", "#/"],
@@ -2356,6 +2359,9 @@ function viewAccount() {
         <li><b>لا تضيع محفوظاتك:</b> لو غيّرت جوالك أو مسحت المتصفح، تبقى في حسابك.</li>
         <li><b>إعداداتك تتبعك:</b> حجم الخط، والوضع الليلي، واختياراتك في الموقع.</li>
         <li><b>دخول بضغطة:</b> بحساب Google أو برابط على بريدك، بلا كلمة مرور.</li>
+        <li class="soon"><b>ختمة الجماعة:</b> إشراك جماعة المسجد في متابعة ما سمعوه من كتاب الله على مدار العام. <span class="soon-tag">قريبًا</span></li>
+        <li class="soon"><b>الآيات الموضوعية:</b> مقاطع مختارة تناسب المواسم والأحوال والمناسبات الشرعية. <span class="soon-tag">قريبًا</span></li>
+        <li class="soon"><b>خطة رمضان:</b> مقاطع موزّعة على ليالي الشهر لصلاتي التراويح والقيام. <span class="soon-tag">قريبًا</span></li>
       </ul>
       <p style="font-size:13px">تسجيل الدخول اختياري، وبدونه يعمل الموقع كاملًا، وتُحفظ محفوظاتك في هذا الجهاز فقط.</p>
       <button class="btn btn-primary" id="aGoogle">الدخول بحساب Google</button>
