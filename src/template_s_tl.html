@@ -615,6 +615,8 @@ footer p { margin: 0; font-size: 14px; color: #C9C5B8; max-width: 640px; }
 footer a { color: #E9D7B6; }
 .perks .soon { opacity: .85; }
 .soon-tag { display: inline-block; margin-inline-start: 6px; padding: 1px 9px; border-radius: 999px; font-size: 12px; background: var(--accent, #9A825C); color: #fff; vertical-align: middle; }
+.tf-top { margin: 4px 0 14px; }
+.tf-top details.tf { margin: 0 0 8px; }
 details.tf { margin: 18px 0 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
 details.tf > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; min-height: 48px; font-family: var(--f-head); font-size: 20px; color: var(--heading); }
 details.tf > summary::-webkit-details-marker { display: none; }
@@ -979,7 +981,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
-  ["2026-12-26T17:10", "التفسير المختصر (مركز تفسير للدراسات القرآنية) تحت كل ركعة في صفحة القراءة، بنصّه ومصحفه، يُفتح بضغطة", "#/"],
+  ["2026-12-26T17:10", "التفسير المختصر (مركز تفسير للدراسات القرآنية) في أعلى صفحة القراءة: «تفسير الركعة الأولى» و«تفسير الركعة الثانية»، يُفتح لمن أراده", "#/"],
   ["2026-12-25T23:10", "إزالة اسم صاحب الموقع بالخط من أسفل الموقع مؤقتًا (بقي سطر الحقوق)", "#/"],
   ["2026-12-25T17:50", "صفحة تسجيل الدخول: ثلاث مزايا «قريبًا»: ختمة الجماعة، والآيات الموضوعية، وخطة رمضان", "#/account"],
   ["2026-12-25T17:45", "اسم صاحب الموقع بالخط صغيرًا بجانب روابط أسفل الموقع، مع «جميع الحقوق محفوظة»", "#/"],
@@ -2152,9 +2154,9 @@ function viewRead(key) {
         <div class="quran${veiled ? " veiled" : ""}">${quranHTML(r[0], r[1])}</div></section>`).join("")
     : it.r.length > 1
     ? it.r.map((r, i) => `<section class="rk-section"><div class="rk-section-head"><h2>${i ? TL("rk2", "الركعة الثانية", "44px") : TL("rk1", "الركعة الأولى", "44px")}</h2><span>${rangeLabel(r[0], r[1])} · ${amount(it.p[i])}</span></div>
-        <div class="quran${veiled ? " veiled" : ""}">${quranHTML(r[0], r[1])}</div>${tfBox(r[0], r[1], "تفسير آيات الركعة")}</section>`).join("")
+        <div class="quran${veiled ? " veiled" : ""}">${quranHTML(r[0], r[1])}</div></section>`).join("")
     : `<section class="rk-section"><div class="rk-section-head"><h2>${rangeLabel(...it.r[0])}</h2><span>${amount(it.p[0])}</span></div>
-        <div class="quran${veiled ? " veiled" : ""}">${quranHTML(it.r[0][0], it.r[0][1])}</div>${tfBox(it.r[0][0], it.r[0][1], "تفسير الآيات")}</section>`;
+        <div class="quran${veiled ? " veiled" : ""}">${quranHTML(it.r[0][0], it.r[0][1])}</div></section>`;
   app.innerHTML = `<div class="wrap"><article class="reader">
     <div class="reader-head"><button class="back" id="back">${icon("i-prev")} رجوع</button>
       <h1>${esc(it.title)}</h1><div class="reader-meta">${meta.join("")}</div></div>
@@ -2168,7 +2170,8 @@ function viewRead(key) {
       <button class="icon-btn" data-fav="${it.key}" aria-pressed="false" aria-label="حفظ">${icon("i-bookmark")}</button>
       <button class="icon-btn" data-share="${it.key}" aria-label="مشاركة">${icon("i-share")}</button>
     </div>
-    ${rmode === "mushaf" && it.r.length ? `<div id="mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div>${it.type !== "nab" ? it.r.map((r, i) => tfBox(r[0], r[1], it.r.length > 1 ? (i ? "تفسير الركعة الثانية" : "تفسير الركعة الأولى") : "تفسير الآيات")).join("") : ""}` : sections}
+    ${it.type !== "nab" && it.r.length ? `<div class="tf-top">${it.r.map((r, i) => tfBox(r[0], r[1], it.r.length > 1 ? (i ? "تفسير الركعة الثانية" : "تفسير الركعة الأولى") : "تفسير الآيات")).join("")}</div>` : ""}
+    ${rmode === "mushaf" && it.r.length ? `<div id="mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div>` : sections}
     <div class="reader-nav">
       ${list ? `<button class="btn btn-secondary btn-sm" id="prev" ${idx <= 0 ? "disabled" : ""}>${icon("i-prev")} السابق</button>` : ""}
       ${nav.pool && nav.pool.length > 1 ? `<button class="btn btn-primary btn-sm" id="another">${icon("i-shuffle")} قراءة أخرى</button>` : ""}
