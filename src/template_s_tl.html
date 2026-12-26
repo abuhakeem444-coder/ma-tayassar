@@ -622,6 +622,9 @@ details.tf > summary { list-style: none; cursor: pointer; display: flex; justify
 details.tf > summary::-webkit-details-marker { display: none; }
 details.tf > summary small { font-family: inherit; font-size: 14px; color: var(--gold, #a8834f); white-space: nowrap; }
 details.tf > summary small::after { content: " ▾"; } details.tf[open] > summary small::after { content: " ▴"; }
+.tf-sw { display: flex; gap: 4px; padding: 8px 12px; border-top: 1px solid var(--line); }
+.tf-sw button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: none; color: inherit; border-radius: 999px; padding: 4px 14px; min-height: 36px; cursor: pointer; }
+.tf-sw button[aria-pressed=true] { background: var(--green, #2e5a4e); border-color: transparent; color: #fff; }
 .tf-ay { padding: 12px 16px; border-top: 1px solid var(--line); }
 .tf-q { margin: 0 0 4px; font-family: var(--f-quran, Amiri), serif; font-size: 20px; line-height: 2; }
 .tf-t { margin: 0; line-height: 1.95; }
@@ -981,7 +984,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
-  ["2026-12-26T17:10", "التفسير المختصر (مركز تفسير للدراسات القرآنية) في أعلى صفحة القراءة: «تفسير الركعة الأولى» و«تفسير الركعة الثانية»، يُفتح لمن أراده", "#/"],
+  ["2026-12-26T17:10", "التفسير في أعلى صفحة القراءة: «تفسير الركعة الأولى» و«تفسير الركعة الثانية»، يُفتح لمن أراده، وفيه المختصر والسعدي، ويُحفظ اختيار القارئ مع إعداداته", "#/"],
   ["2026-12-25T23:10", "إزالة اسم صاحب الموقع بالخط من أسفل الموقع مؤقتًا (بقي سطر الحقوق)", "#/"],
   ["2026-12-25T17:50", "صفحة تسجيل الدخول: ثلاث مزايا «قريبًا»: ختمة الجماعة، والآيات الموضوعية، وخطة رمضان", "#/account"],
   ["2026-12-25T17:45", "اسم صاحب الموقع بالخط صغيرًا بجانب روابط أسفل الموقع، مع «جميع الحقوق محفوظة»", "#/"],
@@ -2114,28 +2117,43 @@ function quranHTML(a, b) {
   }
   return out.join("");
 }
-/* ---------- التفسير: المختصر في تفسير القرآن الكريم (مركز تفسير للدراسات القرآنية) ---------- */
+/* ---------- التفسير: المختصر (مركز تفسير للدراسات القرآنية) والسعدي؛ اختيار القارئ يُحفظ مع إعداداته ---------- */
+const TF = { mukhtasar: ["المختصر", "المختصر في تفسير القرآن الكريم، مركز تفسير للدراسات القرآنية."], saadi: ["السعدي", "تيسير الكريم الرحمن في تفسير كلام المنان، للشيخ عبدالرحمن بن ناصر السعدي رحمه الله."] };
+const tfMode = () => (ui.pick && TF[ui.pick.tf]) ? ui.pick.tf : "mukhtasar";
 const tfCache = new Map();
-const tfSura = s => { if (!tfCache.has(s)) tfCache.set(s, fetch(`tafsir/${s}.json`).then(r => { if (!r.ok) throw 0; return r.json(); })); return tfCache.get(s); };
-const tfBox = (a, b, title) => `<details class="tf" data-a="${a}" data-b="${b}"><summary><span>${title}</span><small>التفسير المختصر</small></summary><div class="tf-body"><div class="tf-load">جارٍ تحميل التفسير…</div></div></details>`;
+const tfSura = (m, s) => { const k = m + s; if (!tfCache.has(k)) tfCache.set(k, fetch(`tafsir/${m}/${s}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { tfCache.delete(k); throw e; })); return tfCache.get(k); };
+const tfBox = (a, b, title) => `<details class="tf" data-a="${a}" data-b="${b}"><summary><span>${title}</span><small class="tf-lab">${TF[tfMode()][0]}</small></summary><div class="tf-body"></div></details>`;
 async function tfFill(d) {
-  if (d.dataset.done) return; d.dataset.done = 1;
+  const m = tfMode(); if (d.dataset.done === m) return; d.dataset.done = m;
   const a = +d.dataset.a, b = +d.dataset.b, body = d.querySelector(".tf-body");
+  const sw = `<div class="tf-sw" role="group" aria-label="اختيار التفسير">${Object.keys(TF).map(k => `<button data-tf="${k}" aria-pressed="${k === m}">${TF[k][0]}</button>`).join("")}</div>`;
+  body.innerHTML = sw + `<div class="tf-load">جارٍ تحميل التفسير…</div>`;
   try {
     const suras = [...new Set(Array.from({ length: b - a + 1 }, (_, k) => suraNo(a + k)))];
-    const data = Object.fromEntries(await Promise.all(suras.map(async s => [s, await tfSura(s)])));
+    const data = Object.fromEntries(await Promise.all(suras.map(async s => [s, await tfSura(m, s)])));
+    if (d.dataset.done !== m) return;
     const tx = i => data[suraNo(i)][ayaNo(i) - 1] || "";
     const out = []; let group = [];
     for (let i = a; i <= b; i++) {
       group.push(i);
-      if (i < b && tx(i + 1) === tx(i)) continue;   // آيات فُسّرت معًا: يُذكر تفسيرها مرة بعد آخرها
-      out.push(`<div class="tf-ay"><p class="tf-q">${group.map(j => `${A[j]} <span class="aya-n">﴿${AR(ayaNo(j))}﴾</span>`).join(" ")}</p><p class="tf-t">${esc(tx(i))}</p></div>`);
+      // آيات فُسّرت معًا: يُذكر تفسيرها مرة بعد آخرها ("^" = مع ما بعدها)
+      if (i < b && (tx(i) === "^" || tx(i + 1) === tx(i))) continue;
+      let txt = tx(i); for (let j = i + 1; txt === "^" && suraNo(j) === suraNo(i); j++) txt = tx(j);   // تفسير مجموعة تمتد بعد حدّ الركعة
+      out.push(`<div class="tf-ay"><p class="tf-q">${group.map(j => `${A[j]} <span class="aya-n">﴿${AR(ayaNo(j))}﴾</span>`).join(" ")}</p><p class="tf-t">${esc(txt)}</p></div>`);
       group = [];
     }
-    body.innerHTML = out.join("") + `<p class="tf-src">المختصر في تفسير القرآن الكريم، مركز تفسير للدراسات القرآنية.</p>`;
-  } catch (e) { d.dataset.done = ""; body.innerHTML = `<div class="tf-load">تعذّر تحميل التفسير، افتحه مرة أخرى.</div>`; }
+    body.innerHTML = sw + out.join("") + `<p class="tf-src">${TF[m][1]}</p>`;
+  } catch (e) { d.dataset.done = ""; body.innerHTML = sw + `<div class="tf-load">تعذّر تحميل التفسير، افتحه مرة أخرى.</div>`; }
 }
-function tfBind(root) { root.querySelectorAll("details.tf").forEach(d => d.addEventListener("toggle", () => d.open && tfFill(d))); }
+function tfBind(root) {
+  root.querySelectorAll("details.tf").forEach(d => d.addEventListener("toggle", () => d.open && tfFill(d)));
+  root.addEventListener("click", e => {
+    const btn = e.target.closest("[data-tf]"); if (!btn || btn.getAttribute("aria-pressed") === "true") return;
+    ui.pick = { ...(ui.pick || {}), tf: btn.dataset.tf }; store.set("maqari_pick", ui.pick);
+    root.querySelectorAll(".tf-lab").forEach(l => l.textContent = TF[tfMode()][0]);
+    root.querySelectorAll("details.tf").forEach(d => { d.dataset.done = ""; if (d.open) tfFill(d); });
+  });
+}
 function viewRead(key) {
   const it = ITEMS.get(key);
   if (!it) { app.innerHTML = `<div class="wrap"><div class="page-head"><h1>المقطع غير موجود</h1><p>ربما تغيّرت قاعدة المقاطع. <a href="#/">العودة للرئيسية</a></p></div></div>`; return; }
