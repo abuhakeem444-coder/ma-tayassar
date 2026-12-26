@@ -20,7 +20,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   // خطوط المصحف وصفحاته والأيقونات: من الذاكرة أولًا لأنها لا تتغير
-  const sameStatic = u.origin === location.origin && /^\/(fonts|mushaf|icons|img)\//.test(u.pathname);
+  const sameStatic = u.origin === location.origin && /^\/(fonts|mushaf|icons|img|tafsir)\//.test(u.pathname);
   const gfonts = u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com";
   if (sameStatic || gfonts) {
     e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => put(r, res))));
