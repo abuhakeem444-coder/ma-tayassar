@@ -985,6 +985,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-26T19:20", "التفسير في خانة واحدة «تفسير الآيات» تجمع آيات الركعتين", "#/"],
   ["2026-12-26T18:50", "إعادة اسم صاحب الموقع بالخط صغيرًا بجانب روابط أسفل الموقع", "#/"],
   ["2026-12-26T17:10", "التفسير في أعلى صفحة القراءة: «تفسير الركعة الأولى» و«تفسير الركعة الثانية»، يُفتح لمن أراده، وفيه المختصر والسعدي، ويُحفظ اختيار القارئ مع إعداداته", "#/"],
   ["2026-12-25T23:10", "إزالة اسم صاحب الموقع بالخط من أسفل الموقع مؤقتًا (بقي سطر الحقوق)", "#/"],
@@ -2124,18 +2125,19 @@ const TF = { mukhtasar: ["المختصر", "المختصر في تفسير ال�
 const tfMode = () => (ui.pick && TF[ui.pick.tf]) ? ui.pick.tf : "mukhtasar";
 const tfCache = new Map();
 const tfSura = (m, s) => { const k = m + s; if (!tfCache.has(k)) tfCache.set(k, fetch(`tafsir/${m}/${s}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { tfCache.delete(k); throw e; })); return tfCache.get(k); };
-const tfBox = (a, b, title) => `<details class="tf" data-a="${a}" data-b="${b}"><summary><span>${title}</span><small class="tf-lab">${TF[tfMode()][0]}</small></summary><div class="tf-body"></div></details>`;
+const tfBox = (rs, title) => `<details class="tf" data-rs="${rs.map(r => r[0] + "-" + r[1]).join(",")}"><summary><span>${title}</span><small class="tf-lab">${TF[tfMode()][0]}</small></summary><div class="tf-body"></div></details>`;
 async function tfFill(d) {
   const m = tfMode(); if (d.dataset.done === m) return; d.dataset.done = m;
-  const a = +d.dataset.a, b = +d.dataset.b, body = d.querySelector(".tf-body");
+  const rs = d.dataset.rs.split(",").map(x => x.split("-").map(Number)), body = d.querySelector(".tf-body");
   const sw = `<div class="tf-sw" role="group" aria-label="اختيار التفسير">${Object.keys(TF).map(k => `<button data-tf="${k}" aria-pressed="${k === m}">${TF[k][0]}</button>`).join("")}</div>`;
   body.innerHTML = sw + `<div class="tf-load">جارٍ تحميل التفسير…</div>`;
   try {
-    const suras = [...new Set(Array.from({ length: b - a + 1 }, (_, k) => suraNo(a + k)))];
+    const suras = [...new Set(rs.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => suraNo(a + k))))];
     const data = Object.fromEntries(await Promise.all(suras.map(async s => [s, await tfSura(m, s)])));
     if (d.dataset.done !== m) return;
     const tx = i => data[suraNo(i)][ayaNo(i) - 1] || "";
-    const out = []; let group = [];
+    const out = [];
+    for (const [a, b] of rs) { let group = [];
     for (let i = a; i <= b; i++) {
       group.push(i);
       // آيات فُسّرت معًا: يُذكر تفسيرها مرة بعد آخرها ("^" = مع ما بعدها)
@@ -2143,7 +2145,7 @@ async function tfFill(d) {
       let txt = tx(i); for (let j = i + 1; txt === "^" && suraNo(j) === suraNo(i); j++) txt = tx(j);   // تفسير مجموعة تمتد بعد حدّ الركعة
       out.push(`<div class="tf-ay"><p class="tf-q">${group.map(j => `${A[j]} <span class="aya-n">﴿${AR(ayaNo(j))}﴾</span>`).join(" ")}</p><p class="tf-t">${esc(txt)}</p></div>`);
       group = [];
-    }
+    } }
     body.innerHTML = sw + out.join("") + `<p class="tf-src">${TF[m][1]}</p>`;
   } catch (e) { d.dataset.done = ""; body.innerHTML = sw + `<div class="tf-load">تعذّر تحميل التفسير، افتحه مرة أخرى.</div>`; }
 }
@@ -2190,7 +2192,7 @@ function viewRead(key) {
       <button class="icon-btn" data-fav="${it.key}" aria-pressed="false" aria-label="حفظ">${icon("i-bookmark")}</button>
       <button class="icon-btn" data-share="${it.key}" aria-label="مشاركة">${icon("i-share")}</button>
     </div>
-    ${it.type !== "nab" && it.r.length ? `<div class="tf-top">${it.r.map((r, i) => tfBox(r[0], r[1], it.r.length > 1 ? (i ? "تفسير الركعة الثانية" : "تفسير الركعة الأولى") : "تفسير الآيات")).join("")}</div>` : ""}
+    ${it.type !== "nab" && it.r.length ? `<div class="tf-top">${tfBox(it.r, "تفسير الآيات")}</div>` : ""}
     ${rmode === "mushaf" && it.r.length ? `<div id="mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div>` : sections}
     <div class="reader-nav">
       ${list ? `<button class="btn btn-secondary btn-sm" id="prev" ${idx <= 0 ? "disabled" : ""}>${icon("i-prev")} السابق</button>` : ""}
