@@ -849,7 +849,6 @@ section.quick.intro > h1 { animation: none; }
     <button class="share-site" id="shareSite"><svg class="icon"><use href="#i-share"/></svg>شارك الموقع</button>
     <div class="foot-row">
       <p class="foot-links"><a href="#/propose">اقترح مقطعًا</a><a href="#/suggest">أرسل اقتراحًا</a><a href="#/account">حسابك</a><a href="#/privacy">الخصوصية</a><span class="rights">جميع الحقوق محفوظة © ١٤٤٨هـ</span></p>
-      <img class="sig" src="img/name.webp" alt="عبدالباري بن صالح الخضيري" width="64" height="66" loading="lazy" decoding="async">
     </div>
   </div>
 </footer>
@@ -1008,6 +1007,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-27T15:10", "صفحة المقطع تُفتح على صفحات المصحف ما لم يختر القارئ «نص»، والتفسير يُفتح على المختصر دائمًا، وإزالة الاسم من أسفل الموقع", "#/"],
   ["2026-12-26T19:20", "التفسير في خانة واحدة «تفسير الآيات» تجمع آيات الركعتين", "#/"],
   ["2026-12-26T18:50", "إعادة اسم صاحب الموقع بالخط صغيرًا بجانب روابط أسفل الموقع", "#/"],
   ["2026-12-26T17:10", "التفسير في أعلى صفحة القراءة: «تفسير الركعة الأولى» و«تفسير الركعة الثانية»، يُفتح لمن أراده، وفيه المختصر والسعدي، ويُحفظ اختيار القارئ مع إعداداته", "#/"],
@@ -2130,7 +2130,7 @@ function viewSearch(sura) {
 }
 
 /* ---------- صفحة القراءة ---------- */
-let qsize = store.get("maqari_qsize", 30), veiled = false, rmode = store.get("maqari_rmode", "text");
+let qsize = store.get("maqari_qsize", 30), veiled = false, rmode = store.get("maqari_rmode", "mushaf");
 function quranHTML(a, b) {
   const out = [];
   for (let i = a; i <= b; i++) {
@@ -2145,7 +2145,8 @@ function quranHTML(a, b) {
 }
 /* ---------- التفسير: المختصر (مركز تفسير للدراسات القرآنية) والسعدي؛ اختيار القارئ يُحفظ مع إعداداته ---------- */
 const TF = { mukhtasar: ["المختصر", "المختصر في تفسير القرآن الكريم، مركز تفسير للدراسات القرآنية."], saadi: ["السعدي", "تيسير الكريم الرحمن في تفسير كلام المنان، للشيخ عبدالرحمن بن ناصر السعدي رحمه الله."] };
-const tfMode = () => (ui.pick && TF[ui.pick.tf]) ? ui.pick.tf : "mukhtasar";
+let tfCur = "mukhtasar";   // يبدأ بالمختصر دائمًا، والتبديل للسعدي في الصفحة نفسها
+const tfMode = () => tfCur;
 const tfCache = new Map();
 const tfSura = (m, s) => { const k = m + s; if (!tfCache.has(k)) tfCache.set(k, fetch(`tafsir/${m}/${s}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { tfCache.delete(k); throw e; })); return tfCache.get(k); };
 const tfBox = (rs, title) => `<details class="tf" data-rs="${rs.map(r => r[0] + "-" + r[1]).join(",")}"><summary><span>${title}</span><small class="tf-lab">${TF[tfMode()][0]}</small></summary><div class="tf-body"></div></details>`;
@@ -2176,12 +2177,13 @@ function tfBind(root) {
   root.querySelectorAll("details.tf").forEach(d => d.addEventListener("toggle", () => d.open && tfFill(d)));
   root.addEventListener("click", e => {
     const btn = e.target.closest("[data-tf]"); if (!btn || btn.getAttribute("aria-pressed") === "true") return;
-    ui.pick = { ...(ui.pick || {}), tf: btn.dataset.tf }; store.set("maqari_pick", ui.pick);
+    tfCur = btn.dataset.tf;
     root.querySelectorAll(".tf-lab").forEach(l => l.textContent = TF[tfMode()][0]);
     root.querySelectorAll("details.tf").forEach(d => { d.dataset.done = ""; if (d.open) tfFill(d); });
   });
 }
 function viewRead(key) {
+  tfCur = "mukhtasar";
   const it = ITEMS.get(key);
   if (!it) { app.innerHTML = `<div class="wrap"><div class="page-head"><h1>المقطع غير موجود</h1><p>ربما تغيّرت قاعدة المقاطع. <a href="#/">العودة للرئيسية</a></p></div></div>`; return; }
   document.documentElement.style.setProperty("--qsize", qsize + "px");
