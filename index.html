@@ -1020,6 +1020,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-27T18:10", "زر «تعديل المقطع» للمشرفين في صفحة قراءة المقطع، يفتحه في المحرّر مباشرة", "#/"],
   ["2026-12-27T18:00", "بطاقة المقدار فوق صفحات المصحف صارت شريطًا صغيرًا، والمصحف يظهر من أول الصفحة", "#/"],
   ["2026-12-27T15:10", "صفحة المقطع تُفتح على صفحات المصحف ما لم يختر القارئ «نص»، والتفسير يُفتح على المختصر دائمًا، وإزالة الاسم من أسفل الموقع", "#/"],
   ["2026-12-26T19:20", "التفسير في خانة واحدة «تفسير الآيات» تجمع آيات الركعتين", "#/"],
@@ -2230,6 +2231,7 @@ function viewRead(key) {
       <span class="sp"></span>
       <button class="icon-btn" data-fav="${it.key}" aria-pressed="false" aria-label="حفظ">${icon("i-bookmark")}</button>
       <button class="icon-btn" data-share="${it.key}" aria-label="مشاركة">${icon("i-share")}</button>
+      ${window.cloudState && window.cloudState.editor && it.type !== "nab" && it.r.length ? `<a class="btn btn-secondary btn-sm" href="#/review/${it.key}">تعديل المقطع</a>` : ""}
     </div>
     ${it.type !== "nab" && it.r.length ? `<div class="tf-top">${tfBox(it.r, "تفسير الآيات")}</div>` : ""}
     ${rmode === "mushaf" && it.r.length ? `<div id="mushaf"><div class="mload">جارٍ تحميل صفحات المصحف…</div></div>` : sections}
