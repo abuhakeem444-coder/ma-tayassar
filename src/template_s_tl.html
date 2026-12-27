@@ -559,6 +559,19 @@ body.dark { --rk1: #5FD38A; --rk2: #6EA8FF; --rk1-bg: rgba(46, 170, 90, .34); --
 #mushaf.f1 .w.k2, #mushaf.f2 .w.k1 { opacity: .22; }
 #mushaf.f1 .band.b2, #mushaf.f2 .band.b1 { opacity: 0; }
 #mushaf.f1 .mline.l2::after, #mushaf.f2 .mline:not(.l2):not(.l12)::after { opacity: .2; }
+.m-mini { gap: 6px; padding: 10px 14px; }
+.m-mini .m-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.m-mini h3 { font-size: 15px; }
+.m-mini .m-focus { position: static; margin: 0; }
+.m-mini .m-focus .seg { box-shadow: none; }
+.m-mini .m-focus .seg button { min-height: 34px; padding: 2px 12px; font-size: 14px; }
+.m-rows { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.m-rows > span { display: inline-flex; align-items: center; gap: 6px; }
+.m-mini .sw { width: 11px; height: 11px; }
+.m-mini .m-scale { height: 6px; }
+.m-help summary { cursor: pointer; font-size: 12px; color: var(--muted); list-style: none; }
+.m-help summary::-webkit-details-marker { display: none; }
+.m-help small { display: block; margin-top: 4px; }
 .m-focus { display: flex; justify-content: center; margin: 0 0 var(--s3); position: sticky; top: 132px; z-index: 4; }
 .m-focus .seg { box-shadow: 0 6px 16px -10px rgba(0,0,0,.35); }
 .mline.mh { justify-content: center; height: 2.1em; margin: .1em 0; border: 1px solid var(--mp-frame); border-radius: 4px; background: color-mix(in srgb, var(--mp-frame) 12%, transparent); }
@@ -984,6 +997,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-27T18:00", "بطاقة المقدار فوق صفحات المصحف صارت شريطًا صغيرًا، والمصحف يظهر من أول الصفحة", "#/"],
   ["2026-12-27T15:10", "صفحة المقطع تُفتح على صفحات المصحف ما لم يختر القارئ «نص»، والتفسير يُفتح على المختصر دائمًا، وإزالة الاسم من أسفل الموقع", "#/"],
   ["2026-12-26T19:20", "التفسير في خانة واحدة «تفسير الآيات» تجمع آيات الركعتين", "#/"],
   ["2026-12-26T18:50", "إعادة اسم صاحب الموقع بالخط صغيرًا بجانب روابط أسفل الموقع", "#/"],
@@ -2292,17 +2306,17 @@ async function renderMushaf(it) {
       return `<div class="mpage" data-p="${p}"><div class="mlines">${ls}</div><div class="mfoot"><span>${pc >= .5 ? `من القراءة في هذه الصفحة: ${linesWord(pc)}` : ""}</span><span>ص ${AR(p)}</span></div></div>`;
     }).join("");
     const total = cnt.reduce((x, y) => x + y, 0);
-    const rows = two ? cnt.map((c, k) => `<div class="row"><span class="sw r${k + 1}"></span><b>${k ? "الركعة الثانية" : "الركعة الأولى"}:</b> ${linesWord(c)}${halfNote(c) ? ` <small>(${halfNote(c)})</small>` : ""}</div>`).join("") : "";
+    const rows = two ? `<div class="m-rows">${cnt.map((c, k) => `<span><span class="sw r${k + 1}"></span>${k ? "الثانية" : "الأولى"}: ${linesWord(c)}</span>`).join("")}</div>` : "";
     const maxL = Math.max(15, Math.ceil(total / 15) * 15);
     const bar = cnt.map((c, k) => `<i class="r${two ? k + 1 : 1}" style="width:${(c / maxL * 100).toFixed(1)}%"></i>`).join("");
     const ticks = Array.from({ length: maxL / 15 + 1 }, (_, i) => `<span>${i ? (i === 1 ? "وجه" : i === 2 ? "وجهان" : AR(i) + " أوجه") : "٠"}</span>`).join("");
     const focusBar = two && !it.view ? `<div class="m-focus"><div class="seg" role="group" aria-label="إظهار"><button data-mf="0" aria-pressed="true">الكل</button><button data-mf="1" aria-pressed="false">الأولى</button><button data-mf="2" aria-pressed="false">الثانية</button></div></div>` : "";
-    box.innerHTML = `${focusBar}<div class="m-sum"><h3 id="mTot">المقدار في مصحف المدينة: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}</h3>
-      ${rows}<div class="m-scale">${bar}</div><div class="m-scale-ticks">${ticks}</div>
-      <small>${two ? "المظلَّل بالأخضر: الركعة الأولى، وبالأزرق: الركعة الثانية. والرقم على الهامش بداية كل ركعة، والخط الأزرق في السطر موضع بدء الثانية. " : ""}الوجه خمسة عشر سطرًا، فنصف الوجه نحو سبعة أسطر ونصف.</small></div>${html}`;
+    box.innerHTML = `<div class="m-sum m-mini"><div class="m-top"><h3 id="mTot">المقدار: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}</h3>${focusBar}</div>
+      ${rows}<div class="m-scale">${bar}</div>
+      <details class="m-help"><summary>كيف أقرأ الألوان؟</summary><small>${two ? "المظلَّل بالأخضر: الركعة الأولى، وبالأزرق: الركعة الثانية. والرقم على الهامش بداية كل ركعة، والخط الأزرق في السطر موضع بدء الثانية. " : ""}المقدار بأسطر مصحف المدينة؛ الوجه خمسة عشر سطرًا، فنصف الوجه نحو سبعة أسطر ونصف.</small></details></div>${html}`;
     fitMushaf(box);
     const totLine = k => k ? `الركعة ${k === 1 ? "الأولى" : "الثانية"}: ${linesWord(cnt[k - 1])}${halfNote(cnt[k - 1]) ? ` <small>(${halfNote(cnt[k - 1])})</small>` : ""}`
-      : `المقدار في مصحف المدينة: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}`;
+      : `المقدار: ${linesWord(total)}${halfNote(total) ? ` <small>(${halfNote(total)})</small>` : ""}`;
     box.querySelectorAll("[data-mf]").forEach(b => b.onclick = () => {
       const k = Number(b.dataset.mf);
       box.classList.toggle("f1", k === 1); box.classList.toggle("f2", k === 2);
