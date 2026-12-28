@@ -1020,6 +1020,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-28T22:45", "حذف «الجمعة» و«قراءة الجمعة» من الرئيسية؛ الأزرار: الكل والفجر والمغرب والعشاء كل الأيام", "#/"],
   ["2026-12-28T22:40", "بعد كل أذان بنصف ساعة يظهر تحت الساعة: «أُذِّن للمغرب منذ كذا دقيقة»، ثم يعود إلى الصلاة القادمة", "#/"],
   ["2026-12-28T22:35", "الخط الأميري لكل النصوص العادية في الموقع بدل خط ثمانية؛ الثلث والقرآن على خطوطهما", "#/"],
   ["2026-12-28T21:45", "بطاقات المقاطع المختارة والاقتراحات بلا عدد قراءات الحرمين ولا أسماء الأئمة؛ تبقى في صفحة الحرمين", "#/"],
@@ -1656,12 +1657,11 @@ const ARCH = `<svg class="hero-arch" viewBox="0 0 400 420" aria-hidden="true" fi
 function seeded(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function defaultPrayer() {
   const d = new Date(), h = d.getHours();
-  if (d.getDay() === 5 && h >= 9 && h < 13) return 3;
   return h < 12 ? 0 : h < 18 ? 1 : 2;
 }
 const TL = (k, label, h) => `<span class="tl tl-${k}" role="img" aria-label="${label}" style="--tlh:${h}"></span>`;
 const isFriday = () => new Date().getDay() === 5;
-const prButtons = () => isFriday() ? [3, 0, 1, 2] : [-1, 0, 1, 2];
+const prButtons = () => [-1, 0, 1, 2];
 const PR_TL = ["fajr", "maghrib", "isha", "jumuah"];
 const PR_HINT = ["طويلة", "قصيرة", "متوسطة وطويلة", "سورتان"];
 const PR_LEN = ["l", "s", "m"];
@@ -1869,7 +1869,7 @@ function viewHome() {
     <div class="pr-grid">${prButtons().map(i => i < 0
       ? `<button class="pr-btn" data-pr="-1" aria-pressed="${q.pr < 0}">${TL("all", "الكل", "40px")}<small>كل الفروض</small></button>`
       : `<button class="pr-btn" data-pr="${i}" aria-pressed="${q.pr === i}">${TL(PR_TL[i], PRAYERS[i], "40px")}<small>${PR_HINT[i]}</small></button>`).join("")}</div>
-    ${(() => { const x = isFriday() ? -1 : 3; return `<button class="pr-extra" data-pr="${x}" aria-pressed="${q.pr === x}">${x < 0 ? "كل الفروض" : "قراءة الجمعة"}</button>`; })()}
+
     ${fbarHTML(qdefs, "").replace('class="fbar"', 'class="fbar fbar-home"')}
     ${signedIn() ? (juzz.length ? `<label class="mine-tg"><input type="checkbox" id="qMine" ${q.mine ? "checked" : ""}> من أجزائي المتقنة فقط (${AR(juzz.length)})</label>` : `<a class="mine-tg" href="#/mine">حدّد أجزاءك المتقنة لتأتيك الاقتراحات منها</a>`) : ""}
     <div class="sugg-head"><h2>مقترح لك</h2>${it ? `<button class="sugg-again" id="qNext" ${pool.length < 2 ? "disabled" : ""}>${REFRESH}اقتراح آخر</button>` : ""}</div>
