@@ -409,6 +409,8 @@ body.dark .hero-arch { opacity: .08; }
 .qcard.q-site { border-top: 5px solid #b8955a; } .qcard.q-har { border-top: 5px solid #1f6b52; } .qcard.q-imam { border-top: 5px solid #3b6ea5; }
 .src-b { display: inline-flex; width: fit-content; justify-self: start; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; margin: -4px 0 12px; padding: 5px 14px; border-radius: 999px; color: #fff; }
 .src-b svg { width: 15px; height: 15px; }
+.src-row { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+.src-row .src-b { margin: 0; }
 .src-b.s-site { background: #a5803f; } .src-b.s-har { background: #1f6b52; } .src-b.s-imam { background: #3b6ea5; }
 .tag.g0 { background: var(--primary); color: var(--on-primary); }
 .tag.g1 { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
@@ -998,6 +1000,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-29T00:50", "علامة «مقتبس من تلاوات الحرمين» بجانب «مقاطع مختارة» في بطاقة المقطع المطابق لتلاوة من الحرمين", "#/"],
   ["2026-12-28T22:50", "رابط «لماذا «ما تيسّر»؟» أعلى الرئيسية وصفحته؛ يظهر للمشرفين فقط حتى يُكتب نصّه", "#/why"],
   ["2026-12-28T22:45", "حذف «الجمعة» و«قراءة الجمعة» من الرئيسية؛ الأزرار: الكل والفجر والمغرب والعشاء كل الأيام", "#/"],
   ["2026-12-28T22:40", "بعد كل أذان بنصف ساعة يظهر تحت الساعة: «أُذِّن للمغرب منذ كذا دقيقة»، ثم يعود إلى الصلاة القادمة", "#/"],
@@ -1561,7 +1564,7 @@ function cardHTML(it, ctx) {
   }
   const rk = (lbl, r, p) => `<div class="rk"><span class="rk-label">${lbl}</span><span class="rk-range">${rangeLabel(r[0], r[1])}</span><span class="rk-amt">${amount(p)}</span></div>`;
   return `<article class="qcard q-${it.src || "site"}">
-    ${srcBadge(it.src || "site")}
+    <div class="src-row">${srcBadge(it.src || "site")}${it.har ? `<div class="src-b s-har">${icon("i-kaaba")}مقتبس من تلاوات الحرمين</div>` : ""}</div>
     <div class="qcard-head"><h3>${esc(it.title)}</h3></div>
     ${it.by ? `<div class="imams">اقترحه: ${esc(it.by)}</div>` : ""}
     <div class="tags"><span class="tag len">${LEN_NAME[it.cls]}</span></div>
