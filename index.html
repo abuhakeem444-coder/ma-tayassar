@@ -12,13 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ما تيسّر — مقاطع قرآنية مختارة للصلاة</title>
 <meta name="claude:search" content="موقع عربي لأئمة المساجد يقترح مقاطع قرآنية للصلاة الجهرية مقسمة على ركعتين بمقادير قصيرة ومتوسطة وطويلة. يتصفح الإمام تلاوات أئمة الحرمين والمقاطع المقترحة والأجزاء وقراءات السنة، ويحفظ المفضلة. تصميم هادئ بالأخضر الداكن وعناوين بخط الثلث. Quran passages picker for imams.">
-<link rel="preload" href="fonts/thmanyahsans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-/* خط ثمانية (شركة ثمانية للنشر والتوزيع) — بإذن منهم، للنصوص العادية؛ الثلث والقرآن بخطوطهما */
-@font-face { font-family: "Thmanyah Sans"; src: url("fonts/thmanyahsans-Regular.woff2") format("woff2"); font-weight: 300 450; font-display: swap; }
-@font-face { font-family: "Thmanyah Sans"; src: url("fonts/thmanyahsans-Medium.woff2") format("woff2"); font-weight: 451 600; font-display: swap; }
-@font-face { font-family: "Thmanyah Sans"; src: url("fonts/thmanyahsans-Bold.woff2") format("woff2"); font-weight: 601 900; font-display: swap; }
-</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -33,8 +26,8 @@
   --line: var(--stone); --soft: var(--sage); --primary: var(--green); --on-primary: var(--ivory);
   --accent: var(--gold); --heading: var(--green); --quran-bg: var(--paper);
 
-  --f-head: "Thmanyah Sans", "Noto Naskh Arabic", sans-serif;
-  --f-ui: "Thmanyah Sans", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+  --f-head: "Amiri", "Noto Naskh Arabic", serif;
+  --f-ui: "Amiri", "Noto Naskh Arabic", "Segoe UI", Tahoma, serif;
   --f-quran: "Amiri Quran", "Amiri", "KFGQPC Uthmanic Script HAFS", serif;
   --qsize: 30px;
 
@@ -1027,6 +1020,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-28T22:35", "الخط الأميري لكل النصوص العادية في الموقع بدل خط ثمانية؛ الثلث والقرآن على خطوطهما", "#/"],
   ["2026-12-28T21:45", "بطاقات المقاطع المختارة والاقتراحات بلا عدد قراءات الحرمين ولا أسماء الأئمة؛ تبقى في صفحة الحرمين", "#/"],
   ["2026-12-28T21:40", "خط ثمانية للنصوص العادية في الموقع كله؛ الثلث والقرآن على خطوطهما", "#/"],
   ["2026-12-27T18:10", "زر «تعديل المقطع» للمشرفين في صفحة قراءة المقطع، يفتحه في المحرّر مباشرة", "#/"],
