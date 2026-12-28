@@ -665,6 +665,7 @@ details.tf > summary small::after { content: " ▾"; } details.tf[open] > summar
 .tf-q { margin: 0 0 4px; font-family: var(--f-quran), serif; font-size: 20px; line-height: 2; }
 .tf-t { margin: 0; line-height: 1.95; }
 .tf-load, .tf-src { padding: 12px 16px; margin: 0; font-size: 13px; color: var(--muted, #8a8a8a); border-top: 1px solid var(--line); }
+.why-link { display: inline-block; margin: 4px 0 10px; padding: 6px 16px; border: 1px solid var(--line); border-radius: 999px; font-size: 15px; color: var(--accent); text-decoration: none; }
 .foot-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .foot-row .foot-links { margin: 0; flex: 1; }
 .foot-row .rights { display: block; width: 100%; margin-top: 6px; font-size: 12px; color: var(--muted, #8a8a8a); }
@@ -1020,6 +1021,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-28T22:50", "رابط «لماذا «ما تيسّر»؟» أعلى الرئيسية وصفحته؛ يظهر للمشرفين فقط حتى يُكتب نصّه", "#/why"],
   ["2026-12-28T22:45", "حذف «الجمعة» و«قراءة الجمعة» من الرئيسية؛ الأزرار: الكل والفجر والمغرب والعشاء كل الأيام", "#/"],
   ["2026-12-28T22:40", "بعد كل أذان بنصف ساعة يظهر تحت الساعة: «أُذِّن للمغرب منذ كذا دقيقة»، ثم يعود إلى الصلاة القادمة", "#/"],
   ["2026-12-28T22:35", "الخط الأميري لكل النصوص العادية في الموقع بدل خط ثمانية؛ الثلث والقرآن على خطوطهما", "#/"],
@@ -1862,6 +1864,7 @@ function viewHome() {
   ];
   const intro = !ui.homeRedraw && !matchMedia("(prefers-reduced-motion: reduce)").matches; ui.homeRedraw = false;
   app.innerHTML = `<div class="wrap${intro ? "" : " still"}">
+  ${WHY.length || (window.cloudState && window.cloudState.editor) ? `<a class="why-link" href="#/why">لماذا «ما تيسّر»؟</a>` : ""}
   ${ptHTML()}
   <section class="quick${intro ? " intro" : ""}">
     <h1>${TL("q", "ماذا تقرأ اليوم؟", "clamp(64px, 17vw, 96px)")}</h1>
@@ -2855,6 +2858,14 @@ function viewMine() {
   });
   app.querySelectorAll("[data-unlog]").forEach(b => b.onclick = () => { rlog.splice(+b.dataset.unlog, 1); store.set("maqari_log", rlog); viewMine(); });
 }
+// «لماذا ما تيسّر؟»: فقرات يكتبها صاحب الموقع. ما دامت فارغة لا يظهر الرابط إلا للمشرفين
+const WHY = [];
+function viewWhy() {
+  app.innerHTML = `<div class="wrap prose" style="max-width:680px">
+    <div class="page-head"><h1>لماذا «ما تيسّر»؟</h1></div>
+    ${WHY.length ? WHY.map(x => `<p>${esc(x)}</p>`).join("") : `<p class="empty">لم يُكتب النص بعد. (هذه الصفحة تظهر للمشرفين فقط حتى يُكتب نصها.)</p>`}
+  </div>`;
+}
 function viewPrivacy() {
   app.innerHTML = `<div class="wrap prose" style="max-width:680px">
     <div class="page-head"><h1>الخصوصية</h1></div>
@@ -2893,6 +2904,7 @@ function route() {
     case "account": viewAccount(); break;
     case "suggest": viewSuggest(); break;
     case "privacy": viewPrivacy(); break;
+    case "why": viewWhy(); break;
     case "admin": viewAdmin(); break;
     case "review": viewReview(arg); break;
     case "propose": viewPropose(); break;
