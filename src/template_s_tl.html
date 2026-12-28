@@ -997,6 +997,7 @@ CARDS.forEach(harMatch);
 /* ---------- سجل تعديلات الموقع (للمشرفين) ---------- */
 // كل تعديل على الموقع يُضاف هنا في أول القائمة: [الوقت بتوقيت الرياض، الوصف، رابط اختياري]
 const CHANGELOG = [
+  ["2026-12-28T22:40", "بعد كل أذان بنصف ساعة يظهر تحت الساعة: «أُذِّن للمغرب منذ كذا دقيقة»، ثم يعود إلى الصلاة القادمة", "#/"],
   ["2026-12-28T22:35", "الخط الأميري لكل النصوص العادية في الموقع بدل خط ثمانية؛ الثلث والقرآن على خطوطهما", "#/"],
   ["2026-12-28T21:45", "بطاقات المقاطع المختارة والاقتراحات بلا عدد قراءات الحرمين ولا أسماء الأئمة؛ تبقى في صفحة الحرمين", "#/"],
   ["2026-12-28T21:40", "خط ثمانية للنصوص العادية في الموقع كله؛ الثلث والقرآن على خطوطهما", "#/"],
@@ -1755,7 +1756,9 @@ function ptState() {
   const t = day(n.y, n.m, n.d);
   let k = [0, 2, 3, 4, 5].find(i => t[i] > n.min), when;
   if (k === undefined) { const nx = new Date(Date.UTC(n.y, n.m - 1, n.d + 1)); k = 0; when = day(nx.getUTCFullYear(), nx.getUTCMonth() + 1, nx.getUTCDate())[0] + 1440; } else when = t[k];
-  return { n, C, ct, t, k, left: when - n.min, fri: new Date(Date.UTC(n.y, n.m - 1, n.d)).getUTCDay() === 5 };
+  // آخر أذان دخل وقته خلال نصف ساعة
+  const past = [0, 2, 3, 4, 5].filter(i => t[i] <= n.min && n.min - t[i] < 30).pop();
+  return { n, C, ct, t, k, left: when - n.min, fri: new Date(Date.UTC(n.y, n.m - 1, n.d)).getUTCDay() === 5, past, ago: past === undefined ? 0 : n.min - t[past] };
 }
 const ptName = (i, fri) => i === 2 && fri ? "الجمعة" : PT_NAMES[i];
 const ptClock = min => { const m = ((Math.floor(min) % 1440) + 1440) % 1440, h = Math.floor(m / 60), h12 = h % 12 || 12; return `${AR(h12)}:${AR(String(m % 60).padStart(2, "0"))} ${h < 12 ? "ص" : "م"}`; };
@@ -1764,20 +1767,26 @@ function ptLeft(x) {
   const part = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? `${AR(n)} ${few}` : `${AR(n)} ${many}`;
   return "بعد " + [h ? part(h, "ساعة", "ساعتين", "ساعات", "ساعة") : "", mi ? part(mi, "دقيقة", "دقيقتين", "دقائق", "دقيقة") : ""].filter(Boolean).join(" و");
 }
+function ptAgo(x) {
+  const m = Math.floor(x);
+  return m < 1 ? "الآن" : "منذ " + (m === 1 ? "دقيقة" : m === 2 ? "دقيقتين" : m <= 10 ? `${AR(m)} دقائق` : `${AR(m)} دقيقة`);
+}
+// بعد الأذان بنصف ساعة: «أذّن المغرب منذ ١٢ دقيقة»، وإلا الصلاة القادمة
+const ptLine = s => s.past !== undefined ? `أُذِّن ل${ptName(s.past, s.fri).slice(1)} ${ptAgo(s.ago)}` : `${ptName(s.k, s.fri)} ${ptLeft(s.left)}`;   // «للمغرب»، «للجمعة»
 const ptTimesHTML = s => [0, 2, 3, 4, 5].map(i => `<div class="pt-t${i === s.k ? " on" : ""}"><span>${ptName(i, s.fri)}</span><b>${ptClock(s.t[i])}</b></div>`).join("");
 const ptCityLabel = s => s.ct[0] + (s.C.k === "SA" ? "" : "، " + s.C.n);
 function ptHTML() {
   const s = ptState();
   return `<div class="pt-bar"><div class="pt${ui.ptOpen ? " open" : ""}" id="pt">
     <div class="pt-row"><button class="pt-city" id="ptCity" aria-label="اختيار الدولة والمدينة"><span id="ptCityT">${ptCityLabel(s)}</span><svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b class="pt-clock" id="ptClock">${ptClock(s.n.min)}</b></div>
-    <button class="pt-next" id="ptTog" aria-expanded="${!!ui.ptOpen}"><span id="ptNext">${ptName(s.k, s.fri)} ${ptLeft(s.left)}</span></button>
+    <button class="pt-next" id="ptTog" aria-expanded="${!!ui.ptOpen}"><span id="ptNext">${ptLine(s)}</span></button>
     <div class="pt-times" id="ptTimes">${ptTimesHTML(s)}</div></div></div>`;
 }
 function ptTick() {
   const c = document.getElementById("ptClock"); if (!c) return;
   const s = ptState();
   c.textContent = ptClock(s.n.min);
-  document.getElementById("ptNext").textContent = `${ptName(s.k, s.fri)} ${ptLeft(s.left)}`;
+  document.getElementById("ptNext").textContent = ptLine(s);
   document.getElementById("ptTimes").innerHTML = ptTimesHTML(s);
   document.getElementById("ptCityT").textContent = ptCityLabel(s);
 }
